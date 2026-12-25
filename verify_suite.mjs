@@ -1,0 +1,175 @@
+import fs from 'fs';
+import path from 'path';
+
+const ROOT_DIR = process.cwd();
+let passedAssertions = 0;
+let failedAssertions = 0;
+
+function assert(condition, message) {
+  if (condition) {
+    console.log(`  [PASS] ${message}`);
+    passedAssertions++;
+  } else {
+    console.error(`  [FAIL] ${message}`);
+    failedAssertions++;
+  }
+}
+
+async function runTests() {
+  console.log('====================================================');
+  console.log('  Econometrics Study Console - QA Suite             ');
+  console.log('====================================================\n');
+
+  console.log('--- Phase 1: File Existence Verification ---');
+  const requiredFiles = [
+    'src/data/types.ts',
+    'src/data/chapters.ts',
+    'src/data/econometricsData.ts',
+    'src/data/recitation.ts',
+    'src/data/homeworkData.ts',
+    'src/data/homework.ts',
+    'src/data/terminology.ts',
+    'src/data/examData.ts',
+    'src/data/exam.ts',
+    'src/data/keywords.ts',
+    'src/data/index.ts',
+    'src/services/syncService.ts',
+    'src/components/common/MarkdownViewer.tsx',
+    'src/components/common/ClayQuestionNav.tsx',
+    'src/components/common/ChapterSelect.tsx',
+    'src/components/Header.tsx',
+    'src/components/LeftSidebar.tsx',
+    'src/components/RightSidebar.tsx',
+    'src/components/RecitationCanvas.tsx',
+    'src/components/HomeworkCanvas.tsx',
+    'src/components/PracticeCanvas.tsx',
+    'src/components/MockExamCanvas.tsx',
+    'src/components/HandbookCanvas.tsx',
+    'src/components/SyncModal.tsx',
+    'src/App.tsx',
+    'src/index.css',
+    'public/handbook/index.html',
+    'docs/计量经济学_期末复习全书汇总.md',
+  ];
+
+  for (const file of requiredFiles) {
+    const filePath = path.join(ROOT_DIR, file);
+    assert(fs.existsSync(filePath), `File exists: ${file}`);
+  }
+  const fontsDir = path.join(ROOT_DIR, 'public/handbook/fonts');
+  const woffCount = fs.existsSync(fontsDir)
+    ? fs.readdirSync(fontsDir).filter((f) => f.endsWith('.woff2')).length
+    : 0;
+  assert(woffCount >= 20, `public/handbook/fonts contains >= 20 KaTeX woff2 files (got ${woffCount})`);
+
+  console.log('\n--- Phase 2: Architecture, Localization & Guardrails ---');
+  try {
+    const headerCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/Header.tsx'), 'utf-8');
+    assert(!headerCode.includes('max-w-[1600px] mx-auto'), 'Header is full width');
+    assert(headerCode.includes('计量经济学') && headerCode.includes('全本讲义'), 'Header displays 计量经济学 & 全本讲义');
+    assert(headerCode.includes('h-14'), 'Header height is h-14');
+    assert(!/<header[^>]*border-b/.test(headerCode), 'Outer <header> has no border-b');
+
+    const appCode = fs.readFileSync(path.join(ROOT_DIR, 'src/App.tsx'), 'utf-8');
+    assert(!appCode.includes('max-w-[1600px] w-full mx-auto'), 'App is full width layout');
+    assert(appCode.includes('<RightSidebar'), 'RightSidebar is mounted');
+    assert(appCode.includes('<HandbookCanvas'), 'HandbookCanvas 5th mode is mounted in App');
+    assert(!appCode.includes('masteredList') && !appCode.includes('toggleMastered'), 'Clean memorized array (no legacy masteredList)');
+
+    const indexCss = fs.readFileSync(path.join(ROOT_DIR, 'src/index.css'), 'utf-8');
+    assert(
+      indexCss.includes('.paper-canvas > header') && indexCss.includes('z-index: 40'),
+      'index.css enforces .paper-canvas > header { z-index: 40 }'
+    );
+    assert(
+      indexCss.includes(':not(header):not([data-portal-modal])'),
+      'index.css excludes [data-portal-modal] from z-index: 1 stacking rule'
+    );
+
+    const viteConfig = fs.readFileSync(path.join(ROOT_DIR, 'vite.config.ts'), 'utf-8');
+    assert(viteConfig.includes("base: '/econometrics-study-console/'"), "vite.config.ts sets base: '/econometrics-study-console/'");
+
+    const syncCode = fs.readFileSync(path.join(ROOT_DIR, 'src/services/syncService.ts'), 'utf-8');
+    assert(
+      syncCode.includes('dweet.cc') &&
+        syncCode.includes('sha256Hex') &&
+        syncCode.includes("CLOUD_NAMESPACE = 'econ_v1:'") &&
+        syncCode.includes("SYNC_CODE_PREFIX = 'ECON:'") &&
+        syncCode.includes("typeof localStorage !== 'undefined'") &&
+        !syncCode.includes('textdb.online'),
+      'SyncService uses dweet.cc + pure-JS sha256Hex + econ_v1: + ECON: + SSR guard'
+    );
+
+    const syncModalCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/SyncModal.tsx'), 'utf-8');
+    assert(syncModalCode.includes('createPortal'), 'SyncModal uses React createPortal');
+
+    const mdViewerCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/common/MarkdownViewer.tsx'), 'utf-8');
+    assert(mdViewerCode.includes('maskKeywords') && mdViewerCode.includes('repeating-linear-gradient'), 'MarkdownViewer supports washi tape cloze masking');
+    assert(mdViewerCode.includes('ECONOMETRICS_KEYWORDS') && mdViewerCode.includes('text-rose-600 dark:text-rose-400'), 'MarkdownViewer imports ECONOMETRICS_KEYWORDS and uses rose-pink');
+    assert(mdViewerCode.includes('text-emerald-600') && mdViewerCode.includes('text-indigo-700 dark:text-indigo-300'), 'MarkdownViewer implements 4-tier hierarchy');
+
+    const handbookCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/HandbookCanvas.tsx'), 'utf-8');
+    assert(
+      handbookCode.includes('ECON_THEME_SYNC') &&
+        handbookCode.includes('ECON_SCROLL_TO') &&
+        handbookCode.includes('handbook/index.html') &&
+        handbookCode.includes('<iframe'),
+      'HandbookCanvas embeds handbook/index.html with ECON_THEME_SYNC & ECON_SCROLL_TO postMessage'
+    );
+
+    const recCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/RecitationCanvas.tsx'), 'utf-8');
+    const hwCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/HomeworkCanvas.tsx'), 'utf-8');
+    const prCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/PracticeCanvas.tsx'), 'utf-8');
+    assert(recCode.includes('onOpenHandbook') && recCode.includes('直达讲义'), 'RecitationCanvas has 直达讲义 shortcut');
+    assert(hwCode.includes('onOpenHandbook') && hwCode.includes('直达讲义'), 'HomeworkCanvas has 直达讲义 shortcut');
+    assert(prCode.includes('onOpenHandbook') && prCode.includes('直达讲义'), 'PracticeCanvas has 直达讲义 shortcut');
+    assert(!recCode.includes('my-auto') && !hwCode.includes('my-auto') && !prCode.includes('my-auto'), 'No my-auto clipping in main canvases');
+
+    const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf-8');
+    const studyStateCode = fs.readFileSync(path.join(ROOT_DIR, 'src/hooks/useStudyState.ts'), 'utf-8');
+    assert(indexHtml.includes('计量经济学') && indexHtml.includes('econ_theme'), 'index.html rebranded with econ_theme');
+    assert(studyStateCode.includes('econ_study_console_v1') && studyStateCode.includes('didMountRef'), 'useStudyState uses econ_study_console_v1 & didMountRef guard');
+
+    // Check zero stale legacy course leaks across src/
+    const walk = (dir) => {
+      let res = [];
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) res = res.concat(walk(full));
+        else if (/\.(ts|tsx|css)$/.test(entry.name)) res.push(full);
+      }
+      return res;
+    };
+    const srcFiles = walk(path.join(ROOT_DIR, 'src'));
+    const leaks = [];
+    for (const f of srcFiles) {
+      const txt = fs.readFileSync(f, 'utf-8');
+      for (const bad of ['macro_', 'IF3:', 'CENTRAL_BANKING_KEYWORDS', '《宏观经济学》', '国际金融', '中央银行学']) {
+        if (txt.includes(bad)) leaks.push(`${path.relative(ROOT_DIR, f)} -> ${bad}`);
+      }
+    }
+    assert(leaks.length === 0, `Zero stale legacy tokens in src/ (${leaks.join(', ')})`);
+
+    // Check exported Markdown hygiene
+    const mdPath = path.join(ROOT_DIR, 'docs/计量经济学_期末复习全书汇总.md');
+    if (fs.existsSync(mdPath)) {
+      const md = fs.readFileSync(mdPath, 'utf-8');
+      assert(!md.includes('\\('), 'Exported MD has zero leftover \\(');
+      assert(!/==\d+==/.test(md), 'Exported MD has zero leftover ==N==');
+      assert(md.includes('0.7483') && md.includes('0.0956') && md.includes('0.0102'), 'Exported MD includes 2022-2023 Q4 corrected values');
+    }
+  } catch (err) {
+    console.error('Error checking layout & features:', err.message);
+    failedAssertions++;
+  }
+
+  console.log('\n====================================================');
+  console.log(`   QA Suite Finished: ${passedAssertions} PASSED, ${failedAssertions} FAILED`);
+  console.log('====================================================\n');
+
+  if (failedAssertions > 0) {
+    process.exit(1);
+  }
+}
+
+runTests();
