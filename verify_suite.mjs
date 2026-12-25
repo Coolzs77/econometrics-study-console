@@ -24,6 +24,7 @@ async function runTests() {
   const requiredFiles = [
     'src/data/types.ts',
     'src/data/chapters.ts',
+    'src/data/handbookSections.ts',
     'src/data/econometricsData.ts',
     'src/data/recitation.ts',
     'src/data/homeworkData.ts',
@@ -49,6 +50,11 @@ async function runTests() {
     'src/App.tsx',
     'src/index.css',
     'public/handbook/index.html',
+    'public/handbook/handbook-section.css',
+    'public/handbook/sections/ch1.html',
+    'public/handbook/sections/eviews.html',
+    'public/handbook/sections/types.html',
+    'public/handbook/sections/bank-finals.html',
     'docs/计量经济学_期末复习全书汇总.md',
   ];
 
@@ -110,11 +116,12 @@ async function runTests() {
 
     const handbookCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/HandbookCanvas.tsx'), 'utf-8');
     assert(
-      handbookCode.includes('ECON_THEME_SYNC') &&
-        handbookCode.includes('ECON_SCROLL_TO') &&
-        handbookCode.includes('handbook/index.html') &&
+      handbookCode.includes('HANDBOOK_THEME_SYNC') &&
+        handbookCode.includes('ECON_THEME_SYNC') &&
+        handbookCode.includes('HANDBOOK_NAV') &&
+        handbookCode.includes('handbook/sections/') &&
         handbookCode.includes('<iframe'),
-      'HandbookCanvas embeds handbook/index.html with ECON_THEME_SYNC & ECON_SCROLL_TO postMessage'
+      'HandbookCanvas uses sectioned HTML + HANDBOOK_THEME_SYNC/ECON_THEME_SYNC + HANDBOOK_NAV'
     );
 
     const recCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/RecitationCanvas.tsx'), 'utf-8');

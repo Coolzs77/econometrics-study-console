@@ -410,7 +410,7 @@ assert(
   'PracticeCanvas displays persistent 错 2 次 badge and counts historically wrong question as 1 in 错题'
 );
 
-// 13. HandbookCanvas SSR render (new 5th mode!)
+// 13. HandbookCanvas SSR render (new sectioned single-line toolbar!)
 const handbookHtml = renderToStaticMarkup(
   <HandbookCanvas
     anchor="eviews"
@@ -422,15 +422,15 @@ const handbookHtml = renderToStaticMarkup(
 );
 assert(
   handbookHtml.includes('<iframe') &&
-    handbookHtml.includes('handbook/index.html#eviews') &&
-    handbookHtml.includes('1 绪论') &&
-    handbookHtml.includes('8 特殊变量') &&
-    handbookHtml.includes('EViews读表') &&
-    handbookHtml.includes('9大题型') &&
-    handbookHtml.includes('历年真题') &&
-    handbookHtml.includes('打印/存PDF') &&
+    handbookHtml.includes('handbook/sections/eviews.html') &&
+    handbookHtml.includes('aria-haspopup="listbox"') &&
+    !handbookHtml.includes('<select') &&
+    handbookHtml.includes('上一节') &&
+    handbookHtml.includes('下一节') &&
+    handbookHtml.includes('整本') &&
+    handbookHtml.includes('打印') &&
     handbookHtml.includes('新窗口打开'),
-  'HandbookCanvas renders iframe (#eviews), 8 chapter shortcuts, special shortcuts, print & external links'
+  'HandbookCanvas renders sectioned iframe (sections/eviews.html), custom section dropdown, zero native <select>, prev/next, full-book toggle, print & external link'
 );
 
 // 14. SSR localStorage guard test

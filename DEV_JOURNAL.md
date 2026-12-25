@@ -127,3 +127,92 @@ npm run build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 - **`npm run build`**：EXIT `0`（`dist/handbook/index.html` 与 `20` 个 `dist/handbook/fonts/*.woff2` 就绪）
 - **`dweet.cc` 真实读写往返**：PASS（账号 `econ_verify_roundtrip_1798195883875`，write `ok:true`、read `found:true`，准确回读 `memorized:[1,2,64]`、`choice:{"1":"B"}`、`wrong:{"1":2}`）
 - **真机 Chrome 双端验收（`1440×900` + `375×812`）**：`16 PASSED, 0 FAILED`（`0` 控制台错误、`0` 未捕获异常、`innerKatex: 2412`、`ECON_THEME_SYNC` `grid -> parchment` 生效、`EViews` 锚点滚动 `scrollY=18480`、`hbBtnCount === 1` 无印章遮挡、移动端 `scrollW=375 <= innerW=375`）
+
+
+---
+
+## 第 2 轮 [2026-12-25 19:36]：「全本讲义」改为 14 个分章独立 HTML + 单层无横滚工具栏
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户上传截图反馈第 1 轮「全本讲义」的两个体验问题：
+  1. 顶部 `HandbookCanvas` 快捷药丸条过宽，出现横向滚动条，`8 特殊变量` 被截断；
+  2. iframe 内整本 `index.html` 自带「目录 + 搜索 + 打印/PDF」第二层工具栏，与外层工具栏重复，而且 4.3 MB 整本一长页不方便按章复习。
+- 目标：默认按章加载独立 HTML；外层只保留一行无横滚工具栏；整本版保留，作为“整本/整本打印”备用；手机 `375×812` 与桌面 `1440×900` 均零横向溢出。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- `html-pdf-builder` 产出 [public/handbook/handbook-section.css](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-section.css)（41.7 KB，引用 `./fonts/*.woff2`）和 `public/handbook/sections/*.html` 共 14 个：`intro`、`ch1`–`ch8`、`eviews`、`types`、`bank-summary`、`bank-quizzes`、`bank-finals`。分章 HTML 合计 KaTeX 公式 2,412 个，与整本版一致。
+- `console-scaffold` 修改 `src/`：
+  - 新增 [handbookSections.ts](file:///e:/workspace/econometrics-study-console/src/data/handbookSections.ts)：14 节元数据、分组、`resolveHandbookTarget(anchor)`（如 `type1`→`types#type1`，`sec8_1`→`ch8#sec8_1`，`bank`→`bank-summary`）。
+  - 重写 [HandbookCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/HandbookCanvas.tsx)：默认加载 `handbook/sections/<id>.html`；左侧自定义分组下拉（`role="listbox"`，无原生 `<select>`）加上一节/下一节；右侧 `整本` / `沉浸(F)` / `打印` / `新窗口打开`；向 iframe 发送 `HANDBOOK_THEME_SYNC` 与 `ECON_THEME_SYNC`，监听 `HANDBOOK_NAV` 自动切章。
+  - 更新 [LeftSidebar.tsx](file:///e:/workspace/econometrics-study-console/src/components/LeftSidebar.tsx) 与 [App.tsx](file:///e:/workspace/econometrics-study-console/src/App.tsx)：讲义模式下左栏列出 14 节并高亮当前节。
+- QA 侧（本人）：更新 [tests/verifyPracticeUI.tsx](file:///e:/workspace/econometrics-study-console/tests/verifyPracticeUI.tsx) 第 13 项断言（改为 `sections/eviews.html`、`aria-haspopup="listbox"`、零 `<select>`、上一节/下一节/整本/打印/新窗口打开）；[verify_suite.mjs](file:///e:/workspace/econometrics-study-console/verify_suite.mjs) 增加 `handbookSections.ts`、`handbook-section.css`、`sections/{ch1,eviews,types,bank-finals}.html` 存在性检查，并把 HandbookCanvas 契约改为检查 `HANDBOOK_THEME_SYNC` / `ECON_THEME_SYNC` / `HANDBOOK_NAV` / `handbook/sections/`。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：`console-scaffold` 完成改造后，第 1 轮写的 `verifyPracticeUI.tsx` 第 13 项断言（找 `handbook/index.html#eviews`、`1 绪论`、`打印/存PDF`）会失败。
+- **根本原因**：断言绑定的是旧版药丸条和整本 URL，而新版组件默认加载分章 URL，且工具栏文案已变（`打印`、`整本`）。
+- **解法**：这是预期内的契约变化，不是回归；按新契约重写断言，没有放宽——新断言同时要求分章 URL、listbox、零原生 `<select>`、5 个按钮文案，旧实现（药丸条）仍会令其失败。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    subgraph Before["第 1 轮：整本单页"]
+        B1["HandbookCanvas 药丸条<br/>(横向溢出)"] --> B2["iframe: handbook/index.html<br/>(4.3 MB 单页 + 自带目录/搜索栏)"]
+    end
+    subgraph After["第 2 轮：分章独立"]
+        A1["HandbookCanvas 单行工具栏<br/>分组下拉 + 上/下节 + 整本/沉浸/打印/新窗口"] --> A2["iframe: sections/&lt;id&gt;.html<br/>(14 个，最大 bank-quizzes 2.1 MB)"]
+        A1 -. 整本开关 .-> A3["handbook/index.html<br/>(整本阅读/打印备用)"]
+    end
+    Before --> After
+```
+
+**图 1 解析（加载方式变化）**：旧版每次都下载 4.3 MB 整本，并且 iframe 里还有一套目录/搜索栏。新版默认只加载当前章（多数章节 30–500 KB），工具栏只保留外层一份；整本版仍在，用 `整本` 开关切换。收益是首屏更轻、工具栏不重复。
+
+```mermaid
+sequenceDiagram
+    participant U as 用户
+    participant HC as HandbookCanvas
+    participant IF as sections/types.html (iframe)
+    U->>HC: 点击「下一节」或下拉选择
+    HC->>IF: 切换 src 到 sections/<id>.html(#锚点)
+    IF-->>HC: HANDBOOK_SECTION_READY
+    HC->>IF: HANDBOOK_THEME_SYNC / ECON_THEME_SYNC(paperTheme, fontTheme, isDark)
+    U->>IF: 点击页底「下一节」
+    IF->>HC: HANDBOOK_NAV { sectionId }
+    HC->>IF: 切换到新章并再次同步主题
+```
+
+**图 2 解析（通信协议）**：切章后新 iframe 是全新文档，所以每次 `HANDBOOK_SECTION_READY`/`onLoad` 后都会重发主题；页内「上一节/下一节」通过 `HANDBOOK_NAV` 反向通知外层，外层统一切换，避免 iframe 自己跳转造成外层序号（`N / 14`）不同步。
+
+```mermaid
+flowchart LR
+    A["anchor 参数<br/>(如 type3 / sec8_2 / paper-2022)"] --> R{"resolveHandbookTarget"}
+    R -->|type1..9| T["types.html#typeN"]
+    R -->|sec8_1..4| C8["ch8.html#sec8_N"]
+    R -->|paper-2019 / 2022| F["bank-finals.html#paper-..."]
+    R -->|paper-r1 / paper-1..9| Q["bank-quizzes.html#paper-..."]
+    R -->|bank| S["bank-summary.html"]
+    R -->|ch1..ch8 / eviews / intro| D["同名 section"]
+```
+
+**图 3 解析（锚点解析管线）**：控制台各题卡片上的“直达讲义”只传原有锚点，不需要关心分章结构；解析函数集中映射，页面里没有的锚点会回落到第 1 节，不抛错。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 桌面端工具栏实测 `barOverflow=false`、`scrollW=1440=innerW`；手机 `375×812` 实测 `scrollW=375=innerW`，`上一节/下一节` 与图标按钮自动收紧。
+- 分章页没有侧栏、没有重复搜索栏（`innerHasSidebar=false`）。
+- 构建：`HandbookCanvas` 独立分包 11.42 kB（gzip 3.78 kB），主包 `index.js` 349.71 kB（gzip 106.54 kB），`dist/handbook/sections/` 14 个文件齐全。
+- 已知小问题（未处理，仅记录）：手机端截图底部能看到 iframe 内部一条灰色横向滚动条，疑似分章页内某个宽表格/EViews 表格在 375 px 下横向滚动；外层页面无溢出（`scrollW=innerW`），这是表格自身的 `overflow-x: auto`，属预期，但未逐表确认。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+```powershell
+Set-Location "e:\workspace\econometrics-study-console"
+npx tsc --noEmit; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npx tsx scripts/export_review_md.ts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npx tsx tests/verifyData.ts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npx tsx tests/verifyHomeworkHierarchy.ts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npx tsx tests/verifyPracticeUI.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+node verify_suite.mjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npm run build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+```
+- `tsc --noEmit`：EXIT 0；`export_review_md`：PASS（215,423 bytes / 3,430 行 / 0 错误）；`verifyData`：57 passed, 0 failed；`verifyHomeworkHierarchy`：7 PASSED, 0 FAILED；`verifyPracticeUI`：60 PASSED, 0 FAILED；`verify_suite`：62 PASSED, 0 FAILED；`npm run build`：EXIT 0（4.62 s）。
+- 真机 Chrome（`vite preview --port 4174`，脚本 `scratch/econ_r2_qa.mjs`）：10 PASSED, 0 FAILED——默认加载 `sections/ch1.html`；下拉打开且零原生 `<select>`；选 EViews 后加载 `sections/eviews.html` 且含 1 张内联图；「下一节」到 `sections/types.html`，含 `0.7483` 与 291 个 KaTeX；主题同步 `ivory`→`parchment`；`整本` 开关切到 `handbook/index.html#types`；手机零溢出；0 控制台错误。

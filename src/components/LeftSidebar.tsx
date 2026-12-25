@@ -11,6 +11,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { ChapterMeta } from '../data/types';
+import { HANDBOOK_GROUPS, HANDBOOK_SECTIONS } from '../data/handbookSections';
 
 export type AppMode = 'recitation' | 'homework' | 'practice' | 'mock-exam' | 'handbook';
 
@@ -29,6 +30,8 @@ interface LeftSidebarProps {
   selectedChapterId: number | null;
   onSelectChapter: (chapterId: number | null) => void;
   onOpenHandbookChapter?: (chapterId: number) => void;
+  onOpenHandbookSection?: (sectionId: string) => void;
+  activeHandbookSection?: string;
   memorizedList: number[];
   recitationQuestions: { id: number; chapterId: number }[];
   homeworkCompleted: number[];
@@ -61,6 +64,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   selectedChapterId,
   onSelectChapter,
   onOpenHandbookChapter,
+  onOpenHandbookSection,
+  activeHandbookSection = 'ch1',
   memorizedList,
   recitationQuestions,
   homeworkCompleted,
@@ -354,69 +359,106 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         </div>
 
         <div className="flex flex-col overflow-y-auto overscroll-contain pr-0.5">
-          {chapters.map((ch) => {
-            const isSelected = selectedChapterId === ch.id && currentMode !== 'handbook';
-            const stats = getChapterStats(ch.id);
-            const cleanTitle = ch.title.replace(/^第[一二三四五六七八九十0-9]+章\s*/, '');
-
-            return (
-              <button
-                key={ch.id}
-                onClick={() => {
-                  if (currentMode === 'handbook' && onOpenHandbookChapter) {
-                    onOpenHandbookChapter(ch.id);
-                  } else {
-                    onSelectChapter(isSelected ? null : ch.id);
-                  }
-                  if (onCloseMobile) onCloseMobile();
-                }}
-                className={`text-left px-2.5 py-2.5 border-b border-dashed border-stone-300/70 dark:border-stone-800/90 border-l-2 transition-colors flex flex-col gap-1.5 text-xs cursor-pointer ${
-                  isSelected
-                    ? 'border-l-amber-600 dark:border-l-amber-400 bg-amber-500/10 font-semibold text-stone-900 dark:text-amber-100'
-                    : 'border-l-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200/40 dark:hover:bg-stone-800/40'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1.5 w-full">
-                  <div className="flex items-center gap-2 truncate">
-                    <span className="text-sm shrink-0">{getChapterIcon(ch.id)}</span>
-                    <span className="truncate font-semibold">
-                      第{ch.id}章 {cleanTitle}
-                    </span>
+          {currentMode === 'handbook'
+            ? HANDBOOK_GROUPS.map((group) => (
+                <div key={group} className="mb-2 last:mb-0">
+                  <div className="px-2 pt-1.5 pb-1 text-[10px] font-bold tracking-wide text-stone-500 dark:text-stone-400">
+                    {group}
                   </div>
-                  <span
-                    className={`text-[11px] font-mono font-bold flex-shrink-0 tabular-nums ${
-                      stats.pct === 100 && stats.wrong === 0
-                        ? 'text-emerald-700 dark:text-emerald-400'
-                        : 'text-stone-600 dark:text-stone-400'
+                  {HANDBOOK_SECTIONS.filter((sec) => sec.group === group).map((sec) => {
+                    const isActive = activeHandbookSection === sec.id;
+                    return (
+                      <button
+                        key={sec.id}
+                        type="button"
+                        onClick={() => {
+                          if (onOpenHandbookSection) {
+                            onOpenHandbookSection(sec.id);
+                          } else if (onOpenHandbookChapter && /^ch[1-8]$/.test(sec.id)) {
+                            onOpenHandbookChapter(Number(sec.id.slice(2)));
+                          }
+                          if (onCloseMobile) onCloseMobile();
+                        }}
+                        className={`w-full text-left px-2.5 py-2 border-b border-dashed border-stone-300/70 dark:border-stone-800/90 border-l-2 transition-colors flex items-center justify-between gap-2 text-xs cursor-pointer ${
+                          isActive
+                            ? 'border-l-teal-600 dark:border-l-teal-400 bg-teal-500/10 font-bold text-stone-900 dark:text-teal-100'
+                            : 'border-l-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200/40 dark:hover:bg-stone-800/40'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 leading-none ${
+                              isActive
+                                ? 'bg-teal-600/15 text-teal-700 dark:text-teal-300'
+                                : 'bg-stone-200/70 dark:bg-stone-800 text-stone-500 dark:text-stone-400'
+                            }`}
+                          >
+                            {sec.badge}
+                          </span>
+                          <span className="truncate font-semibold">{sec.label}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))
+            : chapters.map((ch) => {
+                const isSelected = selectedChapterId === ch.id;
+                const stats = getChapterStats(ch.id);
+                const cleanTitle = ch.title.replace(/^第[一二三四五六七八九十0-9]+章\s*/, '');
+
+                return (
+                  <button
+                    key={ch.id}
+                    onClick={() => {
+                      onSelectChapter(isSelected ? null : ch.id);
+                      if (onCloseMobile) onCloseMobile();
+                    }}
+                    className={`text-left px-2.5 py-2.5 border-b border-dashed border-stone-300/70 dark:border-stone-800/90 border-l-2 transition-colors flex flex-col gap-1.5 text-xs cursor-pointer ${
+                      isSelected
+                        ? 'border-l-amber-600 dark:border-l-amber-400 bg-amber-500/10 font-semibold text-stone-900 dark:text-amber-100'
+                        : 'border-l-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200/40 dark:hover:bg-stone-800/40'
                     }`}
                   >
-                    {currentMode === 'handbook' ? `#ch${ch.id}` : `${stats.completed}/${stats.total}`}
-                  </span>
-                </div>
-
-                {currentMode !== 'handbook' && (
-                  <div className="w-full h-1 rounded-full bg-stone-300/70 dark:bg-stone-800 overflow-hidden flex">
-                    {stats.correctPct > 0 && (
-                      <div
-                        className={`h-full transition-all duration-300 ${
-                          stats.correctPct === 100 || stats.wrong > 0
-                            ? 'bg-emerald-500'
-                            : 'bg-amber-600 dark:bg-amber-500'
+                    <div className="flex items-center justify-between gap-1.5 w-full">
+                      <div className="flex items-center gap-2 truncate">
+                        <span className="text-sm shrink-0">{getChapterIcon(ch.id)}</span>
+                        <span className="truncate font-semibold">
+                          第{ch.id}章 {cleanTitle}
+                        </span>
+                      </div>
+                      <span
+                        className={`text-[11px] font-mono font-bold flex-shrink-0 tabular-nums ${
+                          stats.pct === 100 && stats.wrong === 0
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-stone-600 dark:text-stone-400'
                         }`}
-                        style={{ width: `${stats.correctPct}%` }}
-                      />
-                    )}
-                    {stats.wrongPct > 0 && (
-                      <div
-                        className="h-full bg-rose-500 transition-all duration-300"
-                        style={{ width: `${stats.wrongPct}%` }}
-                      />
-                    )}
-                  </div>
-                )}
-              </button>
-            );
-          })}
+                      >
+                        {stats.completed}/{stats.total}
+                      </span>
+                    </div>
+
+                    <div className="w-full h-1 rounded-full bg-stone-300/70 dark:bg-stone-800 overflow-hidden flex">
+                      {stats.correctPct > 0 && (
+                        <div
+                          className={`h-full transition-all duration-300 ${
+                            stats.correctPct === 100 || stats.wrong > 0
+                              ? 'bg-emerald-500'
+                              : 'bg-amber-600 dark:bg-amber-500'
+                          }`}
+                          style={{ width: `${stats.correctPct}%` }}
+                        />
+                      )}
+                      {stats.wrongPct > 0 && (
+                        <div
+                          className="h-full bg-rose-500 transition-all duration-300"
+                          style={{ width: `${stats.wrongPct}%` }}
+                        />
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
         </div>
       </div>
     </aside>

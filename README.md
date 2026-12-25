@@ -1,6 +1,6 @@
 # 《计量经济学》期末复习控制台与全本高清讲义
 
-![Version](https://img.shields.io/badge/version-1.0.0-2563eb)
+![Version](https://img.shields.io/badge/version-1.1.0-2563eb)
 ![Updated](https://img.shields.io/badge/updated-2026--12--25-059669)
 ![Stack](https://img.shields.io/badge/React_18-Vite_6_%2B_TypeScript_%2B_KaTeX-0f766e)
 ![License](https://img.shields.io/badge/license-Private_Study-64748b)
@@ -81,4 +81,5 @@ npm run deploy
 
 | 版本 | 日期 | 变更摘要 |
 | :--- | :--- | :--- |
+| `v1.1.0` | 2026-12-25 | 「全本讲义」改为 14 个分章独立 HTML（默认按章加载，首屏更轻），外层改为单行无横滚工具栏（自定义分组下拉 + 上/下一节 + 整本/沉浸/打印/新窗口）；整本版保留作为备用。 |
 | `v1.0.0` | 2026-12-25 | 首个完整版本发布：完成 8 章 64 张速记卡、16 道作业与 EViews 10 专题、152 道六大题型专项题库、100 分模考引擎、第 5 主模式「全本讲义」iframe 融合（2,412 个 KaTeX 公式 + 7 套主题同步 + 锚点直达）、离线 Markdown 汇总导出、122 页全矢量 PDF 与 42 条中文书签、双端真机验收与自动化测试套件。 |

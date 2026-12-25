@@ -29,6 +29,7 @@ const SyncModal = lazy(() =>
 
 // Authoritative datasets
 import { chaptersMeta } from './data/chapters';
+import { resolveHandbookTarget } from './data/handbookSections';
 import { recitationQuestions } from './data/recitation';
 import { homeworkQuestions } from './data/homework';
 import { terminologyList } from './data/terminology';
@@ -584,6 +585,8 @@ export function App() {
             selectedChapterId={selectedChapterId}
             onSelectChapter={handleSelectChapter}
             onOpenHandbookChapter={(chId) => handleOpenHandbook(`ch${chId}`)}
+            onOpenHandbookSection={(secId) => handleOpenHandbook(secId)}
+            activeHandbookSection={resolveHandbookTarget(handbookAnchor).sectionId}
             memorizedList={state.memorized}
             recitationQuestions={recitationQuestions || []}
             homeworkCompleted={state.homeworkCompleted}
