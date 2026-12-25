@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-paper="default" data-font="system" data-dark="false">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>第 1 章 绪论 · 计量经济学讲义</title>
+<link rel="stylesheet" href="../handbook-section.css" />
+</head>
+<body>
+  <div class="sec-wrap">
+    <article class="sec-shell" id="sec-shell">
+      <div class="sec-eyebrow">
+        <span class="sec-eyebrow-group">第一卷 · 零基础全 8 章</span>
+        <span class="sec-eyebrow-idx">2 / 14</span>
+      </div>
+      <div class="sec-body">
+<h2 class="chapter" id="ch1">第一章 绪论</h2>
+
+<h3 class="sec">§1.1 计量经济学是什么？</h3>
+
+<div class="story-box">
+  <div class="box-title">【生活案例引入】奶茶店涨价与政府修地铁</div>
+  <p>微观经济学告诉我们：“商品价格上涨，需求量会下降”；宏观经济学告诉我们：“政府增加基建投资，能通过乘数效应拉动 GDP”。但这些道理都只给了<strong>方向（正还是负）</strong>，没有给出<strong>具体数字</strong>：</p>
+  <ul>
+    <li><strong>商业定价</strong>：奶茶店老板把招牌奶茶从 18 元涨到 20 元（涨价约 11%），他最想知道的是：销量到底会跌 5%、15% 还是 40%？涨完价总营业额是赚了还是亏了？</li>
+    <li><strong>宏观决策</strong>：财政部打算追加 1000 亿元修地铁，需要算清楚：这 1000 亿未来两年能多带动多少亿元 GDP？能增加多少个就业岗位？</li>
+  </ul>
+  <p><strong>计量经济学（Econometrics）</strong>就是把经济理论里的“方向”，用真实统计数据算成“精确数字”的一门学科。</p>
+</div>
+
+<p><strong>1. 权威定义与“三位一体”</strong>：1926 年挪威经济学家弗里希（Ragnar Frisch，首届诺贝尔经济学奖得主）首次提出“计量经济学”，并在 1933 年《计量经济学》创刊词中给出经典公式：</p>
+<div class="math-box">
+  <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">计量经济学</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">经济理论</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">数学方法</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">统计学推断</span></span></span></span></span></span>
+</div>
+<ul>
+  <li><strong>缺了经济理论</strong>（只用数学 + 统计）：把“某省每年降雨量”和“该省当年高考一本录取率”放进回归，哪怕算出 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.95</span></span></span></span>，也毫无因果道理，叫<span class="hl-r">伪回归（Spurious Regression）</span>。</li>
+  <li><strong>缺了统计与数据</strong>（只用经济理论 + 数学）：那是<strong>数理经济学</strong>，只能写出 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord mathnormal">A</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0037em;">α</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0528em;">β</span></span></span></span></span></span></span></span></span></span></span>，却不知道现实中 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 和 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span></span> 到底是多少。</li>
+  <li><strong>学科归属（必考选择/判断）</strong>：计量经济学是<span class="hl-y">一门经济学学科</span>，不是数学或统计学分支。评判一个模型好不好，<strong>第一准绳永远是经济学意义是否合理</strong>（比如算出“收入越高消费越少”，就算 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 值再大也必须否定）。</li>
+</ul>
+
+<p><strong>2. 随机干扰项 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span>：计量模型区别于数学公式的根本标志</strong></p>
+<p>物理定律是确定性的，例如自由落体 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>，时间定了距离就唯一确定。但经济学研究的是活生生的人——哪怕两个家庭年收入完全一样都是 20 万元，A 家庭可能花 15 万，B 家庭只花 8 万。因此，计量模型必须加上一个<strong>随机干扰项（Stochastic Disturbance Term）</strong>，常记为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> 或 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span>：</p>
+<div class="math-box">
+  <span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span></span>
+</div>
+<p><strong>随机干扰项 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> 产生的原因（2022–2023 期末简答真题，必须背全 4 点）：</strong></p>
+<ol>
+  <li><strong>被遗漏或不可观测的因素</strong>：例如研究消费时，没法把“消费习惯、心理预期、家庭人口结构、当地物价”几百个变量全放进方程；</li>
+  <li><strong>人类经济行为的内在随机性</strong>：相同条件下不同人的决策天生存在随机波动；</li>
+  <li><strong>统计与测量误差</strong>：调查问卷填写偏差、抽样误差、数据四舍五入；</li>
+  <li><strong>函数形式设定的简化近似</strong>：真实关系可能略有弯曲，用直线近似后留下的小尾巴。</li>
+</ol>
+
+<p><strong>3. 学科分类</strong>：按研究性质分为<strong>理论计量经济学</strong>（推导统计方法与估计量性质）和<strong>应用计量经济学</strong>（用方法分析现实经济问题，如测算居民消费函数）；按对象与数据分为经典单方程模型（本课第 1–8 章）、时间序列模型、微观面板/离散选择模型、联立方程模型。</p>
+
+<h3 class="sec">§1.2 建立经典单方程计量经济学模型的步骤与要点</h3>
+
+<p>建计量模型像盖楼：<strong>画蓝图 → 买建材 → 施工 → 质检 → 入住</strong>，对应标准的四大步骤：</p>
+<ol>
+  <li><strong>理论模型设计</strong>：选定被解释变量 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span> 和解释变量 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，确定数学函数形式（直线还是对数/曲线），明确对随机干扰项 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> 的基本假定。</li>
+  <li><strong>样本数据收集</strong>：数据质量要求<span class="hl-y">真实性、完整性、可比性（时序货币数据须用 CPI 等平减为可比价）与充分性（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≫</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>）</span>。</li>
+  <li><strong>模型参数估计</strong>：用样本数据把未知参数 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span></span> 算出来，常用方法包括 OLS（普通最小二乘法）、ML（最大似然法）、IV（工具变量法）、GLS（广义最小二乘法）。</li>
+  <li><strong>模型的四大检验（2022–2023 填空真题 + 高频简答）</strong>：
+    <ul>
+      <li><span class="hl-y">经济意义检验</span>：看系数正负号和数值范围是否符合经济学常识（如边际消费倾向 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord text"><span class="mord">MPC</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，价格弹性一般为负）；</li>
+      <li><span class="hl-y">统计学检验</span>：拟合优度检验（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0145em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>）、单变量显著性检验（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> 检验）、方程总体显著性检验（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> 检验）；</li>
+      <li><span class="hl-y">计量经济学检验</span>：检验经典假定是否被违背（异方差、序列相关、多重共线性、内生性）；</li>
+      <li><span class="hl-y">模型预测检验</span>：检验样本外推预测能力，防止样本内拟合好但外推崩溃。</li>
+    </ul>
+  </li>
+</ol>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th style="width:16%">数据类型</th>
+      <th style="width:24%">通俗比喻</th>
+      <th style="width:32%">典型例子</th>
+      <th style="width:28%">最常见的“通病”</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>截面数据</strong><br/>Cross-sectional</td><td><strong>同一张照片</strong><br/>同一时间拍不同对象</td><td>2023 年全国 31 个省份的人均收入与消费</td><td><strong>异方差性</strong><br/>（发达省与欠发达省波动差大）</td></tr>
+    <tr><td><strong>时间序列数据</strong><br/>Time-series</td><td><strong>一部纪录片</strong><br/>连续时间拍同一对象</td><td>1978–2023 年中国历年的 GDP 与货币供应量</td><td><strong>序列相关性</strong><br/>（今年误差会拖到明年）+ 伪回归</td></tr>
+    <tr><td><strong>面板数据</strong><br/>Panel Data</td><td><strong>多部纪录片</strong><br/>多对象 × 多时间点</td><td>2010–2023 年全国 31 省研发投入与专利数</td><td>兼具个体异质性与时间动态特征</td></tr>
+  </tbody>
+</table>
+
+<p><strong>模型成功三要素</strong>：<span class="hl-y">理论（Theory）、数据（Data）、方法（Methodology）</span>。缺一不可。</p>
+
+<h3 class="sec">§1.3 计量经济学模型的四大应用</h3>
+<ol>
+  <li><strong>结构分析</strong>：衡量自变量变化如何影响因变量，三大工具为<strong>边际分析</strong>（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mord">/</span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span>）、<strong>弹性分析</strong>（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mclose">)</span></span></span></span>）和<strong>乘数分析</strong>（如投资乘数）；</li>
+  <li><strong>经济预测</strong>：把未来解释变量的值代进去，预测因变量的<strong>点估计值</strong>与<strong>置信区间</strong>；</li>
+  <li><strong>政策评价</strong>：政策出台前做反事实模拟（例如模拟个税起征点调高对消费和财政的影响）；</li>
+  <li><strong>检验与发展经济理论</strong>：拿经验数据验证理论假说（如凯恩斯消费函数、购买力平价理论）在现实中成不成立。</li>
+</ol>
+
+<div class="pitfall-box">
+  <div class="box-title">【第一章期末避坑指南】</div>
+  <ul>
+    <li>问“计量经济学是统计学或数学的分支吗？” → <strong>错！</strong>它是一门<strong>经济学学科</strong>。</li>
+    <li>问“相关分析与回归分析有什么区别？” → 相关分析中两变量<strong>地位对称</strong>（无因果方向，度量紧密程度）；回归分析中两变量有明确的<strong>单向依存关系</strong>（<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> 解释 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span>，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> 非随机、<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span> 是随机变量，不可随意对调）。</li>
+    <li>2022–2023 填空原题：检验一般包括<strong>经济意义</strong>检验、统计学检验、<strong>计量经济学</strong>检验和预测检验。</li>
+  </ul>
+</div>
+      </div>
+      <nav class="sec-nav" aria-label="章节翻页">
+        <button type="button" class="sec-nav-btn prev" data-nav-section="intro"><span class="sec-nav-label">← 上一节</span><span class="sec-nav-title">卷首导读</span></button>
+        <button type="button" class="sec-nav-btn next" data-nav-section="ch2"><span class="sec-nav-label">下一节 →</span><span class="sec-nav-title">第 2 章 一元线性回归</span></button>
+      </nav>
+    </article>
+  </div>
+<script>
+(function() {
+  const SECTION_ID = "ch1";
+  const shell = document.getElementById('sec-shell');
+
+  function applyTheme(data) {
+    if (!data || typeof data !== 'object') return;
+    const paper = data.paperTheme || data.paper;
+    const font = data.fontTheme || data.font;
+    if (paper) document.documentElement.setAttribute('data-paper', String(paper));
+    if (font) document.documentElement.setAttribute('data-font', String(font));
+    let darkVal = null;
+    if (typeof data.isDark === 'boolean') darkVal = data.isDark;
+    else if (typeof data.dark === 'boolean') darkVal = data.dark;
+    else if (data.theme === 'dark' || data.theme === 'light') darkVal = data.theme === 'dark';
+    if (darkVal !== null) {
+      document.documentElement.setAttribute('data-dark', darkVal ? 'true' : 'false');
+      document.documentElement.classList.toggle('dark', darkVal);
+    }
+    if (typeof data.fontSize === 'number' && data.fontSize >= 12 && data.fontSize <= 24 && shell) {
+      shell.style.fontSize = Math.round(data.fontSize * 0.62 * 10) / 10 + 'pt';
+    }
+  }
+
+  function scrollToAnchor(rawId, behavior) {
+    if (!rawId) return;
+    const id = String(rawId).replace(/^#/, '').trim();
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: behavior || 'smooth', block: 'start' });
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    const data = e && e.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'HANDBOOK_THEME_SYNC' || data.type === 'ECON_THEME_SYNC') {
+      applyTheme(data);
+    } else if (data.type === 'HANDBOOK_SCROLL_TO' || data.type === 'ECON_SCROLL_TO') {
+      scrollToAnchor(data.anchor || data.id || data.hash, 'smooth');
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (location.hash) scrollToAnchor(location.hash, 'smooth');
+  });
+
+  document.querySelectorAll('[data-nav-section]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-nav-section');
+      if (!targetId) return;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'HANDBOOK_NAV', sectionId: targetId }, '*');
+      } else {
+        location.href = './' + targetId + '.html';
+      }
+    });
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (location.hash) {
+      setTimeout(() => scrollToAnchor(location.hash, 'auto'), 40);
+    }
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'HANDBOOK_SECTION_READY', sectionId: SECTION_ID }, '*');
+        window.parent.postMessage({ type: 'ECON_HANDBOOK_READY', sectionId: SECTION_ID }, '*');
+      }
+    } catch (_) {}
+  });
+})();
+</script>
+</body>
+</html>
