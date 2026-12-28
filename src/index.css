@@ -735,7 +735,7 @@
 
 /* KaTeX 数学公式排版与移动端防溢出保护 */
 .katex {
-  font-size: 1.05em;
+  font-size: 1.04em;
 }
 .katex .cjk_fallback {
   font-family: inherit;
@@ -746,4 +746,7 @@
   max-width: 100%;
   padding: 0.25rem 0;
   margin: 0.5rem 0;
+}
+.rounded-inherit {
+  border-radius: inherit;
 }

@@ -12,6 +12,8 @@ const defaultState: UserMasteryState = {
   termStarred: [],
   choiceMemorized: [],
   choiceStarred: [],
+  multiMemorized: [],
+  multiStarred: [],
   calcMemorized: [],
   calcStarred: [],
   fillMemorized: [],
@@ -22,10 +24,13 @@ const defaultState: UserMasteryState = {
   essayStarred: [],
   practiceChoiceAnswers: {},
   practiceChoiceWrongCounts: {},
+  practiceMultiAnswers: {},
+  practiceMultiWrongCounts: {},
   practiceAttempted: {
     terms: [],
     fill: [],
     choice: [],
+    multi: [],
     calc: [],
     short: [],
     essay: [],
@@ -40,10 +45,26 @@ function normalizeAttempted(
     terms: Array.isArray(raw?.terms) ? raw!.terms : [],
     fill: Array.isArray(raw?.fill) ? raw!.fill : [],
     choice: Array.isArray(raw?.choice) ? raw!.choice : [],
+    multi: Array.isArray(raw?.multi) ? raw!.multi : [],
     calc: Array.isArray(raw?.calc) ? raw!.calc : [],
     short: Array.isArray(raw?.short) ? raw!.short : [],
     essay: Array.isArray(raw?.essay) ? raw!.essay : [],
   };
+}
+
+function normalizeMultiAnswers(
+  raw: UserMasteryState['practiceMultiAnswers'] | undefined
+): Record<number, string[]> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const valid = new Set(['A', 'B', 'C', 'D', 'E']);
+  const result: Record<number, string[]> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const id = Number(k);
+    if (!Number.isFinite(id) || !Array.isArray(v)) continue;
+    const cleaned = Array.from(new Set(v.map((x) => String(x).toUpperCase()).filter((x) => valid.has(x)))).sort();
+    if (cleaned.length > 0) result[id] = cleaned;
+  }
+  return result;
 }
 
 function normalizeChoiceAnswers(
@@ -85,6 +106,8 @@ function normalizeState(parsed: Partial<UserMasteryState> | null | undefined): U
     termStarred: Array.isArray(parsed.termStarred) ? parsed.termStarred : [],
     choiceMemorized: Array.isArray(parsed.choiceMemorized) ? parsed.choiceMemorized : [],
     choiceStarred: Array.isArray(parsed.choiceStarred) ? parsed.choiceStarred : [],
+    multiMemorized: Array.isArray(parsed.multiMemorized) ? parsed.multiMemorized : [],
+    multiStarred: Array.isArray(parsed.multiStarred) ? parsed.multiStarred : [],
     calcMemorized: Array.isArray(parsed.calcMemorized) ? parsed.calcMemorized : [],
     calcStarred: Array.isArray(parsed.calcStarred) ? parsed.calcStarred : [],
     fillMemorized: Array.isArray(parsed.fillMemorized) ? parsed.fillMemorized : [],
@@ -95,6 +118,8 @@ function normalizeState(parsed: Partial<UserMasteryState> | null | undefined): U
     essayStarred: Array.isArray(parsed.essayStarred) ? parsed.essayStarred : [],
     practiceChoiceAnswers: normalizeChoiceAnswers(parsed.practiceChoiceAnswers),
     practiceChoiceWrongCounts: normalizeWrongCounts(parsed.practiceChoiceWrongCounts),
+    practiceMultiAnswers: normalizeMultiAnswers(parsed.practiceMultiAnswers),
+    practiceMultiWrongCounts: normalizeWrongCounts(parsed.practiceMultiWrongCounts),
     practiceAttempted: normalizeAttempted(parsed.practiceAttempted),
     examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
   };
@@ -201,6 +226,8 @@ export function useStudyState() {
         | 'termStarred'
         | 'choiceMemorized'
         | 'choiceStarred'
+        | 'multiMemorized'
+        | 'multiStarred'
         | 'calcMemorized'
         | 'calcStarred'
         | 'fillMemorized'
@@ -226,6 +253,8 @@ export function useStudyState() {
   const toggleTermStarred = useCallback((id: number) => toggleIdInField('termStarred', id), [toggleIdInField]);
   const toggleChoiceMemorized = useCallback((id: number) => toggleIdInField('choiceMemorized', id), [toggleIdInField]);
   const toggleChoiceStarred = useCallback((id: number) => toggleIdInField('choiceStarred', id), [toggleIdInField]);
+  const toggleMultiMemorized = useCallback((id: number) => toggleIdInField('multiMemorized', id), [toggleIdInField]);
+  const toggleMultiStarred = useCallback((id: number) => toggleIdInField('multiStarred', id), [toggleIdInField]);
   const toggleCalcMemorized = useCallback((id: number) => toggleIdInField('calcMemorized', id), [toggleIdInField]);
   const toggleCalcStarred = useCallback((id: number) => toggleIdInField('calcStarred', id), [toggleIdInField]);
   const toggleFillMemorized = useCallback((id: number) => toggleIdInField('fillMemorized', id), [toggleIdInField]);
@@ -286,8 +315,60 @@ export function useStudyState() {
     }));
   }, []);
 
+  const setMultiAnswer = useCallback((id: number, options: string[], isCorrect: boolean) => {
+    const cleaned = Array.from(new Set(options.map((x) => x.toUpperCase()))).sort();
+    setState((prev) => {
+      const prevAnswers = prev.practiceMultiAnswers || {};
+      const prevCounts = prev.practiceMultiWrongCounts || {};
+      const prevAttempted = normalizeAttempted(prev.practiceAttempted);
+      const prevMultiAttempted = prevAttempted.multi || [];
+      const prevMultiMem = Array.isArray(prev.multiMemorized) ? prev.multiMemorized : [];
+      const prevKey = (prevAnswers[id] || []).join(',');
+      const nextKey = cleaned.join(',');
+      const shouldIncrementWrong = !isCorrect && prevKey !== nextKey;
+
+      return {
+        ...prev,
+        practiceMultiAnswers: {
+          ...prevAnswers,
+          [id]: cleaned,
+        },
+        practiceMultiWrongCounts: shouldIncrementWrong
+          ? {
+              ...prevCounts,
+              [id]: (prevCounts[id] || 0) + 1,
+            }
+          : prevCounts,
+        practiceAttempted: {
+          ...prevAttempted,
+          multi: prevMultiAttempted.includes(id) ? prevMultiAttempted : [...prevMultiAttempted, id],
+        },
+        multiMemorized:
+          isCorrect && !prevMultiMem.includes(id) ? [...prevMultiMem, id] : prevMultiMem,
+      };
+    });
+  }, []);
+
+  const clearMultiAnswer = useCallback((id: number) => {
+    setState((prev) => {
+      const nextAnswers = { ...(prev.practiceMultiAnswers || {}) };
+      delete nextAnswers[id];
+      return {
+        ...prev,
+        practiceMultiAnswers: nextAnswers,
+      };
+    });
+  }, []);
+
+  const clearAllMultiAnswers = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      practiceMultiAnswers: {},
+    }));
+  }, []);
+
   const markPracticeAttempted = useCallback(
-    (tab: 'terms' | 'fill' | 'choice' | 'calc' | 'short' | 'essay', id: number) => {
+    (tab: 'terms' | 'fill' | 'choice' | 'multi' | 'calc' | 'short' | 'essay', id: number) => {
       setState((prev) => {
         const prevAttempted = normalizeAttempted(prev.practiceAttempted);
         const list = prevAttempted[tab] || [];
@@ -330,6 +411,8 @@ export function useStudyState() {
     toggleTermStarred,
     toggleChoiceMemorized,
     toggleChoiceStarred,
+    toggleMultiMemorized,
+    toggleMultiStarred,
     toggleCalcMemorized,
     toggleCalcStarred,
     toggleFillMemorized,
@@ -341,6 +424,9 @@ export function useStudyState() {
     setChoiceAnswer,
     clearChoiceAnswer,
     clearAllChoiceAnswers,
+    setMultiAnswer,
+    clearMultiAnswer,
+    clearAllMultiAnswers,
     markPracticeAttempted,
     addExamRecord,
     importState,

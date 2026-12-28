@@ -216,3 +216,132 @@ npm run build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 ```
 - `tsc --noEmit`：EXIT 0；`export_review_md`：PASS（215,423 bytes / 3,430 行 / 0 错误）；`verifyData`：57 passed, 0 failed；`verifyHomeworkHierarchy`：7 PASSED, 0 FAILED；`verifyPracticeUI`：60 PASSED, 0 FAILED；`verify_suite`：62 PASSED, 0 FAILED；`npm run build`：EXIT 0（4.62 s）。
 - 真机 Chrome（`vite preview --port 4174`，脚本 `scratch/econ_r2_qa.mjs`）：10 PASSED, 0 FAILED——默认加载 `sections/ch1.html`；下拉打开且零原生 `<select>`；选 EViews 后加载 `sections/eviews.html` 且含 1 张内联图；「下一节」到 `sections/types.html`，含 `0.7483` 与 291 个 KaTeX；主题同步 `ivory`→`parchment`；`整本` 开关切到 `handbook/index.html#types`；手机零溢出；0 控制台错误。
+
+
+---
+
+## 第 3 轮 [2026-12-28 18:01]：v2.0 题库扩充、原生矢量 EViews 表、纯净手写批注与端到端验收部署
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 完成《计量经济学》复习控制台 v2.0 四条开发线合流后的全量端到端验收、Bug 修复、双轨文档更新与 GitHub Pages 部署：
+  1. **题库与勘误升级**：扩充至 `64` 速记、`20` 作业（融入《计量案例.doc》全部 5 大案例）、`32` 名词、`40` 填空、`82` 单选、`38` 多选、`16` 计算、`24` 简答、`6` 论述；勘误第 1 章内生变量单选题答案为 `A`，剔除第 10 章联立方程超纲题；全部超长方程改写为 `\\begin{aligned}` 折行。
+  2. **原生矢量表格与讲义扩充**：为涉表作业与计算题补充完整三段式 `EViewsTableCard`（作业 7 题 13 张表，计算 8 题 13 张表）；新增 `public/handbook/sections/cases.html`（共 15 节分章 HTML，`2,536` 个静态 KaTeX 公式）。
+  3. **纯净覆层手写批注**：全题卡与 15 节分章讲义均接入无文字小纸条的 `StylusOverlay`（支持细/中画笔、荧光高亮、橡皮擦、5 色墨水、撤销/清空与归一化 `(rx, ry)` 坐标本地持久化）。
+  4. **真机双视口验收与发布**：更新自动化测试脚本覆盖 v2.0 契约，在 `1440×900` 与 `375×812` 真实 Chrome 下完成交互与截图验收，升级版本至 `v2.0.0` 并部署上线。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **Bug 修复**：
+  - [EViewsTableCard.tsx](file:///e:/workspace/econometrics-study-console/src/components/common/EViewsTableCard.tsx)：修复 `isBlankToken()` 无法识别 `a (____)` 挖空标记的问题（原正则限制长度 `<= 6` 且不含空格，导致 `highlightBlank` 琥珀色徽章未实际渲染）。
+- **自动化测试套件升级**：
+  - [verifyData.ts](file:///e:/workspace/econometrics-study-console/tests/verifyData.ts)：更新全部 v2.0 题量与连续 ID 断言；新增 `homework`（7 题 13 张表）与 `calculation`（8 题 13 张表）`eviewsTables` 校验；新增第 1 章内生变量单选题答案 `=== 'A'` 校验、第 10 章超纲正则拦截校验以及 `MultiChoice` 全量 KaTeX `throwOnError` 校验。
+  - [verifyHomeworkHierarchy.ts](file:///e:/workspace/econometrics-study-console/tests/verifyHomeworkHierarchy.ts)：将 16 题断言升至 20 题；新增 `eviewsTables` 合法性与 `HomeworkCanvas` 挂载 `EViewsTableCard` / `StylusOverlay`（无 `QuestionNoteModal`）检查。
+  - [verifyPracticeUI.tsx](file:///e:/workspace/econometrics-study-console/tests/verifyPracticeUI.tsx)：扩展为全部 **7 个页签**（新增 `multi`）SSR 渲染断言；验证 `multi` 错题计数与重做按钮、零原生 `<select>`、`HANDBOOK_SECTIONS` 15 节含 `cases`、`EViewsTableCard` 挖空徽章渲染、`StylusOverlay` 非阻塞 `<canvas>` 与无 `<textarea>` 小纸条，以及 `ECON:` 离线同步码包含多选状态往返。
+  - [verify_suite.mjs](file:///e:/workspace/econometrics-study-console/verify_suite.mjs)：新增 `cases.html`、`EViewsTableCard.tsx`、`StylusOverlay.tsx`、`annotationStorage.ts` 存在性检查；校验全部 15 个分章 HTML 含 `econ_stylus_v1:`、0 `katex-error`、0 `QuestionNoteModal`；校验 `HandbookCanvas` 双向批注协议与离线导出 Markdown 含「多项选择题专项」。
+- **文档与版本**：
+  - [package.json](file:///e:/workspace/econometrics-study-console/package.json) 与 [README.md](file:///e:/workspace/econometrics-study-console/README.md) 升级至 `v2.0.0`，补充 6 张 `docs/images/v2_*.png` 实机截图与诚实边界说明。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+1. **问题 1（真实组件缺陷）：`verifyPracticeUI.tsx` 新增 `EViewsTableCard` 断言当场报错，未渲染 `bg-amber-200/80` 挖空徽章。**
+   - **根本原因 (RCA)**：`homeworkData.ts` 与 `examData.ts` 中 2022–2023 图 1 `UNEM` 行的 `tStat` 字段为 `"a (____)"`（长度 8 且含空格），而 `EViewsTableCard.tsx` 的 `isBlankToken()` 限制了 `trimmed.length <= 6` 且正则不允许空格，导致 `highlightBlank: true` 虽已配置但单元格未着色。
+   - **具体解法**：调整 `isBlankToken()` 先拦截空串与数字前缀（`^-?\d`），再直接放行含 `_`、`?`、`？` 或 `(___)` 的挖空占位符，保留短字母占位符兜底。修复后 `verifyPracticeUI.tsx` 从 `82/83` 变为 `83/83 PASS`。
+2. **问题 2（QA 脚本选择器与页面实际文案偏差）：首轮 Chrome 脚本未点到「题型专项」与「计算/读表」，且在 `cases.html` 切换下拉时误点了左侧边栏按钮。**
+   - **根本原因 (RCA)**：控制台实际按钮文案为「题型专项」与「计算/读表」，而脚本使用了「专项刷题」与「计算题」；另外 `querySelectorAll('[role="option"], button')` 先匹配到了左侧栏的「5 大计量案例」入口导致顶部下拉菜单未关闭并遮挡了 iframe 绘图坐标。
+   - **具体解法**：将选择器精确改为 `题型专项`、`计算/读表` 与 `[role="option"]`，并增加 `dropdownClosed` 断言后重跑，最终 `55 PASSED, 0 FAILED`。
+3. **问题 3（诚实记录非阻塞细节）**：
+   - `cases.html` 静态页头右上角显示 `15 / 15`，而外层 `HandbookCanvas` 工具栏按分组顺序显示 `12 / 15`（不影响阅读、切换与锚点定位）；已在 `README.md` 如实说明。
+   - 直接访问静态 `cases.html` 时 Chrome 请求根路径 `/favicon.ico` 产生 1 条 404（控制台主入口已内联 SVG `data:image/svg+xml` 图标，无真实资源缺失）。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart TB
+    subgraph DataLayer["单一数据源 (src/data/*)"]
+        R["econometricsData.ts<br/>64 张速记 (aligned 折行)"]
+        HW["homeworkData.ts<br/>20 题 (7 题 13 张 EViews 表)"]
+        EX["examData.ts + terminology.ts<br/>32名解/40填空/82单选/38多选<br/>16计算(13表)/24简答/6论述"]
+    end
+
+    subgraph UILayer["React 18 控制台渲染层"]
+        MV["MarkdownViewer<br/>三线表 + 多行 KaTeX"]
+        EV["EViewsTableCard<br/>原生矢量 5 列 tabular-nums<br/>+ highlightBlank 修复"]
+        SO["StylusOverlay<br/>Pointer Events + 归一化 (rx, ry)"]
+    end
+
+    subgraph StaticLayer["静态分章讲义 (15 节)"]
+        S15["sections/*.html (含 cases.html)<br/>2,536 静态公式 + 独立批注层"]
+    end
+
+    R & HW & EX --> MV & EV & SO
+    S15 -->|按需 iframe| UILayer
+    SO --> LS[("localStorage: econ_stylus_v1:*<br/>(仅本地，不上传云端)")]
+```
+
+**图 1 解析（v2.0 核心架构与存储分层）**：
+- **核心流向**：三套题库文件驱动前端渲染层的 `MarkdownViewer`、`EViewsTableCard` 与 `StylusOverlay`；15 节静态讲义通过 `iframe` 按需挂载。
+- **异常与边界**：手写笔迹严格限定在 `localStorage` 的 `econ_stylus_v1:*` 命名空间，与 `dweet.cc` 云端刷题进度彻底解耦，避免大体积轨迹JSON挤爆公共 KV 服务。
+- **工程收益**：主包体积保持轻量（`HandbookCanvas` 分包 `12.45 kB`），矢量 EViews 表替代模糊位图，任何缩放比例与暗色模式下均保持清晰对齐。
+
+```mermaid
+sequenceDiagram
+    participant U as 用户
+    participant HC as HandbookCanvas (外层)
+    participant IF as cases.html (iframe)
+    participant LS as 同源 localStorage
+    U->>HC: 点击工具条「批注」按钮
+    HC->>IF: postMessage({ type: 'HANDBOOK_STYLUS_TOGGLE', active: true })
+    IF->>IF: 激活 .hb-stylus-canvas (pointer-events: auto)
+    U->>IF: 绘制红笔与荧光高亮笔迹
+    IF->>LS: 归一化坐标 (rx, ry) 写入 econ_stylus_v1:handbook:cases
+    U->>HC: 再次点击「批注中」退出
+    HC->>IF: postMessage({ type: 'HANDBOOK_STYLUS_TOGGLE', active: false })
+    IF->>IF: 恢复 pointer-events: none（正文与按钮无遮挡）
+    U->>IF: 刷新页面或切换至 375px 手机视口
+    IF->>LS: 读取笔迹数组
+    IF->>IF: ResizeObserver 按新宽高重绘（笔迹位置等比留存）
+```
+
+**图 2 解析（跨 iframe 手写批注联动与归一化重绘时序）**：
+- **核心流向**：外层工具栏与内层分章讲义通过 `HANDBOOK_STYLUS_TOGGLE` / `HANDBOOK_STYLUS_STATE` 双向同步状态；绘图轨迹以 `[0, 1]` 相对坐标落盘。
+- **条件分支**：退出批注时立即切回 `pointer-events: none`，保证讲义内超链接、表格横滚与按钮点击零遮挡。
+- **实测证据**：本轮 Chrome 真机验证中，在 `1440×900` 绘制的 2 条笔迹在刷新后及切换至 `375×812` 手机视口后均准确按比例重绘（见 `docs/images/v2_mobile_cases_ink_375.png`）。
+
+```mermaid
+flowchart LR
+    T1["1. npx tsc --noEmit<br/>(EXIT 0)"] --> T2["2. export_review_md.ts<br/>(289 KB / 4,993 行 / 0 错)"]
+    T2 --> T3["3. verifyData.ts<br/>(66 PASS / 1,901 公式)"]
+    T3 --> T4["4. verifyHomeworkHierarchy.ts<br/>(9 PASS / 13 表)"]
+    T4 --> T5["5. verifyPracticeUI.tsx<br/>(83 PASS / 抓出 isBlankToken 缺陷并修复)"]
+    T5 --> T6["6. verify_suite.mjs + vite build<br/>(70 PASS / 4.65s 构建)"]
+    T6 --> T7["7. Chrome 双视口 E2E<br/>(55 PASS / 1440px + 375px)"]
+```
+
+**图 3 解析（v2.0 全链路自动化与实机验收管道）**：
+- **核心流向**：按“静态类型 -> 导出一致性 -> 数据/公式 -> 作业层级 -> 组件 SSR -> 工程守卫与构建 -> 真实浏览器双视口”逐层递进拦截问题。
+- **关键拦截**：第 5 步真实检出了 `EViewsTableCard` 的 `isBlankToken` 挖空高亮缺陷；第 7 步验证了多选题判分与跨刷新留存、双视口零横向溢出以及跨 `iframe` 批注坐标等比缩放。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- `docs/计量经济学_期末复习全书汇总.md` 随题库扩充至 `289,563` 字节（`4,993` 行，`0` 校验错误）。
+- 控制台题库全部 `1,901` 个 KaTeX 公式（568 速记 + 307 作业 + 79 名解 + 52 填空 + 314 单选 + 116 多选 + 306 计算 + 76 简答 + 83 论述）均通过 `throwOnError` 校验；`cases.html` `124` 个公式 `0` 报错、3 张内联散点图完整加载。
+- 生产构建 `vite build` 耗时 `4.65s`：`HandbookCanvas` `12.45 kB`（gzip `4.00 kB`），`PracticeCanvas` `50.45 kB`（gzip `10.91 kB`），`MockExamCanvas` `31.14 kB`（gzip `6.85 kB`），`index` `445.90 kB`（gzip `134.52 kB`）。
+- 真实 Chrome `1440×900` 与 `375×812` 双视口全场景 `scrollWidth === clientWidth` 零横向溢出。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+```powershell
+Set-Location "e:\workspace\econometrics-study-console"
+npx tsc --noEmit; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npx tsx scripts/export_review_md.ts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npx tsx tests/verifyData.ts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npx tsx tests/verifyHomeworkHierarchy.ts; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npx tsx tests/verifyPracticeUI.tsx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+node verify_suite.mjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+npm run build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+```
+- **`tsc --noEmit`**：EXIT `0`
+- **`export_review_md.ts`**：PASS（`289,563` bytes，`4,993` lines，`0` validation errors）
+- **`verifyData.ts`**：`66 passed, 0 failed`（1,901 个 KaTeX 公式 `throwOnError` 全通过）
+- **`verifyHomeworkHierarchy.ts`**：`9 PASSED, 0 FAILED`
+- **`verifyPracticeUI.tsx`**：`83 PASSED, 0 FAILED`
+- **`verify_suite.mjs`**：`70 PASSED, 0 FAILED`
+- **`npm run build`**：EXIT `0`（`4.65s`）
+- **真实 Chrome 双视口验收（`qa_v2_browser.mjs`）**：`55 PASSED, 0 FAILED`（`0` 应用级控制台错误，`0` 未捕获异常，预览进程已在 `finally` 块正常终止）
+- **线上部署校验**：详见本轮最终交付汇报（校验主站与 `handbook/sections/cases.html` HTTP `200`）。

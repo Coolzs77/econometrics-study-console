@@ -13,6 +13,27 @@ export interface ChapterMeta {
   }[];
 }
 
+export interface EViewsTableRow {
+  variable: string;
+  coef: string;
+  stdError: string;
+  tStat: string;
+  prob: string;
+  highlightBlank?: boolean;
+}
+
+export interface EViewsTableData {
+  title?: string;
+  dependentVar: string;
+  method?: string;
+  sample?: string;
+  includedObs: string;
+  extraNote?: string;
+  rows: EViewsTableRow[];
+  statsLeft: [string, string][];
+  statsRight: [string, string][];
+}
+
 export interface UserMasteryState {
   // Question IDs marked as memorized [✓]
   memorized: number[];
@@ -26,6 +47,9 @@ export interface UserMasteryState {
   // Practice single-choice memorized & starred IDs
   choiceMemorized?: number[];
   choiceStarred?: number[];
+  // Practice multi-choice memorized & starred IDs
+  multiMemorized?: number[];
+  multiStarred?: number[];
   // Practice calculation / EViews table reading memorized & starred IDs
   calcMemorized?: number[];
   calcStarred?: number[];
@@ -45,11 +69,16 @@ export interface UserMasteryState {
   practiceChoiceAnswers?: Record<number, 'A' | 'B' | 'C' | 'D'>;
   // Persisted historical wrong-attempt counts: question id -> number of times answered wrong
   practiceChoiceWrongCounts?: Record<number, number>;
+  // Persisted multi-choice answers: question id -> sorted selected option keys
+  practiceMultiAnswers?: Record<number, string[]>;
+  // Persisted historical wrong-attempt counts for multi-choice
+  practiceMultiWrongCounts?: Record<number, number>;
   // Persisted attempted (answer-revealed) question IDs per practice tab
   practiceAttempted?: {
     terms?: number[];
     fill?: number[];
     choice?: number[];
+    multi?: number[];
     calc?: number[];
     short?: number[];
     essay?: number[];
@@ -79,6 +108,7 @@ export interface HomeworkQuestion {
   answer: string; // step-by-step markdown answer with \(...\) / $$...$$
   points: number;
   keywords?: string[]; // >= 3 keywords
+  eviewsTables?: EViewsTableData[];
 }
 
 export interface TerminologyQuestion {
@@ -119,6 +149,26 @@ export interface SingleChoiceQuestion {
   recitationQuestionId?: number;
 }
 
+export type MultiOptionKey = 'A' | 'B' | 'C' | 'D' | 'E';
+
+export interface MultiChoiceQuestion {
+  id: number;
+  stem: string;
+  options: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+    E?: string;
+  };
+  correctKeys: MultiOptionKey[];
+  rationale: string;
+  points: number;
+  chapterId: number;
+  recitationQuestionId?: number;
+  source?: string;
+}
+
 export interface TrueFalseQuestion {
   id: number;
   statement: string;
@@ -143,6 +193,7 @@ export interface CalculationQuestion {
   totalPoints: number; // 10 pt
   chapterId: number;
   recitationQuestionId?: number;
+  eviewsTables?: EViewsTableData[];
 }
 
 export interface ShortAnswerQuestion {
@@ -156,6 +207,7 @@ export interface ShortAnswerQuestion {
   sampleAnswer: string;
   rubrics?: ShortAnswerRubric[];
   rubricPoints: ShortAnswerRubric[];
+  eviewsTables?: EViewsTableData[];
 }
 
 export interface EssayRubricPart {
@@ -195,6 +247,7 @@ export interface EssayQuestion {
     practice: EssayRubricDimension;
     conclusion: EssayRubricDimension;
   };
+  eviewsTables?: EViewsTableData[];
 }
 
 export interface ExamPaper {

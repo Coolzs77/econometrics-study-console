@@ -25,6 +25,7 @@ export const HANDBOOK_SECTIONS: HandbookSectionMeta[] = [
   { id: 'ch8', label: '第八章 特殊解释变量', shortLabel: '特殊变量', badge: '08', group: '第一卷 零基础8章' },
   { id: 'eviews', label: '专题 A：EViews 回归表逐行拆解', shortLabel: 'EViews读表', badge: 'A', group: '第二卷 专题与题型' },
   { id: 'types', label: '专题 B：全 9 大题型保姆级解法', shortLabel: '9大题型', badge: 'B', group: '第二卷 专题与题型' },
+  { id: 'cases', label: '老师精选 5 大计量案例', shortLabel: '5大案例', badge: '案', group: '第二卷 专题与题型' },
   { id: 'bank-summary', label: '第一部分 复习总结', shortLabel: '复习总结', badge: '总', group: '第三卷 复习与真题' },
   { id: 'bank-quizzes', label: '第二部分 复习题与试题一至九', shortLabel: '复习试题', badge: '练', group: '第三卷 复习与真题' },
   { id: 'bank-finals', label: '2019–2020 与 2022–2023 期末真题', shortLabel: '期末真题', badge: '真', group: '第三卷 复习与真题' },
@@ -33,7 +34,7 @@ export const HANDBOOK_SECTIONS: HandbookSectionMeta[] = [
 const SECTION_ID_SET = new Set(HANDBOOK_SECTIONS.map((s) => s.id));
 
 /**
- * 将任意讲义锚点（如 sec8_1 / type3 / paper-2022 / bank）解析为对应的独立章节文件 ID 与内部 hash。
+ * 将任意讲义锚点（如 sec8_1 / type3 / case2 / paper-2022 / bank）解析为对应的独立章节文件 ID 与内部 hash。
  */
 export function resolveHandbookTarget(anchor?: string): { sectionId: string; hash: string } {
   const raw = (anchor || '').replace(/^#/, '').trim();
@@ -41,6 +42,7 @@ export function resolveHandbookTarget(anchor?: string): { sectionId: string; has
   if (SECTION_ID_SET.has(raw)) return { sectionId: raw, hash: '' };
   if (/^sec8_[1-4]$/.test(raw)) return { sectionId: 'ch8', hash: raw };
   if (/^type[1-9]$/.test(raw)) return { sectionId: 'types', hash: raw };
+  if (/^case[1-5]$/.test(raw)) return { sectionId: 'cases', hash: raw };
   if (raw === 'bank') return { sectionId: 'bank-summary', hash: '' };
   if (raw === 'bank-papers' || raw === 'paper-r1' || /^paper-[1-9]$/.test(raw)) {
     return { sectionId: 'bank-quizzes', hash: raw };

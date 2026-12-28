@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { MarkdownViewer, MathText } from './common/MarkdownViewer';
+import { EViewsTableCard } from './common/EViewsTableCard';
+import { StylusOverlay } from './common/StylusOverlay';
 import {
   Award,
   Timer,
@@ -772,25 +774,40 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
               key={q.id}
               className="pb-6 border-b border-dashed border-stone-300/70 dark:border-stone-700/70 last:border-b-0 last:pb-0"
             >
-              <div className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3 leading-relaxed">
-                <span className="font-mono text-orange-700 dark:text-orange-400 mr-1.5">
-                  {idx + 1}.
-                </span>
-                <MathText text={q.question} /> ({q.totalPoints}分)
-              </div>
+              <StylusOverlay scopeKey={`mock:calc:${q.id}`}>
+                <div className="mb-3 space-y-2">
+                  <div className="text-[1rem] font-semibold text-slate-900 dark:text-slate-100 flex items-baseline gap-2">
+                    <span className="font-mono text-orange-700 dark:text-orange-400">
+                      {idx + 1}.
+                    </span>
+                    {q.title && <span>{q.title}</span>}
+                    <span className="font-mono text-xs font-medium text-amber-700 dark:text-amber-400">
+                      ({q.totalPoints}分)
+                    </span>
+                  </div>
+                  <MarkdownViewer content={q.question} stemMode />
+                  {q.eviewsTables && q.eviewsTables.length > 0 && (
+                    <div className="space-y-2 pt-1">
+                      {q.eviewsTables.map((tbl, tIdx) => (
+                        <EViewsTableCard key={tIdx} table={tbl} />
+                      ))}
+                    </div>
+                  )}
+                </div>
 
-              <textarea
-                value={answers.calculations?.[q.id] || ''}
-                onChange={(e) =>
-                  setAnswers((prev) => ({
-                    ...prev,
-                    calculations: { ...(prev.calculations || {}), [q.id]: e.target.value },
-                  }))
-                }
-                disabled={examStatus === 'submitted'}
-                placeholder="写出核心公式与分步计算过程..."
-                className="w-full h-32 p-3 rounded-lg bg-stone-50/70 dark:bg-stone-900/40 border border-stone-300/80 dark:border-stone-700 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500/40 disabled:opacity-80"
-              />
+                <textarea
+                  value={answers.calculations?.[q.id] || ''}
+                  onChange={(e) =>
+                    setAnswers((prev) => ({
+                      ...prev,
+                      calculations: { ...(prev.calculations || {}), [q.id]: e.target.value },
+                    }))
+                  }
+                  disabled={examStatus === 'submitted'}
+                  placeholder="写出核心公式与分步计算过程..."
+                  className="w-full h-32 p-3 rounded-lg bg-stone-50/70 dark:bg-stone-900/40 border border-stone-300/80 dark:border-stone-700 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500/40 disabled:opacity-80"
+                />
+              </StylusOverlay>
 
               {examStatus === 'submitted' && (
                 <div className="mt-3 border-l-2 border-stone-400/60 dark:border-stone-600/60 pl-4 space-y-3">
@@ -855,24 +872,38 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
               key={q.id}
               className="pb-6 border-b border-dashed border-stone-300/70 dark:border-stone-700/70 last:border-b-0 last:pb-0"
             >
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="font-mono text-sm font-bold text-slate-900 dark:text-white">
-                  {idx + 1}. <MathText text={q.question} /> ({q.totalPoints}分)
-                </span>
-              </div>
+              <StylusOverlay scopeKey={`mock:short:${q.id}`}>
+                <div className="mb-2.5 space-y-1.5">
+                  <div className="text-[1rem] font-semibold text-slate-900 dark:text-white flex items-baseline gap-2">
+                    <span className="font-mono text-pink-700 dark:text-pink-400">{idx + 1}.</span>
+                    {q.title && <span>{q.title}</span>}
+                    <span className="font-mono text-xs font-medium text-amber-700 dark:text-amber-400">
+                      ({q.totalPoints}分)
+                    </span>
+                  </div>
+                  <MarkdownViewer content={q.question} stemMode />
+                  {q.eviewsTables && q.eviewsTables.length > 0 && (
+                    <div className="space-y-2 pt-1">
+                      {q.eviewsTables.map((tbl, tIdx) => (
+                        <EViewsTableCard key={tIdx} table={tbl} />
+                      ))}
+                    </div>
+                  )}
+                </div>
 
-              <textarea
-                value={answers.shortAnswers[q.id] || ''}
-                onChange={(e) =>
-                  setAnswers((prev) => ({
-                    ...prev,
-                    shortAnswers: { ...prev.shortAnswers, [q.id]: e.target.value },
-                  }))
-                }
-                disabled={examStatus === 'submitted'}
-                placeholder="按条列出核心答题要点..."
-                className="w-full h-32 p-3 rounded-lg bg-stone-50/70 dark:bg-stone-900/40 border border-stone-300/80 dark:border-stone-700 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500/40 disabled:opacity-80"
-              />
+                <textarea
+                  value={answers.shortAnswers[q.id] || ''}
+                  onChange={(e) =>
+                    setAnswers((prev) => ({
+                      ...prev,
+                      shortAnswers: { ...prev.shortAnswers, [q.id]: e.target.value },
+                    }))
+                  }
+                  disabled={examStatus === 'submitted'}
+                  placeholder="按条列出核心答题要点..."
+                  className="w-full h-32 p-3 rounded-lg bg-stone-50/70 dark:bg-stone-900/40 border border-stone-300/80 dark:border-stone-700 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500/40 disabled:opacity-80"
+                />
+              </StylusOverlay>
 
               {examStatus === 'submitted' && (
                 <div className="mt-3 border-l-2 border-stone-400/60 dark:border-stone-600/60 pl-4 space-y-2.5">
@@ -930,10 +961,22 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
           </h3>
         </div>
 
-        <div>
-          <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-3">
-            <MathText text={paper.essay.question} />
-          </h4>
+        <StylusOverlay scopeKey={`mock:essay:${paper.essay.id}`}>
+          <div className="mb-3 space-y-1.5">
+            {paper.essay.title && (
+              <h4 className="text-[1.02rem] font-semibold text-slate-900 dark:text-white">
+                {paper.essay.title}
+              </h4>
+            )}
+            <MarkdownViewer content={paper.essay.question} stemMode />
+            {paper.essay.eviewsTables && paper.essay.eviewsTables.length > 0 && (
+              <div className="space-y-2 pt-1">
+                {paper.essay.eviewsTables.map((tbl, tIdx) => (
+                  <EViewsTableCard key={tIdx} table={tbl} />
+                ))}
+              </div>
+            )}
+          </div>
 
           <textarea
             value={answers.essay[paper.essay.id] || ''}
@@ -947,6 +990,7 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
             placeholder="展开理论阐述、传导机制分析与现实政策联系..."
             className="w-full h-48 p-4 rounded-lg bg-stone-50/70 dark:bg-stone-900/40 border border-stone-300/80 dark:border-stone-700 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500/40 disabled:opacity-80"
           />
+        </StylusOverlay>
 
           {examStatus === 'submitted' && (
             <div className="mt-4 border-l-2 border-stone-400/60 dark:border-stone-600/60 pl-4 space-y-4 text-xs">
@@ -1078,7 +1122,6 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
               </div>
             </div>
           )}
-        </div>
       </div>
           </div>
         </div>

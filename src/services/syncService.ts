@@ -119,6 +119,19 @@ function sanitizeChoiceMap(raw: unknown): Record<number, 'A' | 'B' | 'C' | 'D'> 
   return out;
 }
 
+function sanitizeMultiMap(raw: unknown): Record<number, string[]> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const validKeys = new Set(['A', 'B', 'C', 'D', 'E']);
+  const out: Record<number, string[]> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const id = Number(k);
+    if (!Number.isFinite(id) || !Array.isArray(v)) continue;
+    const cleaned = Array.from(new Set(v.map((x) => String(x).toUpperCase()).filter((x) => validKeys.has(x)))).sort();
+    if (cleaned.length > 0) out[id] = cleaned;
+  }
+  return out;
+}
+
 function sanitizeWrongCounts(raw: unknown): Record<number, number> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const out: Record<number, number> = {};
@@ -141,6 +154,8 @@ function compactState(state: UserMasteryState): Record<string, unknown> {
   if (state.termStarred?.length) out.ts = state.termStarred;
   if (state.choiceMemorized?.length) out.cm = state.choiceMemorized;
   if (state.choiceStarred?.length) out.cs = state.choiceStarred;
+  if (state.multiMemorized?.length) out.mm = state.multiMemorized;
+  if (state.multiStarred?.length) out.ms = state.multiStarred;
   if (state.calcMemorized?.length) out.km = state.calcMemorized;
   if (state.calcStarred?.length) out.ks = state.calcStarred;
   if (state.tfMemorized?.length) out.tfm = state.tfMemorized;
@@ -158,6 +173,12 @@ function compactState(state: UserMasteryState): Record<string, unknown> {
   if (state.practiceChoiceWrongCounts && Object.keys(state.practiceChoiceWrongCounts).length > 0) {
     out.pw = state.practiceChoiceWrongCounts;
   }
+  if (state.practiceMultiAnswers && Object.keys(state.practiceMultiAnswers).length > 0) {
+    out.ma = state.practiceMultiAnswers;
+  }
+  if (state.practiceMultiWrongCounts && Object.keys(state.practiceMultiWrongCounts).length > 0) {
+    out.mw = state.practiceMultiWrongCounts;
+  }
 
   const att = state.practiceAttempted;
   if (att) {
@@ -165,6 +186,7 @@ function compactState(state: UserMasteryState): Record<string, unknown> {
     if (att.terms?.length) compactAtt.t = att.terms;
     if (att.fill?.length) compactAtt.f = att.fill;
     if (att.choice?.length) compactAtt.c = att.choice;
+    if (att.multi?.length) compactAtt.m = att.multi;
     if (att.calc?.length) compactAtt.k = att.calc;
     if (att.short?.length) compactAtt.s = att.short;
     if (att.essay?.length) compactAtt.e = att.essay;
@@ -185,6 +207,8 @@ function expandCompactState(obj: Record<string, unknown>): UserMasteryState {
     termStarred: sanitizeNumberArray(obj.ts),
     choiceMemorized: sanitizeNumberArray(obj.cm),
     choiceStarred: sanitizeNumberArray(obj.cs),
+    multiMemorized: sanitizeNumberArray(obj.mm),
+    multiStarred: sanitizeNumberArray(obj.ms),
     calcMemorized: sanitizeNumberArray(obj.km),
     calcStarred: sanitizeNumberArray(obj.ks),
     tfMemorized: sanitizeNumberArray(obj.tfm),
@@ -197,10 +221,13 @@ function expandCompactState(obj: Record<string, unknown>): UserMasteryState {
     essayStarred: sanitizeNumberArray(obj.es),
     practiceChoiceAnswers: sanitizeChoiceMap(obj.pa),
     practiceChoiceWrongCounts: sanitizeWrongCounts(obj.pw),
+    practiceMultiAnswers: sanitizeMultiMap(obj.ma),
+    practiceMultiWrongCounts: sanitizeWrongCounts(obj.mw),
     practiceAttempted: {
       terms: sanitizeNumberArray(att.t),
       fill: sanitizeNumberArray(att.f),
       choice: sanitizeNumberArray(att.c),
+      multi: sanitizeNumberArray(att.m),
       calc: sanitizeNumberArray(att.k),
       short: sanitizeNumberArray(att.s),
       essay: sanitizeNumberArray(att.e),
@@ -219,6 +246,8 @@ function normalizeFullState(raw: Partial<UserMasteryState>): UserMasteryState {
     termStarred: sanitizeNumberArray(raw.termStarred),
     choiceMemorized: sanitizeNumberArray(raw.choiceMemorized),
     choiceStarred: sanitizeNumberArray(raw.choiceStarred),
+    multiMemorized: sanitizeNumberArray(raw.multiMemorized),
+    multiStarred: sanitizeNumberArray(raw.multiStarred),
     calcMemorized: sanitizeNumberArray(raw.calcMemorized),
     calcStarred: sanitizeNumberArray(raw.calcStarred),
     tfMemorized: sanitizeNumberArray(raw.tfMemorized),
@@ -231,10 +260,13 @@ function normalizeFullState(raw: Partial<UserMasteryState>): UserMasteryState {
     essayStarred: sanitizeNumberArray(raw.essayStarred),
     practiceChoiceAnswers: sanitizeChoiceMap(raw.practiceChoiceAnswers),
     practiceChoiceWrongCounts: sanitizeWrongCounts(raw.practiceChoiceWrongCounts),
+    practiceMultiAnswers: sanitizeMultiMap(raw.practiceMultiAnswers),
+    practiceMultiWrongCounts: sanitizeWrongCounts(raw.practiceMultiWrongCounts),
     practiceAttempted: {
       terms: sanitizeNumberArray(att?.terms),
       fill: sanitizeNumberArray(att?.fill),
       choice: sanitizeNumberArray(att?.choice),
+      multi: sanitizeNumberArray(att?.multi),
       calc: sanitizeNumberArray(att?.calc),
       short: sanitizeNumberArray(att?.short),
       essay: sanitizeNumberArray(att?.essay),

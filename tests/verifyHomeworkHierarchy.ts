@@ -22,27 +22,38 @@ function check(cond: boolean, label: string, detail = '') {
   }
 }
 
-check(homeworkQuestions.length === 16, 'Total homework questions count is 16', `Got ${homeworkQuestions.length}`);
+check(homeworkQuestions.length === 20, 'Total homework questions count is 20', `Got ${homeworkQuestions.length}`);
 
 const withSubheadings = homeworkQuestions.filter((q) => /\*（[一二三四五六七八九十]+）[^*]+\*/.test(q.answer));
 check(
-  withSubheadings.length === 16,
-  'All 16 homework questions contain emerald subheadings (*（一）...*)',
-  `Found ${withSubheadings.length}/16 (missing IDs: ${homeworkQuestions.filter((q) => !/\*（[一二三四五六七八九十]+）[^*]+\*/.test(q.answer)).map((q) => q.id).join(',')})`
+  withSubheadings.length === 20,
+  'All 20 homework questions contain emerald subheadings (*（一）...*)',
+  `Found ${withSubheadings.length}/20 (missing IDs: ${homeworkQuestions.filter((q) => !/\*（[一二三四五六七八九十]+）[^*]+\*/.test(q.answer)).map((q) => q.id).join(',')})`
 );
 
 const withIndentedList = homeworkQuestions.filter((q) => /\n\s{2,}-\s+/.test(q.answer));
 check(
-  withIndentedList.length === 16,
-  'All 16 homework questions contain indented child unordered bullet lists',
-  `Found ${withIndentedList.length}/16 (missing IDs: ${homeworkQuestions.filter((q) => !/\n\s{2,}-\s+/.test(q.answer)).map((q) => q.id).join(',')})`
+  withIndentedList.length === 20,
+  'All 20 homework questions contain indented child unordered bullet lists',
+  `Found ${withIndentedList.length}/20 (missing IDs: ${homeworkQuestions.filter((q) => !/\n\s{2,}-\s+/.test(q.answer)).map((q) => q.id).join(',')})`
 );
 
 const withKeywords = homeworkQuestions.filter((q) => Array.isArray(q.keywords) && q.keywords.length >= 3);
-check(withKeywords.length === 16, 'All 16 homework questions have >= 3 curated keywords', `Found ${withKeywords.length}/16`);
+check(withKeywords.length === 20, 'All 20 homework questions have >= 3 curated keywords', `Found ${withKeywords.length}/20`);
 
 const withKatex = homeworkQuestions.filter((q) => q.answer.includes('$$') || q.answer.includes('\\('));
-check(withKatex.length === 16, 'All 16 homework questions render equations with KaTeX delimiters', `Found ${withKatex.length}/16`);
+check(withKatex.length === 20, 'All 20 homework questions render equations with KaTeX delimiters', `Found ${withKatex.length}/20`);
+
+const hwWithTables = homeworkQuestions.filter((q) => Array.isArray(q.eviewsTables) && q.eviewsTables.length > 0);
+const totalHwTables = hwWithTables.reduce((s, q) => s + (q.eviewsTables?.length || 0), 0);
+const tablesValid = hwWithTables.every((q) =>
+  (q.eviewsTables || []).every((t) => Boolean(t.dependentVar && t.includedObs && t.rows.length > 0))
+);
+check(
+  hwWithTables.length >= 7 && totalHwTables === 13 && tablesValid,
+  'Homework includes 7 items with 13 valid native eviewsTables',
+  `items=${hwWithTables.length}, tables=${totalHwTables}, valid=${tablesValid}`
+);
 
 const hwCanvasSrc = fs.readFileSync(path.join(process.cwd(), 'src/components/HomeworkCanvas.tsx'), 'utf-8');
 check(
@@ -52,6 +63,10 @@ check(
 check(
   hwCanvasSrc.includes('onOpenHandbook') && hwCanvasSrc.includes('直达讲义'),
   'HomeworkCanvas exposes 直达讲义 shortcut to HandbookCanvas'
+);
+check(
+  hwCanvasSrc.includes('EViewsTableCard') && hwCanvasSrc.includes('StylusOverlay') && !hwCanvasSrc.includes('QuestionNoteModal'),
+  'HomeworkCanvas mounts EViewsTableCard & StylusOverlay without legacy QuestionNoteModal'
 );
 
 console.log(`\nSummary: ${passed} PASSED, ${failed} FAILED`);

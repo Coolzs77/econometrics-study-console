@@ -8,6 +8,7 @@ import { RecitationQuestion, ChapterMeta } from '../data/types';
 import { ClayQuestionNav } from './common/ClayQuestionNav';
 import { ChapterSelect } from './common/ChapterSelect';
 import { MarkdownViewer } from './common/MarkdownViewer';
+import { StylusOverlay } from './common/StylusOverlay';
 import { RECITATION_PPT_REFS, stripTrailingPptTag } from '../data/pptRefs';
 import { useBookPageTurn } from '../hooks/useBookPageTurn';
 
@@ -213,6 +214,7 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
 
       <div className="book-stage mt-1 mb-6">
         <article className={`book-page ${turnClass} p-4 sm:p-9 lg:px-11 lg:py-9`}>
+          <StylusOverlay scopeKey={`recitation:${currentQ.id}`}>
           {/* Top Marginalia */}
           <div className="book-marginalia flex flex-wrap items-center justify-between gap-2.5 pb-3 text-[0.82em] text-stone-600 dark:text-stone-400">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -232,11 +234,11 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
             </div>
           </div>
 
-          <h2 className="py-4 text-[1.24em] font-bold leading-relaxed text-slate-900 dark:text-white">
-            <span className="font-mono font-bold mr-1.5 text-slate-900 dark:text-white">{currentQ.id}.</span>
+          <h2 className="py-3 text-[1.06rem] font-semibold leading-relaxed text-slate-900 dark:text-white">
+            <span className="font-mono font-semibold mr-1.5 text-slate-700 dark:text-slate-300">{currentQ.id}.</span>
             <span>{stripTrailingPptTag(currentQ.title)}</span>
             {RECITATION_PPT_REFS[currentQ.id] && (
-              <span className="font-mono text-[0.78em] font-semibold text-stone-600 dark:text-stone-400 ml-1">
+              <span className="font-mono text-[0.78em] font-medium text-stone-600 dark:text-stone-400 ml-1">
                 （{RECITATION_PPT_REFS[currentQ.id]}）
               </span>
             )}
@@ -264,6 +266,7 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
               </button>
             </div>
           )}
+          </StylusOverlay>
         </article>
       </div>
     </div>

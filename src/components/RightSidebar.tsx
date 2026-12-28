@@ -38,6 +38,8 @@ export interface RightSidebarProps {
   termStarredList?: number[];
   choiceMemorizedList?: number[];
   choiceStarredList?: number[];
+  multiMemorizedList?: number[];
+  multiStarredList?: number[];
   calcMemorizedList?: number[];
   calcStarredList?: number[];
   fillMemorizedList?: number[];
@@ -46,14 +48,17 @@ export interface RightSidebarProps {
   shortStarredList?: number[];
   essayMemorizedList?: number[];
   essayStarredList?: number[];
-  practiceTab?: 'terms' | 'fill' | 'choice' | 'calc' | 'short' | 'essay';
+  practiceTab?: 'terms' | 'fill' | 'choice' | 'multi' | 'calc' | 'short' | 'essay';
   choiceCount?: number;
+  multiCount?: number;
   calcCount?: number;
   fillCount?: number;
   shortCount?: number;
   essayCount?: number;
   currentChoiceIndex?: number;
   onSelectChoiceIndex?: (idx: number) => void;
+  currentMultiIndex?: number;
+  onSelectMultiIndex?: (idx: number) => void;
   currentCalcIndex?: number;
   onSelectCalcIndex?: (idx: number) => void;
   currentFillIndex?: number;
@@ -110,6 +115,8 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
   termStarredList = [],
   choiceMemorizedList = [],
   choiceStarredList = [],
+  multiMemorizedList = [],
+  multiStarredList = [],
   calcMemorizedList = [],
   calcStarredList = [],
   fillMemorizedList = [],
@@ -120,12 +127,15 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
   essayStarredList = [],
   practiceTab = 'terms',
   choiceCount = 50,
+  multiCount = 0,
   calcCount = 12,
   fillCount = 40,
   shortCount = 20,
   essayCount = 6,
   currentChoiceIndex = 0,
   onSelectChoiceIndex,
+  currentMultiIndex = 0,
+  onSelectMultiIndex,
   currentCalcIndex = 0,
   onSelectCalcIndex,
   currentFillIndex = 0,
@@ -255,7 +265,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     }
 
     const indexPracticeMap: Record<
-      'fill' | 'choice' | 'calc' | 'short' | 'essay',
+      'fill' | 'choice' | 'multi' | 'calc' | 'short' | 'essay',
       {
         label: string;
         count: number;
@@ -280,6 +290,14 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         memorized: choiceMemorizedList,
         starred: choiceStarredList,
         onSelect: onSelectChoiceIndex,
+      },
+      multi: {
+        label: '多选题',
+        count: multiCount,
+        currentIdx: currentMultiIndex,
+        memorized: multiMemorizedList,
+        starred: multiStarredList,
+        onSelect: onSelectMultiIndex,
       },
       calc: {
         label: '计算与读表',
@@ -355,6 +373,11 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     choiceMemorizedList,
     choiceStarredList,
     onSelectChoiceIndex,
+    multiCount,
+    currentMultiIndex,
+    multiMemorizedList,
+    multiStarredList,
+    onSelectMultiIndex,
     calcCount,
     currentCalcIndex,
     calcMemorizedList,

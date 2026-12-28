@@ -13,6 +13,7 @@ import {
   terminologyList,
   fillInQuestions,
   singleChoiceQuestions,
+  multiChoiceQuestions,
   calculationQuestions,
   shortAnswerQuestions,
   essayQuestions,
@@ -137,36 +138,69 @@ assert(
 );
 
 // 2. Homework Assertions
-assert(homeworkQuestions.length === 16, 'Homework count is 16', `Got ${homeworkQuestions.length}`);
-assert(TOTAL_HOMEWORK_QUESTIONS === 16, 'TOTAL_HOMEWORK_QUESTIONS is 16', `Got ${TOTAL_HOMEWORK_QUESTIONS}`);
-assert(homeworkQuestions.every((q, i) => q.id === i + 1), 'Homework IDs strictly continuous 1..16');
+assert(homeworkQuestions.length === 20, 'Homework count is 20', `Got ${homeworkQuestions.length}`);
+assert(TOTAL_HOMEWORK_QUESTIONS === 20, 'TOTAL_HOMEWORK_QUESTIONS is 20', `Got ${TOTAL_HOMEWORK_QUESTIONS}`);
+assert(homeworkQuestions.every((q, i) => q.id === i + 1), 'Homework IDs strictly continuous 1..20');
 assert(homeworkQuestions.every((q) => Array.isArray(q.keywords) && q.keywords.length >= 3), 'All homework questions have >= 3 keywords');
+const hwTableItems = homeworkQuestions.filter((q) => q.eviewsTables && q.eviewsTables.length > 0);
+const hwTableTotal = hwTableItems.reduce((s, q) => s + (q.eviewsTables?.length || 0), 0);
+assert(hwTableItems.length >= 7 && hwTableTotal === 13, `Homework has 7 items with 13 EViews tables (got ${hwTableItems.length} items, ${hwTableTotal} tables)`);
 
-// 3. Six Practice Banks Assertions
-assert(terminologyQuestions.length === 24, 'Terminology count is 24', `Got ${terminologyQuestions.length}`);
+// 3. Seven Practice Banks Assertions
+assert(terminologyQuestions.length === 32, 'Terminology count is 32', `Got ${terminologyQuestions.length}`);
 assert(terminologyList === terminologyQuestions, 'terminologyList aliases terminologyQuestions');
-assert(terminologyQuestions.every((q, i) => q.id === i + 1), 'Terminology IDs strictly continuous 1..24');
+assert(terminologyQuestions.every((q, i) => q.id === i + 1), 'Terminology IDs strictly continuous 1..32');
 
 assert(fillInQuestions.length === 40, 'Fill-in count is 40', `Got ${fillInQuestions.length}`);
 assert(fillInQuestions.every((q, i) => q.id === i + 1), 'Fill-in IDs strictly continuous 1..40');
 assert(fillInQuestions.every((q) => Array.isArray(q.answers) && q.answers.length >= 1), 'All fill-in questions have answers');
 
-assert(singleChoiceQuestions.length === 50, 'Single-choice count is 50', `Got ${singleChoiceQuestions.length}`);
-assert(singleChoiceQuestions.every((q, i) => q.id === i + 1), 'Single-choice IDs strictly continuous 1..50');
+assert(singleChoiceQuestions.length === 82, 'Single-choice count is 82', `Got ${singleChoiceQuestions.length}`);
+assert(singleChoiceQuestions.every((q, i) => q.id === i + 1), 'Single-choice IDs strictly continuous 1..82');
 assert(
   singleChoiceQuestions.every((q) => q.options?.A && q.options?.B && q.options?.C && q.options?.D && ['A', 'B', 'C', 'D'].includes(q.correctKey)),
   'All single-choice questions have A/B/C/D options & valid correctKey'
 );
+const ch1EndoQ = singleChoiceQuestions.find((q) => q.chapterId === 1 && q.options.A === '内生变量' && q.stem.includes('模型系统内部'));
+assert(
+  Boolean(ch1EndoQ && ch1EndoQ.correctKey === 'A'),
+  'Ch 1 endogenous variable single-choice erratum corrected to A',
+  ch1EndoQ ? `id=${ch1EndoQ.id}, correctKey=${ch1EndoQ.correctKey}` : 'Question not found'
+);
 
-assert(calculationQuestions.length === 12, 'Calculation count is 12', `Got ${calculationQuestions.length}`);
-assert(calculationQuestions.every((q, i) => q.id === i + 1), 'Calculation IDs strictly continuous 1..12');
+assert(multiChoiceQuestions.length === 38, 'Multi-choice count is 38', `Got ${multiChoiceQuestions.length}`);
+assert(multiChoiceQuestions.every((q, i) => q.id === i + 1), 'Multi-choice IDs strictly continuous 1..38');
+assert(
+  multiChoiceQuestions.every((q) => {
+    if (!q.options?.A || !q.options?.B || !q.options?.C || !q.options?.D) return false;
+    if (!Array.isArray(q.correctKeys) || q.correctKeys.length < 2) return false;
+    return q.correctKeys.every((k) => Boolean(q.options[k]));
+  }),
+  'All multi-choice questions have valid A–E options & >=2 valid correctKeys'
+);
+
+// Ensure ZERO out-of-scope Chapter 10 simultaneous equation questions in single/multi choice banks
+const ch10Pattern = /第10章|第十章|联立方程模型|识别条件|阶条件|秩条件|间接最小二乘/;
+const scCh10Hits = singleChoiceQuestions.filter((q) => ch10Pattern.test(`${q.stem} ${q.rationale}`)).map((q) => q.id);
+const mcCh10Hits = multiChoiceQuestions.filter((q) => ch10Pattern.test(`${q.stem} ${q.rationale}`)).map((q) => q.id);
+assert(
+  scCh10Hits.length === 0 && mcCh10Hits.length === 0,
+  'Zero out-of-scope Chapter 10 simultaneous equation questions in choice banks',
+  `SC hits: [${scCh10Hits.join(',')}], MC hits: [${mcCh10Hits.join(',')}]`
+);
+
+assert(calculationQuestions.length === 16, 'Calculation count is 16', `Got ${calculationQuestions.length}`);
+assert(calculationQuestions.every((q, i) => q.id === i + 1), 'Calculation IDs strictly continuous 1..16');
 assert(
   calculationQuestions.every((q) => q.rubricPoints.reduce((s, r) => s + r.score, 0) === q.totalPoints),
   'All calculation rubricPoints sum strictly equals totalPoints'
 );
+const calcTableItems = calculationQuestions.filter((q) => q.eviewsTables && q.eviewsTables.length > 0);
+const calcTableTotal = calcTableItems.reduce((s, q) => s + (q.eviewsTables?.length || 0), 0);
+assert(calcTableItems.length >= 8 && calcTableTotal === 13, `Calculation bank has 8 items with 13 EViews tables (got ${calcTableItems.length} items, ${calcTableTotal} tables)`);
 
-assert(shortAnswerQuestions.length === 20, 'Short-answer count is 20', `Got ${shortAnswerQuestions.length}`);
-assert(shortAnswerQuestions.every((q, i) => q.id === i + 1), 'Short-answer IDs strictly continuous 1..20');
+assert(shortAnswerQuestions.length === 24, 'Short-answer count is 24', `Got ${shortAnswerQuestions.length}`);
+assert(shortAnswerQuestions.every((q, i) => q.id === i + 1), 'Short-answer IDs strictly continuous 1..24');
 assert(
   shortAnswerQuestions.every((q) => q.rubricPoints.reduce((s, r) => s + r.score, 0) === q.totalPoints),
   'All short-answer rubricPoints sum strictly equals totalPoints'
@@ -222,6 +256,15 @@ checkKatexAndDelimiters('SingleChoice', singleChoiceQuestions.flatMap((q) => [
   { id: q.id, field: 'B', text: q.options.B },
   { id: q.id, field: 'C', text: q.options.C },
   { id: q.id, field: 'D', text: q.options.D },
+  { id: q.id, field: 'rationale', text: q.rationale },
+]));
+checkKatexAndDelimiters('MultiChoice', multiChoiceQuestions.flatMap((q) => [
+  { id: q.id, field: 'stem', text: q.stem },
+  { id: q.id, field: 'A', text: q.options.A },
+  { id: q.id, field: 'B', text: q.options.B },
+  { id: q.id, field: 'C', text: q.options.C },
+  { id: q.id, field: 'D', text: q.options.D },
+  ...(q.options.E ? [{ id: q.id, field: 'E', text: q.options.E }] : []),
   { id: q.id, field: 'rationale', text: q.rationale },
 ]));
 checkKatexAndDelimiters('Calculation', calculationQuestions.flatMap((q) => [{ id: q.id, field: 'question', text: q.question }, { id: q.id, field: 'sampleAnswer', text: q.sampleAnswer }]));

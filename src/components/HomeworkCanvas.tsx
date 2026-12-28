@@ -8,7 +8,9 @@ import {
 import { HomeworkQuestion, ChapterMeta } from '../data/types';
 import { ClayQuestionNav } from './common/ClayQuestionNav';
 import { ChapterSelect } from './common/ChapterSelect';
-import { MarkdownViewer, MathText } from './common/MarkdownViewer';
+import { MarkdownViewer } from './common/MarkdownViewer';
+import { EViewsTableCard } from './common/EViewsTableCard';
+import { StylusOverlay } from './common/StylusOverlay';
 import { HOMEWORK_PPT_REFS, stripTrailingPptTag } from '../data/pptRefs';
 import { useBookPageTurn } from '../hooks/useBookPageTurn';
 
@@ -210,21 +212,31 @@ export const HomeworkCanvas: React.FC<HomeworkCanvasProps> = ({
 
       <div className="book-stage mt-1 mb-6">
         <article className={`book-page ${turnClass} p-4 sm:p-9 lg:px-11 lg:py-9`}>
+          <StylusOverlay scopeKey={`homework:${currentQ.id}`}>
           <div className="book-marginalia flex flex-wrap items-center justify-between gap-2.5 pb-3 text-[0.82em] text-stone-600 dark:text-stone-400">
             <span className="font-bold text-stone-800 dark:text-stone-200">
               {currentQ.chapterTitle || '计量经济学'}
             </span>
           </div>
 
-          <h2 className="py-4 text-[1.24em] font-bold leading-relaxed text-slate-900 dark:text-white">
-            <span className="font-mono font-bold mr-1.5 text-slate-900 dark:text-white">{currentQ.id}.</span>
-            <MathText text={stripTrailingPptTag(currentQ.question)} />
-            {HOMEWORK_PPT_REFS[currentQ.id] && (
-              <span className="font-mono text-[0.78em] font-semibold text-stone-600 dark:text-stone-400 ml-1">
-                （{HOMEWORK_PPT_REFS[currentQ.id]}）
-              </span>
+          <div className="py-3 space-y-2.5">
+            <h2 className="text-[1.02rem] font-semibold text-slate-900 dark:text-white flex items-baseline gap-2">
+              <span className="font-mono text-teal-700 dark:text-teal-400">专题 #{currentQ.id}</span>
+              {HOMEWORK_PPT_REFS[currentQ.id] && (
+                <span className="font-mono text-xs font-medium text-stone-500 dark:text-stone-400">
+                  （{HOMEWORK_PPT_REFS[currentQ.id]}）
+                </span>
+              )}
+            </h2>
+            <MarkdownViewer content={stripTrailingPptTag(currentQ.question)} stemMode />
+            {currentQ.eviewsTables && currentQ.eviewsTables.length > 0 && (
+              <div className="space-y-2 pt-1">
+                {currentQ.eviewsTables.map((tbl, tIdx) => (
+                  <EViewsTableCard key={tIdx} table={tbl} />
+                ))}
+              </div>
             )}
-          </h2>
+          </div>
 
           <hr className="book-divider-double my-3" />
           <div className="pt-2">
@@ -274,6 +286,7 @@ export const HomeworkCanvas: React.FC<HomeworkCanvasProps> = ({
               </button>
             </div>
           )}
+          </StylusOverlay>
         </article>
       </div>
     </div>

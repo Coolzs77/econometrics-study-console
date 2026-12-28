@@ -35,9 +35,12 @@ async function runTests() {
     'src/data/keywords.ts',
     'src/data/index.ts',
     'src/services/syncService.ts',
+    'src/services/annotationStorage.ts',
     'src/components/common/MarkdownViewer.tsx',
     'src/components/common/ClayQuestionNav.tsx',
     'src/components/common/ChapterSelect.tsx',
+    'src/components/common/EViewsTableCard.tsx',
+    'src/components/common/StylusOverlay.tsx',
     'src/components/Header.tsx',
     'src/components/LeftSidebar.tsx',
     'src/components/RightSidebar.tsx',
@@ -54,6 +57,7 @@ async function runTests() {
     'public/handbook/sections/ch1.html',
     'public/handbook/sections/eviews.html',
     'public/handbook/sections/types.html',
+    'public/handbook/sections/cases.html',
     'public/handbook/sections/bank-finals.html',
     'docs/计量经济学_期末复习全书汇总.md',
   ];
@@ -62,6 +66,19 @@ async function runTests() {
     const filePath = path.join(ROOT_DIR, file);
     assert(fs.existsSync(filePath), `File exists: ${file}`);
   }
+  const sectionsDir = path.join(ROOT_DIR, 'public/handbook/sections');
+  const sectionFiles = fs.existsSync(sectionsDir)
+    ? fs.readdirSync(sectionsDir).filter((f) => f.endsWith('.html'))
+    : [];
+  assert(sectionFiles.length === 15, `public/handbook/sections contains exactly 15 HTML files (got ${sectionFiles.length})`);
+  const sectionErrors = [];
+  for (const f of sectionFiles) {
+    const html = fs.readFileSync(path.join(sectionsDir, f), 'utf-8');
+    if (html.includes('<span class="katex-error"')) sectionErrors.push(`${f}: katex-error`);
+    if (html.includes('QuestionNoteModal')) sectionErrors.push(`${f}: QuestionNoteModal`);
+    if (!html.includes('econ_stylus_v1:')) sectionErrors.push(`${f}: missing stylus layer`);
+  }
+  assert(sectionErrors.length === 0, `All 15 handbook sections have 0 katex-error, 0 QuestionNoteModal, and stylus layer (${sectionErrors.join(', ')})`);
   const fontsDir = path.join(ROOT_DIR, 'public/handbook/fonts');
   const woffCount = fs.existsSync(fontsDir)
     ? fs.readdirSync(fontsDir).filter((f) => f.endsWith('.woff2')).length
@@ -119,9 +136,11 @@ async function runTests() {
       handbookCode.includes('HANDBOOK_THEME_SYNC') &&
         handbookCode.includes('ECON_THEME_SYNC') &&
         handbookCode.includes('HANDBOOK_NAV') &&
+        handbookCode.includes('HANDBOOK_STYLUS_TOGGLE') &&
+        handbookCode.includes('HANDBOOK_STYLUS_STATE') &&
         handbookCode.includes('handbook/sections/') &&
         handbookCode.includes('<iframe'),
-      'HandbookCanvas uses sectioned HTML + HANDBOOK_THEME_SYNC/ECON_THEME_SYNC + HANDBOOK_NAV'
+      'HandbookCanvas uses sectioned HTML + THEME_SYNC + HANDBOOK_NAV + HANDBOOK_STYLUS_TOGGLE/STATE'
     );
 
     const recCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/RecitationCanvas.tsx'), 'utf-8');
@@ -130,6 +149,7 @@ async function runTests() {
     assert(recCode.includes('onOpenHandbook') && recCode.includes('直达讲义'), 'RecitationCanvas has 直达讲义 shortcut');
     assert(hwCode.includes('onOpenHandbook') && hwCode.includes('直达讲义'), 'HomeworkCanvas has 直达讲义 shortcut');
     assert(prCode.includes('onOpenHandbook') && prCode.includes('直达讲义'), 'PracticeCanvas has 直达讲义 shortcut');
+    assert(prCode.includes('multiChoices') && prCode.includes('StylusOverlay') && prCode.includes('EViewsTableCard'), 'PracticeCanvas mounts multi tab, StylusOverlay & EViewsTableCard');
     assert(!recCode.includes('my-auto') && !hwCode.includes('my-auto') && !prCode.includes('my-auto'), 'No my-auto clipping in main canvases');
 
     const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf-8');
@@ -151,11 +171,11 @@ async function runTests() {
     const leaks = [];
     for (const f of srcFiles) {
       const txt = fs.readFileSync(f, 'utf-8');
-      for (const bad of ['macro_', 'IF3:', 'CENTRAL_BANKING_KEYWORDS', '《宏观经济学》', '国际金融', '中央银行学']) {
+      for (const bad of ['macro_', 'IF3:', 'CENTRAL_BANKING_KEYWORDS', '《宏观经济学》', '国际金融', '中央银行学', 'QuestionNoteModal']) {
         if (txt.includes(bad)) leaks.push(`${path.relative(ROOT_DIR, f)} -> ${bad}`);
       }
     }
-    assert(leaks.length === 0, `Zero stale legacy tokens in src/ (${leaks.join(', ')})`);
+    assert(leaks.length === 0, `Zero stale legacy tokens or QuestionNoteModal in src/ (${leaks.join(', ')})`);
 
     // Check exported Markdown hygiene
     const mdPath = path.join(ROOT_DIR, 'docs/计量经济学_期末复习全书汇总.md');
@@ -164,6 +184,7 @@ async function runTests() {
       assert(!md.includes('\\('), 'Exported MD has zero leftover \\(');
       assert(!/==\d+==/.test(md), 'Exported MD has zero leftover ==N==');
       assert(md.includes('0.7483') && md.includes('0.0956') && md.includes('0.0102'), 'Exported MD includes 2022-2023 Q4 corrected values');
+      assert(md.includes('多项选择题专项'), 'Exported MD includes multi-choice section');
     }
   } catch (err) {
     console.error('Error checking layout & features:', err.message);

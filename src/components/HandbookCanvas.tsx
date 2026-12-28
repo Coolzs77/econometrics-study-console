@@ -10,6 +10,7 @@ import {
   Maximize2,
   Minimize2,
   Loader2,
+  PenTool,
 } from 'lucide-react';
 import { PaperThemeId, FontThemeId } from '../data/appearance';
 import {
@@ -58,6 +59,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
   const [sectionId, setSectionId] = useState<string>(initialTarget.sectionId);
   const [hash, setHash] = useState<string>(initialTarget.hash);
   const [isFullBook, setIsFullBook] = useState<boolean>(false);
+  const [stylusActive, setStylusActive] = useState<boolean>(false);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [highlightedIdx, setHighlightedIdx] = useState<number>(0);
   const [loaded, setLoaded] = useState<boolean>(false);
@@ -183,6 +185,8 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
       if (data.type === 'HANDBOOK_NAV' && typeof data.sectionId === 'string') {
         const target = resolveHandbookTarget(data.sectionId);
         navigateTo(target.sectionId, target.hash, false);
+      } else if (data.type === 'HANDBOOK_STYLUS_STATE' && typeof data.active === 'boolean') {
+        setStylusActive(data.active);
       }
     };
     window.addEventListener('message', onMessage);
@@ -258,9 +262,28 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
     navigateTo(HANDBOOK_SECTIONS[currentIdx + 1].id, '');
   };
 
+  const postStylusToggle = useCallback((active: boolean) => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage({ type: 'HANDBOOK_STYLUS_TOGGLE', active }, '*');
+    } catch {
+      // Ignore before iframe is ready
+    }
+  }, []);
+
+  const handleToggleStylus = () => {
+    const next = !stylusActive;
+    setStylusActive(next);
+    postStylusToggle(next);
+  };
+
   const handleIframeLoad = () => {
     setLoaded(true);
     postThemeSync();
+    if (stylusActive) {
+      setTimeout(() => postStylusToggle(true), 120);
+    }
     if (isFullBook) {
       setTimeout(() => postScrollTo(hash || sectionId), 100);
     } else if (hash) {
@@ -394,8 +417,24 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
           </button>
         </div>
 
-        {/* Right: Full-book toggle, Immersive, Print, Open in new tab */}
+        {/* Right: Stylus toggle, Full-book toggle, Immersive, Print, Open in new tab */}
         <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={handleToggleStylus}
+            aria-label={stylusActive ? '关闭手写批注' : '开启手写批注'}
+            aria-pressed={stylusActive}
+            title={stylusActive ? '关闭讲义手写批注' : '开启讲义手写批注（仅本地保存）'}
+            className={`h-7 w-7 lg:w-auto lg:px-2 rounded-lg border text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer shrink-0 ${
+              stylusActive
+                ? 'bg-rose-600 text-white border-rose-700'
+                : 'border-[var(--paper-border)] bg-[var(--paper-surface)]/80 text-stone-700 dark:text-stone-200 hover:text-rose-600 dark:hover:text-rose-400'
+            }`}
+          >
+            <PenTool className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden lg:inline">{stylusActive ? '批注中' : '批注'}</span>
+          </button>
+
           <button
             type="button"
             onClick={handleToggleFullBook}

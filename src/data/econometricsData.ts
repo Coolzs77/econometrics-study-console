@@ -299,7 +299,7 @@ export const recitationQuestions: RecitationQuestion[] = [
   - *（四）第四步：最小方差性（Best）*
     - 设任意竞争线性无偏估计量 \\(\\tilde{\\beta}_1 = \\sum c_i Y_i\\)，无偏性强制 \\(\\sum c_i = 0,\\; \\sum c_i X_i = 1\\)。
     - 令 \\(d_i = c_i - k_i\\)，则 \\(\\sum d_i = 0,\\; \\sum d_i X_i = 0\\)，故交叉项 \\(\\sum k_i d_i = \\frac{1}{\\sum x_i^2}(\\sum X_i d_i - \\bar{X}\\sum d_i) = 0\\)。
-    $$\\operatorname{Var}(\\tilde{\\beta}_1) = \\sigma^2 \\sum (k_i + d_i)^2 = \\sigma^2 \\sum k_i^2 + \\sigma^2 \\sum d_i^2 \\ge \\operatorname{Var}(\\hat{\\beta}_1)$$
+    $$\\begin{aligned} \\operatorname{Var}(\\tilde{\\beta}_1) &= \\sigma^2 \\sum (k_i + d_i)^2 \\\\ &= \\sigma^2 \\sum k_i^2 + \\sigma^2 \\sum d_i^2 \\ge \\operatorname{Var}(\\hat{\\beta}_1) \\end{aligned}$$
     - 当且仅当 \\(d_i \\equiv 0\\)（即 \\(\\tilde{\\beta}_1 = \\hat{\\beta}_1\\)）时取等号，**BLUE 证毕**。`
   },
   {
@@ -462,7 +462,7 @@ export const recitationQuestions: RecitationQuestion[] = [
     content: `- 根据第3章（§3.1，2019–2020 选择真题高频），带截距的 \\(k\\) 元线性回归模型（样本量 \\(n\\)）：\t==4==
 
   - *（一）方程形式*
-    - $$Y_i = \\beta_0 + \\beta_1 X_{1i} + \\beta_2 X_{2i} + \\dots + \\beta_k X_{ki} + u_i \\iff \\mathbf{Y} = \\mathbf{X}\\boldsymbol{\\beta} + \\mathbf{u}$$
+    - $$\\begin{aligned} Y_i &= \\beta_0 + \\beta_1 X_{1i} + \\beta_2 X_{2i} + \\dots + \\beta_k X_{ki} + u_i \\\\ &\\iff \\mathbf{Y} = \\mathbf{X}\\boldsymbol{\\beta} + \\mathbf{u} \\end{aligned}$$
 
   - *（二）各矩阵与向量维度（易错必背）*
     - \\(\\mathbf{Y}\\)：\\(n \\times 1\\) 被解释变量列向量；\\(\\mathbf{u}\\)：\\(n \\times 1\\) 随机误差项列向量。
@@ -488,17 +488,17 @@ export const recitationQuestions: RecitationQuestion[] = [
 
   - *（一）展开残差平方和*
     - 标量转置等于自身（\\(\\hat{\\boldsymbol{\\beta}}'\\mathbf{X}'\\mathbf{Y} = \\mathbf{Y}'\\mathbf{X}\\hat{\\boldsymbol{\\beta}}\\)）：
-    $$\\mathbf{e}'\\mathbf{e} = (\\mathbf{Y}-\\mathbf{X}\\hat{\\boldsymbol{\\beta}})'(\\mathbf{Y}-\\mathbf{X}\\hat{\\boldsymbol{\\beta}}) = \\mathbf{Y}'\\mathbf{Y} - 2\\hat{\\boldsymbol{\\beta}}'\\mathbf{X}'\\mathbf{Y} + \\hat{\\boldsymbol{\\beta}}'\\mathbf{X}'\\mathbf{X}\\hat{\\boldsymbol{\\beta}}$$
+    $$\\begin{aligned} \\mathbf{e}'\\mathbf{e} &= (\\mathbf{Y}-\\mathbf{X}\\hat{\\boldsymbol{\\beta}})'(\\mathbf{Y}-\\mathbf{X}\\hat{\\boldsymbol{\\beta}}) \\\\ &= \\mathbf{Y}'\\mathbf{Y} - 2\\hat{\\boldsymbol{\\beta}}'\\mathbf{X}'\\mathbf{Y} + \\hat{\\boldsymbol{\\beta}}'\\mathbf{X}'\\mathbf{X}\\hat{\\boldsymbol{\\beta}} \\end{aligned}$$
 
   - *（二）求偏导解出矩阵 OLS 估计量*
-    - $$\\frac{\\partial(\\mathbf{e}'\\mathbf{e})}{\\partial\\hat{\\boldsymbol{\\beta}}} = -2\\mathbf{X}'\\mathbf{Y} + 2\\mathbf{X}'\\mathbf{X}\\hat{\\boldsymbol{\\beta}} = \\mathbf{0} \\implies \\hat{\\boldsymbol{\\beta}} = (\\mathbf{X}'\\mathbf{X})^{-1}\\mathbf{X}'\\mathbf{Y}$$
+    - $$\\begin{aligned} \\frac{\\partial(\\mathbf{e}'\\mathbf{e})}{\\partial\\hat{\\boldsymbol{\\beta}}} &= -2\\mathbf{X}'\\mathbf{Y} + 2\\mathbf{X}'\\mathbf{X}\\hat{\\boldsymbol{\\beta}} = \\mathbf{0} \\\\ \\implies \\hat{\\boldsymbol{\\beta}} &= (\\mathbf{X}'\\mathbf{X})^{-1}\\mathbf{X}'\\mathbf{Y} \\end{aligned}$$
 
   - *（三）无偏性证明*
     - 代入 \\(\\mathbf{Y}=\\mathbf{X}\\boldsymbol{\\beta}+\\mathbf{u}\\) 得 \\(\\hat{\\boldsymbol{\\beta}} = \\boldsymbol{\\beta} + (\\mathbf{X}'\\mathbf{X})^{-1}\\mathbf{X}'\\mathbf{u}\\)，取条件期望得 \\(E(\\hat{\\boldsymbol{\\beta}}\\mid\\mathbf{X}) = \\boldsymbol{\\beta}\\)。
 
   - *（四）协方差矩阵（维度为 (k+1)×(k+1) 对称方阵）*
     - 由 \\(E(\\mathbf{u}\\mathbf{u}'\\mid\\mathbf{X})=\\sigma^2\\mathbf{I}_n\\)：
-    $$\\operatorname{Cov}(\\hat{\\boldsymbol{\\beta}}\\mid\\mathbf{X}) = (\\mathbf{X}'\\mathbf{X})^{-1}\\mathbf{X}'(\\sigma^2\\mathbf{I}_n)\\mathbf{X}(\\mathbf{X}'\\mathbf{X})^{-1} = \\sigma^2(\\mathbf{X}'\\mathbf{X})^{-1}$$
+    $$\\begin{aligned} \\operatorname{Cov}(\\hat{\\boldsymbol{\\beta}}\\mid\\mathbf{X}) &= (\\mathbf{X}'\\mathbf{X})^{-1}\\mathbf{X}'(\\sigma^2\\mathbf{I}_n)\\mathbf{X}(\\mathbf{X}'\\mathbf{X})^{-1} \\\\ &= \\sigma^2(\\mathbf{X}'\\mathbf{X})^{-1} \\end{aligned}$$
     - 主对角线是各参数方差（一般不相等），非对角线是两两协方差。`
   },
   {
@@ -912,7 +912,7 @@ export const recitationQuestions: RecitationQuestion[] = [
 
   - *（二）证明新误差项满足同方差性*
     - 记 \\(u_i^* = \\frac{u_i}{\\sigma_i}\\)，则：
-    $$\\operatorname{Var}(u_i^*) = \\operatorname{Var}\\left(\\frac{u_i}{\\sigma_i}\\right) = \\frac{1}{\\sigma_i^2}\\operatorname{Var}(u_i) = \\frac{\\sigma_i^2}{\\sigma_i^2} = 1 = \\text{常数}$$
+    $$\\begin{aligned} \\operatorname{Var}(u_i^*) &= \\operatorname{Var}\\left(\\frac{u_i}{\\sigma_i}\\right) = \\frac{1}{\\sigma_i^2}\\operatorname{Var}(u_i) \\\\ &= \\frac{\\sigma_i^2}{\\sigma_i^2} = 1 = \\text{常数} \\end{aligned}$$
 
   - *（三）常见特例权重速记（考场秒选）*
     - 若 \\(\\sigma_i^2 = \\sigma^2 X_i^2\\)，两边同除 \\(X_i\\)（权重 \\(w_i = 1/X_i\\)）；
@@ -1030,7 +1030,7 @@ export const recitationQuestions: RecitationQuestion[] = [
     content: `- 根据第6章（§6.1，2022–2023 选择与计算真题）：\t==4==
 
   - *（一）DW 近似公式零跳步推导*
-    - $$DW = \\frac{\\sum_{t=2}^n (e_t - e_{t-1})^2}{\\sum_{t=1}^n e_t^2} = \\frac{\\sum_{t=2}^n e_t^2 + \\sum_{t=2}^n e_{t-1}^2 - 2\\sum_{t=2}^n e_t e_{t-1}}{\\sum_{t=1}^n e_t^2}$$
+    - $$\\begin{aligned} DW &= \\frac{\\sum_{t=2}^n (e_t - e_{t-1})^2}{\\sum_{t=1}^n e_t^2} \\\\ &= \\frac{\\sum_{t=2}^n e_t^2 + \\sum_{t=2}^n e_{t-1}^2 - 2\\sum_{t=2}^n e_t e_{t-1}}{\\sum_{t=1}^n e_t^2} \\end{aligned}$$
     - 大样本下 \\(\\sum_{t=2}^n e_t^2 \\approx \\sum_{t=2}^n e_{t-1}^2 \\approx \\sum_{t=1}^n e_t^2\\)，代入 \\(\\hat{\\rho} = \\frac{\\sum e_t e_{t-1}}{\\sum e_t^2}\\) 得：
     $$DW \\approx 2(1 - \\hat{\\rho}) \\in [0,\\; 4] \\iff \\hat{\\rho} \\approx 1 - \\frac{DW}{2}$$
 
@@ -1083,7 +1083,7 @@ export const recitationQuestions: RecitationQuestion[] = [
     - 原方程：\\(Y_t = \\beta_0 + \\beta_1 X_t + u_t\\)；滞后一期并同乘 \\(\\rho\\)：\\(\\rho Y_{t-1} = \\rho\\beta_0 + \\rho\\beta_1 X_{t-1} + \\rho u_{t-1}\\)。
 
   - *（二）两式相减消除自相关*
-    - $$(Y_t - \\rho Y_{t-1}) = \\beta_0(1 - \\rho) + \\beta_1(X_t - \\rho X_{t-1}) + \\underbrace{(u_t - \\rho u_{t-1})}_{v_t}$$
+    - $$\\begin{aligned} (Y_t - \\rho Y_{t-1}) &= \\beta_0(1 - \\rho) + \\beta_1(X_t - \\rho X_{t-1}) \\\\ &\\quad + \\underbrace{(u_t - \\rho u_{t-1})}_{v_t} \\end{aligned}$$
 
   - *（三）新模型与参数恢复*
     - 令 \\(Y_t^* = Y_t - \\rho Y_{t-1},\\; X_t^* = X_t - \\rho X_{t-1}\\)，新误差 \\(v_t\\) 无自相关，跑 OLS 即恢复 BLUE（样本从 \\(t=2\\) 开始，损失 1 个样本；首期可做普莱斯-温斯滕变换保留）。
@@ -1310,7 +1310,7 @@ export const recitationQuestions: RecitationQuestion[] = [
 
   - *（三）分子分母同除 n 并取概率极限*
     - 由大数定律，样本协方差收敛于总体协方差、样本方差收敛于总体方差：
-    $$\\operatorname{plim}_{n\\to\\infty} \\hat{\\beta}_1 = \\beta_1 + \\frac{\\operatorname{plim}\\left(\\frac{1}{n}\\sum x_i u_i\\right)}{\\operatorname{plim}\\left(\\frac{1}{n}\\sum x_i^2\\right)} = \\beta_1 + \\frac{\\operatorname{Cov}(X, u)}{\\operatorname{Var}(X)}$$
+    $$\\begin{aligned} \\operatorname{plim}_{n\\to\\infty} \\hat{\\beta}_1 &= \\beta_1 + \\frac{\\operatorname{plim}\\left(\\frac{1}{n}\\sum x_i u_i\\right)}{\\operatorname{plim}\\left(\\frac{1}{n}\\sum x_i^2\\right)} \\\\ &= \\beta_1 + \\frac{\\operatorname{Cov}(X, u)}{\\operatorname{Var}(X)} \\end{aligned}$$
 
   - *（四）得出结论*
     - 只要存在**内生性** \\(\\operatorname{Cov}(X, u) \\neq 0\\)，右侧偏误项永不归零，故 \\(\\operatorname{plim}\\hat{\\beta}_1 \\neq \\beta_1\\)，**OLS 不一致证毕**。`
@@ -1337,7 +1337,7 @@ export const recitationQuestions: RecitationQuestion[] = [
 
   - *（三）一致性完整证明*
     - 代入 \\(\\mathbf{Y} = \\mathbf{X}\\boldsymbol{\\beta} + \\mathbf{u}\\) 并整理：
-    $$\\hat{\\boldsymbol{\\beta}}_{IV} = (\\mathbf{Z}'\\mathbf{X})^{-1}\\mathbf{Z}'(\\mathbf{X}\\boldsymbol{\\beta} + \\mathbf{u}) = \\boldsymbol{\\beta} + \\left(\\frac{1}{n}\\mathbf{Z}'\\mathbf{X}\\right)^{-1}\\left(\\frac{1}{n}\\mathbf{Z}'\\mathbf{u}\\right)$$
+    $$\\begin{aligned} \\hat{\\boldsymbol{\\beta}}_{IV} &= (\\mathbf{Z}'\\mathbf{X})^{-1}\\mathbf{Z}'(\\mathbf{X}\\boldsymbol{\\beta} + \\mathbf{u}) \\\\ &= \\boldsymbol{\\beta} + \\left(\\frac{1}{n}\\mathbf{Z}'\\mathbf{X}\\right)^{-1}\\left(\\frac{1}{n}\\mathbf{Z}'\\mathbf{u}\\right) \\end{aligned}$$
     - 取概率极限：由相关性 \\(\\operatorname{plim}(\\frac{1}{n}\\mathbf{Z}'\\mathbf{X}) = \\Sigma_{ZX}\\) 非奇异，由排他性 \\(\\operatorname{plim}(\\frac{1}{n}\\mathbf{Z}'\\mathbf{u}) = \\mathbf{0}\\)。
 
   - *（四）结论*

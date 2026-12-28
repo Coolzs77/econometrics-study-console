@@ -3,14 +3,47 @@ import path from 'path';
 import { chaptersMeta } from '../src/data/chapters';
 import { recitationQuestions } from '../src/data/recitation';
 import { homeworkQuestions } from '../src/data/homework';
-import {
+import * as examData from '../src/data/examData';
+import type { EViewsTableData, MultiChoiceQuestion } from '../src/data/types';
+
+const {
   terminologyQuestions,
   fillInQuestions,
   singleChoiceQuestions,
   calculationQuestions,
   shortAnswerQuestions,
   essayQuestions,
-} from '../src/data/examData';
+} = examData;
+const multiChoiceQuestions: MultiChoiceQuestion[] =
+  (examData as { multiChoiceQuestions?: MultiChoiceQuestion[] }).multiChoiceQuestions || [];
+
+function renderEViewsMarkdown(tables?: EViewsTableData[]): string[] {
+  if (!tables || tables.length === 0) return [];
+  const out: string[] = [];
+  for (const tbl of tables) {
+    out.push('');
+    out.push(`> **EViews 输出表**：${tbl.title || tbl.dependentVar}（Dependent Variable: \`${tbl.dependentVar}\` · Method: ${tbl.method || 'Least Squares'} · Included obs: ${tbl.includedObs}${tbl.sample ? ` · Sample: ${tbl.sample}` : ''}）`);
+    out.push('');
+    out.push('| Variable | Coefficient | Std. Error | t-Statistic | Prob. |');
+    out.push('| :--- | :---: | :---: | :---: | :---: |');
+    for (const r of tbl.rows) {
+      out.push(`| ${r.variable} | ${r.coef} | ${r.stdError} | ${r.tStat} | ${r.prob} |`);
+    }
+    const maxLen = Math.max(tbl.statsLeft.length, tbl.statsRight.length);
+    if (maxLen > 0) {
+      out.push('');
+      out.push('| 统计量 | 数值 | 统计量 | 数值 |');
+      out.push('| :--- | :---: | :--- | :---: |');
+      for (let i = 0; i < maxLen; i++) {
+        const l = tbl.statsLeft[i] || ['', ''];
+        const r = tbl.statsRight[i] || ['', ''];
+        out.push(`| ${l[0]} | ${l[1]} | ${r[0]} | ${r[1]} |`);
+      }
+    }
+    out.push('');
+  }
+  return out;
+}
 import {
   RECITATION_PPT_REFS,
   HOMEWORK_PPT_REFS,
@@ -127,6 +160,7 @@ function buildMarkdown(): string {
     terminologyQuestions.length +
     fillInQuestions.length +
     singleChoiceQuestions.length +
+    multiChoiceQuestions.length +
     calculationQuestions.length +
     shortAnswerQuestions.length +
     essayQuestions.length;
@@ -150,6 +184,9 @@ function buildMarkdown(): string {
   lines.push('| :--- | :---: | :---: | :---: |');
   lines.push(`| 一、名词解释 | 5 题 | 5 × 3 = **15 分** | ${terminologyQuestions.length} 题 |`);
   lines.push(`| 二、单项选择题 | 10 题 | 10 × 1 = **10 分** | ${singleChoiceQuestions.length} 题 |`);
+  if (multiChoiceQuestions.length > 0) {
+    lines.push(`| 附、多项选择题（专项强化） | — | 专项练 | ${multiChoiceQuestions.length} 题 |`);
+  }
   lines.push(`| 三、填空题 | 10 题 | 10 × 1 = **10 分** | ${fillInQuestions.length} 题 |`);
   lines.push(`| 四、计算与读表分析 | 2 题 | 2 × 10 = **20 分** | ${calculationQuestions.length} 题 |`);
   lines.push(`| 五、简答题 | 4 题 | 6+6+6+7 = **25 分** | ${shortAnswerQuestions.length} 题 |`);
@@ -204,6 +241,7 @@ function buildMarkdown(): string {
     lines.push(`### 专题 ${h.id}｜${h.chapterTitle}${pptRef}`);
     lines.push('');
     lines.push(`**题目**：${cleanMarkdown(stripTrailingPptTag(h.question))}`);
+    lines.push(...renderEViewsMarkdown(h.eviewsTables));
     lines.push('');
     if (h.keywords && h.keywords.length > 0) {
       lines.push(`> 关键词：${h.keywords.join('、')} ｜ 参考分值：${h.points} 分`);
@@ -268,6 +306,26 @@ function buildMarkdown(): string {
   lines.push('---');
   lines.push('');
 
+  if (multiChoiceQuestions.length > 0) {
+    lines.push(`### 附、多项选择题专项（${multiChoiceQuestions.length} 题）`);
+    lines.push('');
+    for (const mc of multiChoiceQuestions) {
+      const srcTag = mc.source ? ` · ${mc.source}` : '';
+      lines.push(`**${mc.id}.** （${chapterName(mc.chapterId)}${srcTag}）${cleanMarkdown(mc.stem)}`);
+      lines.push('');
+      lines.push(`- A. ${cleanMarkdown(mc.options.A)}`);
+      lines.push(`- B. ${cleanMarkdown(mc.options.B)}`);
+      lines.push(`- C. ${cleanMarkdown(mc.options.C)}`);
+      lines.push(`- D. ${cleanMarkdown(mc.options.D)}`);
+      if (mc.options.E) lines.push(`- E. ${cleanMarkdown(mc.options.E)}`);
+      lines.push('');
+      lines.push(`> **答案**：${mc.correctKeys.join('')} ｜ **解析**：${cleanMarkdown(mc.rationale)}`);
+      lines.push('');
+    }
+    lines.push('---');
+    lines.push('');
+  }
+
   lines.push(`### 四、计算与读表分析题（${calculationQuestions.length} 题）`);
   lines.push('');
   for (const calc of calculationQuestions) {
@@ -276,6 +334,7 @@ function buildMarkdown(): string {
     lines.push(`#### 计算 ${calc.id}${titleStr}（${chapterName(calc.chapterId)}${refTag} · ${calc.totalPoints} 分）`);
     lines.push('');
     lines.push(`**题目**：${cleanMarkdown(stripTrailingPptTag(calc.question))}`);
+    lines.push(...renderEViewsMarkdown(calc.eviewsTables));
     lines.push('');
     lines.push('**分步解答**：');
     lines.push('');
@@ -301,6 +360,7 @@ function buildMarkdown(): string {
     lines.push(`#### 简答 ${sa.id}${titleSuffix}（${chapterName(sa.chapterId)}${refTag} · ${sa.totalPoints} 分）`);
     lines.push('');
     lines.push(`**题目**：${cleanMarkdown(sa.question)}`);
+    lines.push(...renderEViewsMarkdown(sa.eviewsTables));
     lines.push('');
     lines.push('**参考答案**：');
     lines.push('');
@@ -325,6 +385,7 @@ function buildMarkdown(): string {
     lines.push(`#### 论述 ${eq.id}：${eq.title}（${eq.chapterRange}${refTag} · ${eq.totalPoints} 分）`);
     lines.push('');
     lines.push(`**题目**：${cleanMarkdown(eq.question)}`);
+    lines.push(...renderEViewsMarkdown(eq.eviewsTables));
     lines.push('');
     lines.push('**参考答题框架**：');
     lines.push('');

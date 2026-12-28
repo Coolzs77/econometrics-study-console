@@ -2,10 +2,13 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ClayQuestionNav } from '../src/components/common/ClayQuestionNav';
 import { MarkdownViewer } from '../src/components/common/MarkdownViewer';
+import { EViewsTableCard } from '../src/components/common/EViewsTableCard';
+import { StylusOverlay } from '../src/components/common/StylusOverlay';
 import { PracticeCanvas, PracticeTab } from '../src/components/PracticeCanvas';
 import { SyncModal } from '../src/components/SyncModal';
 import { LeftSidebar } from '../src/components/LeftSidebar';
 import { HandbookCanvas } from '../src/components/HandbookCanvas';
+import { HANDBOOK_SECTIONS } from '../src/data/handbookSections';
 import { syncService, encodeSyncCode, decodeSyncCode } from '../src/services/syncService';
 import { chaptersMeta } from '../src/data/chapters';
 import { recitationQuestions } from '../src/data/recitation';
@@ -13,6 +16,7 @@ import { homeworkQuestions } from '../src/data/homework';
 import { terminologyList } from '../src/data/terminology';
 import {
   singleChoiceQuestions,
+  multiChoiceQuestions,
   calculationQuestions,
   fillInQuestions,
   shortAnswerQuestions,
@@ -64,11 +68,12 @@ assert(navHtml.includes('单选题'), 'ClayQuestionNav renders modeBadge "单选
 assert(navHtml.includes('1 / 64 ▾'), 'ClayQuestionNav renders jump button');
 assert(navHtml.includes('掌握') && navHtml.includes('收藏') && navHtml.includes('复制'), 'ClayQuestionNav renders 掌握/收藏/复制 buttons');
 
-// 2. Render PracticeCanvas for ALL 6 tabs
+// 2. Render PracticeCanvas for ALL 7 tabs (v2.0 includes multi-choice)
 const tabs: Array<{ tab: PracticeTab; badge: string; toggle: string }> = [
   { tab: 'terms', badge: '名词解释', toggle: '定义' },
   { tab: 'fill', badge: '填空题', toggle: '答案' },
   { tab: 'choice', badge: '单选题', toggle: '解析' },
+  { tab: 'multi', badge: '多选题', toggle: '解析' },
   { tab: 'calc', badge: '计算题', toggle: '解答' },
   { tab: 'short', badge: '简答题', toggle: '答案' },
   { tab: 'essay', badge: '论述题', toggle: '答案' },
@@ -79,6 +84,7 @@ for (const { tab, badge, toggle } of tabs) {
     <PracticeCanvas
       terms={terminologyList}
       singleChoices={singleChoiceQuestions.map((q, i) => (i === 0 ? { ...q, recitationQuestionId: q.recitationQuestionId ?? 1 } : q))}
+      multiChoices={multiChoiceQuestions}
       calculations={calculationQuestions.map((q, i) => (i === 0 ? { ...q, recitationQuestionId: q.recitationQuestionId ?? 7 } : q))}
       fillIns={fillInQuestions.map((q, i) => (i === 0 ? { ...q, recitationQuestionId: q.recitationQuestionId ?? 1 } : q))}
       shortAnswers={shortAnswerQuestions}
@@ -91,6 +97,10 @@ for (const { tab, badge, toggle } of tabs) {
       onToggleChoiceMemorized={() => {}}
       choiceStarred={[3]}
       onToggleChoiceStarred={() => {}}
+      multiMemorized={[1]}
+      onToggleMultiMemorized={() => {}}
+      multiStarred={[2]}
+      onToggleMultiStarred={() => {}}
       calcMemorized={[1]}
       onToggleCalcMemorized={() => {}}
       calcStarred={[2]}
@@ -110,6 +120,7 @@ for (const { tab, badge, toggle } of tabs) {
       activePracticeTab={tab}
       currentTermIndex={0}
       currentChoiceIndex={0}
+      currentMultiIndex={0}
       currentCalcIndex={0}
       currentFillIndex={0}
       currentShortIndex={0}
@@ -122,10 +133,41 @@ for (const { tab, badge, toggle } of tabs) {
   assert(html.includes(toggle), `PracticeCanvas [${tab}] renders toggle button "${toggle}"`);
   assert(html.includes('掌握') && html.includes('收藏') && html.includes('复制'), `PracticeCanvas [${tab}] renders 掌握/收藏/复制`);
   assert(html.includes('已掌握:') && html.includes('已收藏:'), `PracticeCanvas [${tab}] displays mastered & starred summary counts`);
+  assert(html.includes('data-stylus-scope='), `PracticeCanvas [${tab}] mounts StylusOverlay`);
+  assert(!html.includes('QuestionNoteModal') && !html.includes('小纸条'), `PracticeCanvas [${tab}] has zero legacy note modal text`);
   if (tab === 'fill' || tab === 'choice' || tab === 'calc') {
     assert(html.includes('源自全书速记 #'), `PracticeCanvas [${tab}] displays recitation source badge`);
   }
 }
+
+// 2b. Render multi-choice tab with persisted wrong attempt & redo state
+const firstMulti = multiChoiceQuestions[0];
+const multiHtml = renderToStaticMarkup(
+  <PracticeCanvas
+    terms={terminologyList}
+    singleChoices={singleChoiceQuestions}
+    multiChoices={multiChoiceQuestions}
+    calculations={calculationQuestions}
+    fillIns={fillInQuestions}
+    shortAnswers={shortAnswerQuestions}
+    essays={essayQuestions}
+    termMemorized={[]}
+    onToggleTermMemorized={() => {}}
+    multiAnswers={{ [firstMulti.id]: firstMulti.correctKeys }}
+    multiWrongCounts={{ [firstMulti.id]: 2 }}
+    activePracticeTab="multi"
+    currentMultiIndex={0}
+  />
+);
+assert(
+  multiHtml.includes('多选专项 #') &&
+    multiHtml.includes('错 2 次') &&
+    multiHtml.includes('正确答案：') &&
+    multiHtml.includes('重做本题') &&
+    multiHtml.includes('aria-label="清空多选题作答记录"') &&
+    !multiHtml.includes('<select'),
+  'PracticeCanvas [multi] restores graded state, wrong count badge, redo/clear actions, and zero native <select>'
+);
 
 // 3. Render MarkdownViewer 4-tier hierarchy
 const sampleMd = [
@@ -410,7 +452,11 @@ assert(
   'PracticeCanvas displays persistent 错 2 次 badge and counts historically wrong question as 1 in 错题'
 );
 
-// 13. HandbookCanvas SSR render (new sectioned single-line toolbar!)
+// 13. HandbookCanvas SSR render (15 sections including cases + stylus toggle!)
+assert(
+  HANDBOOK_SECTIONS.length === 15 && HANDBOOK_SECTIONS.some((s) => s.id === 'cases'),
+  `HANDBOOK_SECTIONS contains 15 sections including cases (got ${HANDBOOK_SECTIONS.length})`
+);
 const handbookHtml = renderToStaticMarkup(
   <HandbookCanvas
     anchor="eviews"
@@ -427,10 +473,54 @@ assert(
     !handbookHtml.includes('<select') &&
     handbookHtml.includes('上一节') &&
     handbookHtml.includes('下一节') &&
+    handbookHtml.includes('批注') &&
     handbookHtml.includes('整本') &&
     handbookHtml.includes('打印') &&
     handbookHtml.includes('新窗口打开'),
-  'HandbookCanvas renders sectioned iframe (sections/eviews.html), custom section dropdown, zero native <select>, prev/next, full-book toggle, print & external link'
+  'HandbookCanvas renders sectioned iframe (sections/eviews.html), custom section dropdown, zero native <select>, stylus toggle, prev/next, full-book toggle, print & external link'
+);
+const casesHandbookHtml = renderToStaticMarkup(
+  <HandbookCanvas
+    anchor="case2"
+    paperTheme="ivory"
+    fontTheme="system"
+    isImmersive={false}
+    onToggleImmersive={() => {}}
+  />
+);
+assert(
+  casesHandbookHtml.includes('handbook/sections/cases.html#case2'),
+  'HandbookCanvas resolves anchor="case2" to handbook/sections/cases.html#case2'
+);
+
+// 13b. EViewsTableCard SSR render (including highlightBlank)
+const blankTable = calculationQuestions.find((q) => q.eviewsTables?.some((t) => t.rows.some((r) => r.highlightBlank)))?.eviewsTables?.find((t) => t.rows.some((r) => r.highlightBlank));
+const eviewsHtml = renderToStaticMarkup(<EViewsTableCard table={blankTable!} />);
+assert(
+  eviewsHtml.includes('Dependent Variable:') &&
+    eviewsHtml.includes('Coefficient') &&
+    eviewsHtml.includes('Std. Error') &&
+    eviewsHtml.includes('t-Statistic') &&
+    eviewsHtml.includes('Prob.') &&
+    eviewsHtml.includes('tabular-nums') &&
+    eviewsHtml.includes('bg-amber-200/80'),
+  'EViewsTableCard renders vector metadata, 5-column header, tabular-nums, and highlightBlank cell badge'
+);
+
+// 13c. StylusOverlay SSR render (clean overlay, zero note popup)
+const stylusHtml = renderToStaticMarkup(
+  <StylusOverlay scopeKey="test:card:1">
+    <p>测试内容</p>
+  </StylusOverlay>
+);
+assert(
+  stylusHtml.includes('data-stylus-scope="test:card:1"') &&
+    stylusHtml.includes('aria-label="开启手写批注"') &&
+    stylusHtml.includes('<canvas') &&
+    stylusHtml.includes('pointer-events-none') &&
+    !stylusHtml.includes('小纸条') &&
+    !stylusHtml.includes('<textarea'),
+  'StylusOverlay renders collapsed toggle, non-blocking canvas overlay, and zero text-note inputs'
 );
 
 // 14. SSR localStorage guard test
@@ -447,16 +537,19 @@ try {
 }
 assert(ssrGuardOk, 'syncService guards localStorage access cleanly in Node SSR environment');
 
-// 15. Offline sync code ECON:<base64url> round-trip test
+// 15. Offline sync code ECON:<base64url> round-trip test (including multi-choice state)
 const sampleState = {
   memorized: [1, 3, 7, 12],
   starred: [2, 8],
   homeworkCompleted: [1, 5, 16],
   termMemorized: [1, 4],
   choiceMemorized: [10],
+  multiMemorized: [2, 5],
   practiceChoiceAnswers: { 1: 'B' as const, 5: 'D' as const },
   practiceChoiceWrongCounts: { 5: 3 },
-  practiceAttempted: { terms: [1], fill: [2, 3], choice: [1, 5], calc: [4], short: [], essay: [6] },
+  practiceMultiAnswers: { 2: ['A', 'C'] },
+  practiceMultiWrongCounts: { 2: 1 },
+  practiceAttempted: { terms: [1], fill: [2, 3], choice: [1, 5], multi: [2], calc: [4], short: [], essay: [6] },
   examHistory: [{ id: 'ex1', date: 1700000000000, score: 88, total: 100 }],
 };
 const code = encodeSyncCode(sampleState);
@@ -468,9 +561,12 @@ assert(
     JSON.stringify(decoded.homeworkCompleted) === JSON.stringify(sampleState.homeworkCompleted) &&
     decoded.practiceChoiceAnswers?.[5] === 'D' &&
     decoded.practiceChoiceWrongCounts?.[5] === 3 &&
+    JSON.stringify(decoded.practiceMultiAnswers?.[2]) === JSON.stringify(['A', 'C']) &&
+    decoded.practiceMultiWrongCounts?.[2] === 1 &&
     JSON.stringify(decoded.practiceAttempted?.choice) === JSON.stringify([1, 5]) &&
+    JSON.stringify(decoded.practiceAttempted?.multi) === JSON.stringify([2]) &&
     decoded.examHistory?.length === 1,
-  'encodeSyncCode / decodeSyncCode ECON: offline round-trip preserves all mastery & wrong counts'
+  'encodeSyncCode / decodeSyncCode ECON: offline round-trip preserves all mastery, multi-choice & wrong counts'
 );
 
 console.log('\n====================================================');

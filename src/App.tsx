@@ -40,6 +40,11 @@ import {
   shortAnswerQuestions,
   essayQuestions,
 } from './data/examData';
+import * as examDataModule from './data/examData';
+import type { MultiChoiceQuestion } from './data/types';
+
+const multiChoiceQuestions: MultiChoiceQuestion[] =
+  (examDataModule as { multiChoiceQuestions?: MultiChoiceQuestion[] }).multiChoiceQuestions || [];
 
 export function App() {
   const {
@@ -51,6 +56,8 @@ export function App() {
     toggleTermStarred,
     toggleChoiceMemorized,
     toggleChoiceStarred,
+    toggleMultiMemorized,
+    toggleMultiStarred,
     toggleCalcMemorized,
     toggleCalcStarred,
     toggleFillMemorized,
@@ -62,6 +69,9 @@ export function App() {
     setChoiceAnswer,
     clearChoiceAnswer,
     clearAllChoiceAnswers,
+    setMultiAnswer,
+    clearMultiAnswer,
+    clearAllMultiAnswers,
     markPracticeAttempted,
     addExamRecord,
     importState,
@@ -87,7 +97,7 @@ export function App() {
   const [activeFilter, setActiveFilter] = useState<'all' | 'memorized' | 'unmemorized' | 'starred'>('all');
   const [homeworkFilter, setHomeworkFilter] = useState<'all' | 'completed' | 'uncompleted' | 'starred'>('all');
   const [practiceFilter, setPracticeFilter] = useState<'all' | 'unmemorized' | 'memorized' | 'wrong' | 'starred'>('all');
-  const [practiceTab, setPracticeTab] = useState<'terms' | 'fill' | 'choice' | 'calc' | 'short' | 'essay'>(
+  const [practiceTab, setPracticeTab] = useState<'terms' | 'fill' | 'choice' | 'multi' | 'calc' | 'short' | 'essay'>(
     initialNavState.practiceTab || 'terms'
   );
 
@@ -95,6 +105,7 @@ export function App() {
   const [homeworkIndex, setHomeworkIndex] = useState<number>(initialNavState.homeworkIndex || 0);
   const [practiceTermIndex, setPracticeTermIndex] = useState<number>(initialNavState.practiceTermIndex || 0);
   const [practiceChoiceIndex, setPracticeChoiceIndex] = useState<number>(initialNavState.practiceChoiceIndex || 0);
+  const [practiceMultiIndex, setPracticeMultiIndex] = useState<number>(initialNavState.practiceMultiIndex || 0);
   const [practiceCalcIndex, setPracticeCalcIndex] = useState<number>(initialNavState.practiceCalcIndex || 0);
   const [practiceFillIndex, setPracticeFillIndex] = useState<number>(initialNavState.practiceFillIndex || 0);
   const [practiceShortIndex, setPracticeShortIndex] = useState<number>(initialNavState.practiceShortIndex || 0);
@@ -114,6 +125,7 @@ export function App() {
           homeworkIndex,
           practiceTermIndex,
           practiceChoiceIndex,
+          practiceMultiIndex,
           practiceCalcIndex,
           practiceFillIndex,
           practiceShortIndex,
@@ -132,6 +144,7 @@ export function App() {
     homeworkIndex,
     practiceTermIndex,
     practiceChoiceIndex,
+    practiceMultiIndex,
     practiceCalcIndex,
     practiceFillIndex,
     practiceShortIndex,
@@ -414,6 +427,7 @@ export function App() {
       if (practiceTab === 'terms' && currentTerm) return `${currentTerm.term}\n${currentTerm.definition}`;
       if (practiceTab === 'fill' && fillInQuestions[practiceFillIndex]) return fillInQuestions[practiceFillIndex].stem;
       if (practiceTab === 'choice' && singleChoiceQuestions[practiceChoiceIndex]) return singleChoiceQuestions[practiceChoiceIndex].stem;
+      if (practiceTab === 'multi' && multiChoiceQuestions[practiceMultiIndex]) return multiChoiceQuestions[practiceMultiIndex].stem;
       if (practiceTab === 'calc' && calculationQuestions[practiceCalcIndex]) return calculationQuestions[practiceCalcIndex].question;
       if (practiceTab === 'short' && shortAnswerQuestions[practiceShortIndex]) return shortAnswerQuestions[practiceShortIndex].question;
       if (practiceTab === 'essay' && essayQuestions[practiceEssayIndex]) return essayQuestions[practiceEssayIndex].question;
@@ -427,6 +441,7 @@ export function App() {
     currentTerm,
     practiceFillIndex,
     practiceChoiceIndex,
+    practiceMultiIndex,
     practiceCalcIndex,
     practiceShortIndex,
     practiceEssayIndex,
@@ -462,6 +477,8 @@ export function App() {
     termStarredList: state.termStarred || [],
     choiceMemorizedList: state.choiceMemorized || [],
     choiceStarredList: state.choiceStarred || [],
+    multiMemorizedList: state.multiMemorized || [],
+    multiStarredList: state.multiStarred || [],
     calcMemorizedList: state.calcMemorized || [],
     calcStarredList: state.calcStarred || [],
     fillMemorizedList: state.fillMemorized || [],
@@ -472,12 +489,15 @@ export function App() {
     essayStarredList: state.essayStarred || [],
     practiceTab,
     choiceCount: singleChoiceQuestions.length,
+    multiCount: multiChoiceQuestions.length,
     calcCount: calculationQuestions.length,
     fillCount: fillInQuestions.length,
     shortCount: shortAnswerQuestions.length,
     essayCount: essayQuestions.length,
     currentChoiceIndex: practiceChoiceIndex,
     onSelectChoiceIndex: setPracticeChoiceIndex,
+    currentMultiIndex: practiceMultiIndex,
+    onSelectMultiIndex: setPracticeMultiIndex,
     currentCalcIndex: practiceCalcIndex,
     onSelectCalcIndex: setPracticeCalcIndex,
     currentFillIndex: practiceFillIndex,
@@ -516,6 +536,25 @@ export function App() {
           wrongIds,
         };
       }
+      case 'multi': {
+        const answers = state.practiceMultiAnswers || {};
+        const answeredIds = Object.keys(answers).map(Number);
+        const wrongIds = multiChoiceQuestions
+          .filter((q) => {
+            const ans = answers[q.id];
+            if (!ans || ans.length === 0) return false;
+            return ans.slice().sort().join(',') !== q.correctKeys.slice().sort().join(',');
+          })
+          .map((q) => q.id);
+        const merged = Array.from(new Set([...(state.multiMemorized || []), ...answeredIds]));
+        return {
+          tabLabel: '多选题',
+          isChoiceTab: true,
+          items: multiChoiceQuestions,
+          completedIds: merged,
+          wrongIds,
+        };
+      }
       case 'terms':
         return { tabLabel: '名词解释', items: terminologyList, completedIds: state.termMemorized || [] };
       case 'fill':
@@ -532,6 +571,8 @@ export function App() {
     practiceTab,
     state.practiceChoiceAnswers,
     state.choiceMemorized,
+    state.practiceMultiAnswers,
+    state.multiMemorized,
     state.termMemorized,
     state.fillMemorized,
     state.calcMemorized,
@@ -716,6 +757,9 @@ export function App() {
                 singleChoices={singleChoiceQuestions}
                 currentChoiceIndex={practiceChoiceIndex}
                 onJumpToChoiceIndex={setPracticeChoiceIndex}
+                multiChoices={multiChoiceQuestions}
+                currentMultiIndex={practiceMultiIndex}
+                onJumpToMultiIndex={setPracticeMultiIndex}
                 calculations={calculationQuestions}
                 currentCalcIndex={practiceCalcIndex}
                 onJumpToCalcIndex={setPracticeCalcIndex}
@@ -736,6 +780,10 @@ export function App() {
                 onToggleChoiceMemorized={toggleChoiceMemorized}
                 choiceStarred={state.choiceStarred || []}
                 onToggleChoiceStarred={toggleChoiceStarred}
+                multiMemorized={state.multiMemorized || []}
+                onToggleMultiMemorized={toggleMultiMemorized}
+                multiStarred={state.multiStarred || []}
+                onToggleMultiStarred={toggleMultiStarred}
                 calcMemorized={state.calcMemorized || []}
                 onToggleCalcMemorized={toggleCalcMemorized}
                 calcStarred={state.calcStarred || []}
@@ -757,6 +805,11 @@ export function App() {
                 onSetChoiceAnswer={setChoiceAnswer}
                 onClearChoiceAnswer={clearChoiceAnswer}
                 onClearAllChoiceAnswers={clearAllChoiceAnswers}
+                multiAnswers={state.practiceMultiAnswers || {}}
+                multiWrongCounts={state.practiceMultiWrongCounts || {}}
+                onSetMultiAnswer={setMultiAnswer}
+                onClearMultiAnswer={clearMultiAnswer}
+                onClearAllMultiAnswers={clearAllMultiAnswers}
                 practiceAttempted={state.practiceAttempted}
                 onMarkAttempted={markPracticeAttempted}
                 isImmersive={immersiveMode}
