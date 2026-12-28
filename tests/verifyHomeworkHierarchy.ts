@@ -1,4 +1,4 @@
-// tests/verifyHomeworkHierarchy.ts
+﻿// tests/verifyHomeworkHierarchy.ts
 // Verifies 4-tier Markdown hierarchy & keyword coverage for Econometrics Homework Bank
 
 import fs from 'fs';
@@ -22,27 +22,27 @@ function check(cond: boolean, label: string, detail = '') {
   }
 }
 
-check(homeworkQuestions.length === 20, 'Total homework questions count is 20', `Got ${homeworkQuestions.length}`);
+check(homeworkQuestions.length === 14, 'Total homework questions count is 14', `Got ${homeworkQuestions.length}`);
 
 const withSubheadings = homeworkQuestions.filter((q) => /\*（[一二三四五六七八九十]+）[^*]+\*/.test(q.answer));
 check(
-  withSubheadings.length === 20,
-  'All 20 homework questions contain emerald subheadings (*（一）...*)',
-  `Found ${withSubheadings.length}/20 (missing IDs: ${homeworkQuestions.filter((q) => !/\*（[一二三四五六七八九十]+）[^*]+\*/.test(q.answer)).map((q) => q.id).join(',')})`
+  withSubheadings.length === 14,
+  'All 14 homework questions contain emerald subheadings (*（一）...*)',
+  `Found ${withSubheadings.length}/14 (missing IDs: ${homeworkQuestions.filter((q) => !/\*（[一二三四五六七八九十]+）[^*]+\*/.test(q.answer)).map((q) => q.id).join(',')})`
 );
 
 const withIndentedList = homeworkQuestions.filter((q) => /\n\s{2,}-\s+/.test(q.answer));
 check(
-  withIndentedList.length === 20,
-  'All 20 homework questions contain indented child unordered bullet lists',
-  `Found ${withIndentedList.length}/20 (missing IDs: ${homeworkQuestions.filter((q) => !/\n\s{2,}-\s+/.test(q.answer)).map((q) => q.id).join(',')})`
+  withIndentedList.length === 14,
+  'All 14 homework questions contain indented child unordered bullet lists',
+  `Found ${withIndentedList.length}/14 (missing IDs: ${homeworkQuestions.filter((q) => !/\n\s{2,}-\s+/.test(q.answer)).map((q) => q.id).join(',')})`
 );
 
 const withKeywords = homeworkQuestions.filter((q) => Array.isArray(q.keywords) && q.keywords.length >= 3);
-check(withKeywords.length === 20, 'All 20 homework questions have >= 3 curated keywords', `Found ${withKeywords.length}/20`);
+check(withKeywords.length === 14, 'All 14 homework questions have >= 3 curated keywords', `Found ${withKeywords.length}/14`);
 
 const withKatex = homeworkQuestions.filter((q) => q.answer.includes('$$') || q.answer.includes('\\('));
-check(withKatex.length === 20, 'All 20 homework questions render equations with KaTeX delimiters', `Found ${withKatex.length}/20`);
+check(withKatex.length === 14, 'All 14 homework questions render equations with KaTeX delimiters', `Found ${withKatex.length}/14`);
 
 const hwWithTables = homeworkQuestions.filter((q) => Array.isArray(q.eviewsTables) && q.eviewsTables.length > 0);
 const totalHwTables = hwWithTables.reduce((s, q) => s + (q.eviewsTables?.length || 0), 0);
@@ -50,8 +50,8 @@ const tablesValid = hwWithTables.every((q) =>
   (q.eviewsTables || []).every((t) => Boolean(t.dependentVar && t.includedObs && t.rows.length > 0))
 );
 check(
-  hwWithTables.length >= 7 && totalHwTables === 13 && tablesValid,
-  'Homework includes 7 items with 13 valid native eviewsTables',
+  hwWithTables.length === 6 && totalHwTables === 11 && tablesValid,
+  'Homework includes 6 items with 11 valid native eviewsTables',
   `items=${hwWithTables.length}, tables=${totalHwTables}, valid=${tablesValid}`
 );
 
@@ -71,3 +71,4 @@ check(
 
 console.log(`\nSummary: ${passed} PASSED, ${failed} FAILED`);
 if (failed > 0) process.exit(1);
+

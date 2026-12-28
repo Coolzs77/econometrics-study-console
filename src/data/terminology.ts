@@ -8,6 +8,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 1,
     chapterTitle: '第一章 绪论',
     source: '2019–2020期末填空第1题 / 复习总结',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2019–2020期末填空第1题',
   },
   {
     id: 2,
@@ -16,6 +18,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 1,
     chapterTitle: '第一章 绪论',
     source: '总题库第1章 / 复习总结第4–7条',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 第1章',
   },
   {
     id: 3,
@@ -24,6 +28,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 1,
     chapterTitle: '第一章 绪论',
     source: '总题库第1章 / 试题一填空',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 第1章',
   },
   {
     id: 4,
@@ -32,6 +38,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 2,
     chapterTitle: '第二章 一元线性回归模型',
     source: '2022–2023期末简答第2题 / 课件',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2022–2023期末简答第2题',
   },
   {
     id: 5,
@@ -40,6 +48,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 2,
     chapterTitle: '第二章 一元线性回归模型',
     source: '2019–2020 / 2022–2023期末填空第2题',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2019–2020 期末真题',
   },
   {
     id: 6,
@@ -48,6 +58,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 2,
     chapterTitle: '第二章 一元线性回归模型',
     source: '复习总结 / 试题二简答第2题',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 试题二简答第2题',
   },
   {
     id: 7,
@@ -56,6 +68,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 2,
     chapterTitle: '第二章 一元线性回归模型',
     source: '复习总结第21条 / 2019–2020判断',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2019–2020 期末真题',
   },
   {
     id: 8,
@@ -64,6 +78,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 2,
     chapterTitle: '第二章 一元线性回归模型',
     source: '总题库第2章 / 复习总结第12条',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 第2章',
   },
   {
     id: 9,
@@ -72,6 +88,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 2,
     chapterTitle: '第二章 一元线性回归模型',
     source: '复习总结第13条 / 简答第11题',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 复习总结',
   },
   {
     id: 10,
@@ -80,6 +98,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 2,
     chapterTitle: '第二章 一元线性回归模型',
     source: '复习总结第18/20条 / 试题一计算第3题',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 试题一计算第3题',
   },
   {
     id: 11,
@@ -88,6 +108,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 3,
     chapterTitle: '第三章 多元线性回归模型',
     source: '复习总结第26条 / 2022–2023期末计算',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2022–2023期末计算',
   },
   {
     id: 12,
@@ -96,6 +118,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 3,
     chapterTitle: '第三章 多元线性回归模型',
     source: '总题库第3章 / 复习总结第27条',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 第3章',
   },
   {
     id: 13,
@@ -104,6 +128,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 3,
     chapterTitle: '第三章 多元线性回归模型',
     source: '2022–2023期末填空第4题 / 第3章课件',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2022–2023期末填空第4题',
   },
   {
     id: 14,
@@ -112,6 +138,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 4,
     chapterTitle: '第四章 非线性回归模型的线性化',
     source: '2019–2020单选第2题 / 2022–2023单选第2题',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2019–2020 期末真题',
   },
   {
     id: 15,
@@ -120,6 +148,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 4,
     chapterTitle: '第四章 非线性回归模型的线性化',
     source: '2022–2023单选第1题 / 案例二咖啡需求',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2022–2023 期末真题',
   },
   {
     id: 16,
@@ -128,6 +158,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 5,
     chapterTitle: '第五章 异方差性',
     source: '复习总结第28条 / 试题七单选第8题',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 试题七单选第8题',
   },
   {
     id: 17,
@@ -136,6 +168,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 5,
     chapterTitle: '第五章 异方差性',
     source: '总题库第5章 / 复习总结第29条',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 第5章',
   },
   {
     id: 18,
@@ -144,6 +178,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 5,
     chapterTitle: '第五章 异方差性',
     source: '总题库第5章 / 复习总结第30条',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 第5章',
   },
   {
     id: 19,
@@ -152,6 +188,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 5,
     chapterTitle: '第五章 异方差性',
     source: '复习总结简答第18条 / 2022–2023填空第6题',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2022–2023 期末真题',
   },
   {
     id: 20,
@@ -160,6 +198,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 5,
     chapterTitle: '第五章 异方差性',
     source: '第5章课件 / 第15周复习总结',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 复习总结',
   },
   {
     id: 21,
@@ -168,6 +208,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 6,
     chapterTitle: '第六章 序列相关性（自相关）',
     source: '复习总结第32条 / 试题八单选第14题',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 试题八单选第14题',
   },
   {
     id: 22,
@@ -176,6 +218,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 6,
     chapterTitle: '第六章 序列相关性（自相关）',
     source: '2019–2020填空第5题 / 2022–2023计算第6题',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2019–2020 期末真题',
   },
   {
     id: 23,
@@ -184,6 +228,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 6,
     chapterTitle: '第六章 序列相关性（自相关）',
     source: '2022–2023填空第6题 / 复习总结第39条',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2022–2023 期末真题',
   },
   {
     id: 24,
@@ -192,6 +238,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 6,
     chapterTitle: '第六章 序列相关性（自相关）',
     source: '总题库第6章 / 复习总结第33条',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 第6章',
   },
   {
     id: 25,
@@ -200,6 +248,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 7,
     chapterTitle: '第七章 多重共线性',
     source: '复习总结第42条 / 2022–2023单选第7题',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2022–2023 期末真题',
   },
   {
     id: 26,
@@ -208,6 +258,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 7,
     chapterTitle: '第七章 多重共线性',
     source: '2019–2020填空第5题 / 2022–2023单选第5题',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2019–2020 期末真题',
   },
   {
     id: 27,
@@ -216,6 +268,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 8,
     chapterTitle: '第八章 特殊解释变量',
     source: '2019–2020填空第6题 / 第8.1节课件',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2019–2020 期末真题',
   },
   {
     id: 28,
@@ -224,6 +278,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 8,
     chapterTitle: '第八章 特殊解释变量',
     source: '总题库第8章 / 2019–2020单选第9题',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2019–2020 期末真题',
   },
   {
     id: 29,
@@ -232,6 +288,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 8,
     chapterTitle: '第八章 特殊解释变量',
     source: '第8.2节课件 / 零基础全本详讲',
+    sourceCategory: 'textbook_core',
+    sourceLabel: '教材核心 · 必考知识点',
   },
   {
     id: 30,
@@ -240,6 +298,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 8,
     chapterTitle: '第八章 特殊解释变量',
     source: '总题库第8章 / 2022–2023单选第10题',
+    sourceCategory: 'past_exam',
+    sourceLabel: '2022–2023 期末真题',
   },
   {
     id: 31,
@@ -248,6 +308,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 8,
     chapterTitle: '第八章 特殊解释变量',
     source: '总题库第8章 / 复习总结第45条',
+    sourceCategory: 'prof_bank',
+    sourceLabel: '老师题库 · 第8章',
   },
   {
     id: 32,
@@ -256,6 +318,8 @@ export const terminologyQuestions: TerminologyQuestion[] = [
     chapterId: 8,
     chapterTitle: '第八章 特殊解释变量',
     source: '第8.4节课件 / 零基础全本详讲',
+    sourceCategory: 'textbook_core',
+    sourceLabel: '教材核心 · 必考知识点',
   },
 ];
 

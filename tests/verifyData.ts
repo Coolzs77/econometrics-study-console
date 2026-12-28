@@ -1,4 +1,4 @@
-// tests/verifyData.ts
+﻿// tests/verifyData.ts
 // Comprehensive Data Validation & KaTeX Assertions for Econometrics Study Console
 
 import katex from 'katex';
@@ -138,13 +138,13 @@ assert(
 );
 
 // 2. Homework Assertions
-assert(homeworkQuestions.length === 20, 'Homework count is 20', `Got ${homeworkQuestions.length}`);
-assert(TOTAL_HOMEWORK_QUESTIONS === 20, 'TOTAL_HOMEWORK_QUESTIONS is 20', `Got ${TOTAL_HOMEWORK_QUESTIONS}`);
-assert(homeworkQuestions.every((q, i) => q.id === i + 1), 'Homework IDs strictly continuous 1..20');
+assert(homeworkQuestions.length === 14, 'Homework count is 14', `Got ${homeworkQuestions.length}`);
+assert(TOTAL_HOMEWORK_QUESTIONS === 14, 'TOTAL_HOMEWORK_QUESTIONS is 14', `Got ${TOTAL_HOMEWORK_QUESTIONS}`);
+assert(homeworkQuestions.every((q, i) => q.id === i + 1), 'Homework IDs strictly continuous 1..14');
 assert(homeworkQuestions.every((q) => Array.isArray(q.keywords) && q.keywords.length >= 3), 'All homework questions have >= 3 keywords');
 const hwTableItems = homeworkQuestions.filter((q) => q.eviewsTables && q.eviewsTables.length > 0);
 const hwTableTotal = hwTableItems.reduce((s, q) => s + (q.eviewsTables?.length || 0), 0);
-assert(hwTableItems.length >= 7 && hwTableTotal === 13, `Homework has 7 items with 13 EViews tables (got ${hwTableItems.length} items, ${hwTableTotal} tables)`);
+assert(hwTableItems.length === 6 && hwTableTotal === 11, `Homework has 6 items with 11 EViews tables (got ${hwTableItems.length} items, ${hwTableTotal} tables)`);
 
 // 3. Seven Practice Banks Assertions
 assert(terminologyQuestions.length === 32, 'Terminology count is 32', `Got ${terminologyQuestions.length}`);
@@ -223,6 +223,31 @@ assert(
   'Calculation bank includes 2022-2023 Q4 corrected values (0.7483, 0.0956, 0.0102)'
 );
 
+// 3b. v2.1 source tagging: 100% coverage, plain-language labels, zero 速记 references, zero leading stem numbers
+const v21Banks: Array<[string, Array<{ id: number; sourceCategory?: string; sourceLabel?: string; [k: string]: unknown }>, string]> = [
+  ['Terminology', terminologyQuestions as never, 'term'],
+  ['FillIn', fillInQuestions as never, 'stem'],
+  ['SingleChoice', singleChoiceQuestions as never, 'stem'],
+  ['MultiChoice', multiChoiceQuestions as never, 'stem'],
+  ['Calculation', calculationQuestions as never, 'question'],
+  ['ShortAnswer', shortAnswerQuestions as never, 'question'],
+  ['Essay', essayQuestions as never, 'question'],
+];
+const validCats = ['past_exam', 'prof_bank', 'case_study', 'textbook_core'];
+const v21Total = v21Banks.reduce((s, [, arr]) => s + arr.length, 0);
+assert(v21Total === 238, 'Seven practice banks total 238 questions', 'Got ' + v21Total);
+for (const [name, arr, field] of v21Banks) {
+  const missing = arr.filter((q) => !validCats.includes(String(q.sourceCategory)) || !q.sourceLabel).map((q) => q.id);
+  assert(missing.length === 0, name + ': 100% questions have valid sourceCategory & sourceLabel', 'Missing IDs: ' + missing.join(','));
+  const banned = arr.filter((q) => /\u901f\u8bb0/.test(String(q.sourceLabel || ''))).map((q) => q.id);
+  assert(banned.length === 0, name + ': zero \u201c\u901f\u8bb0\u201d wording in sourceLabel', 'IDs: ' + banned.join(','));
+  const truncated = arr.filter((q) => /\u7b2c\s*$/.test(String(q.sourceLabel || ''))).map((q) => q.id);
+  assert(truncated.length === 0, name + ': zero sourceLabel truncated at \u201c\u7b2c\u201d', 'IDs: ' + truncated.join(','));
+  const leadNum = arr.filter((q) => /^\s*\d+\s*[\.\u3001\uff0e]\s*/.test(String(q[field] || ''))).map((q) => q.id);
+  assert(leadNum.length === 0, name + ': zero duplicated leading question numbers in ' + field, 'IDs: ' + leadNum.join(','));
+}
+const catSet = new Set(v21Banks.flatMap(([, arr]) => arr.map((q) => q.sourceCategory)));
+assert(validCats.every((c) => catSet.has(c)), 'All four source categories are used across banks', [...catSet].join(','));
 // 4. 100-Point Mock Exam Blueprint Assertion
 const paper = generateMockExamPaper();
 assert(paper.durationMinutes === 120, 'Mock exam durationMinutes is 120', `Got ${paper.durationMinutes}`);
@@ -273,3 +298,5 @@ checkKatexAndDelimiters('Essay', essayQuestions.flatMap((q) => [{ id: q.id, fiel
 
 console.log(`\nSummary: ${passCount} passed, ${failCount} failed.`);
 if (failCount > 0) process.exit(1);
+
+

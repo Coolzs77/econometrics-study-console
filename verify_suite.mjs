@@ -177,6 +177,39 @@ async function runTests() {
     }
     assert(leaks.length === 0, `Zero stale legacy tokens or QuestionNoteModal in src/ (${leaks.join(', ')})`);
 
+    // v2.1 component contracts
+    const readSrc = (rel) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf-8');
+    const stylusSrc = readSrc('src/components/common/StylusOverlay.tsx');
+    assert(!/canvas\.style\.(width|height)\s*=/.test(stylusSrc), 'StylusOverlay no longer hard-writes canvas.style.width/height');
+    assert(stylusSrc.includes('16384'), 'StylusOverlay caps canvas buffer height at 16384');
+    assert(fs.existsSync(path.join(ROOT_DIR, 'src/components/common/SourceSelect.tsx')), 'SourceSelect component exists');
+    assert(fs.existsSync(path.join(ROOT_DIR, 'src/components/PracticePaperView.tsx')), 'PracticePaperView component exists');
+    const typesSrc = readSrc('src/data/types.ts');
+    assert(typesSrc.includes('QuestionSourceCategory') && typesSrc.includes('QUESTION_SOURCE_LABELS'), 'types.ts exports QuestionSourceCategory & QUESTION_SOURCE_LABELS');
+    const headerSrc = readSrc('src/components/Header.tsx');
+    assert(headerSrc.includes('onGoHome'), 'Header logo wired to onGoHome');
+    const mockSrc = readSrc('src/components/MockExamCanvas.tsx');
+    assert(!mockSrc.includes('<select'), 'MockExamCanvas has zero native <select>');
+    assert(mockSrc.includes('返回模考封面'), 'MockExamCanvas has 返回模考封面 button');
+    const practiceSrc = readSrc('src/components/PracticeCanvas.tsx');
+    assert(!practiceSrc.includes('源自全书速记') && !practiceSrc.includes('全书速记 #'), 'PracticeCanvas has no 源自全书速记 badge');
+    assert(practiceSrc.includes('econ_practice_view_mode') && practiceSrc.includes('econ_practice_exam_mode'), 'PracticeCanvas persists view mode & exam mode');
+    const mdvSrc = readSrc('src/components/common/MarkdownViewer.tsx');
+    assert(/\*\*/.test(mdvSrc) && mdvSrc.includes('MathText'), 'MarkdownViewer MathText handles **bold**');
+
+    // v2.1 handbook sections: vector SVG annotation layer, no canvas, page-number chain
+    const hbDir = path.join(ROOT_DIR, 'public/handbook/sections');
+    const expectedPages = { 'types.html': '11 / 15', 'cases.html': '12 / 15', 'bank-summary.html': '13 / 15', 'bank-quizzes.html': '14 / 15', 'bank-finals.html': '15 / 15' };
+    const hbIssues = [];
+    for (const f of fs.readdirSync(hbDir).filter((n) => n.endsWith('.html'))) {
+      const html = fs.readFileSync(path.join(hbDir, f), 'utf-8');
+      if (/<canvas|createElement\(['"]canvas['"]\)/.test(html)) hbIssues.push(`${f}: canvas`);
+      if (!html.includes('hb-stylus-svg')) hbIssues.push(`${f}: no hb-stylus-svg`);
+      if (/canvas\.style\.height/.test(html)) hbIssues.push(`${f}: canvas.style.height`);
+      if (expectedPages[f] && !html.includes(expectedPages[f])) hbIssues.push(`${f}: page ${expectedPages[f]} missing`);
+    }
+    assert(hbIssues.length === 0, `All 15 handbook sections use SVG annotation layer, 0 canvas, page numbers aligned (${hbIssues.join('; ')})`);
+
     // Check exported Markdown hygiene
     const mdPath = path.join(ROOT_DIR, 'docs/计量经济学_期末复习全书汇总.md');
     if (fs.existsSync(mdPath)) {

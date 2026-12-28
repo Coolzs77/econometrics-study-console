@@ -250,6 +250,18 @@ export function App() {
     setCurrentMode('handbook');
   }, []);
 
+  const handleGoHome = useCallback(() => {
+    setCurrentMode('recitation');
+    setImmersiveMode(false);
+    try {
+      if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+        localStorage.setItem('econ_immersive_mode', 'false');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   useEffect(() => {
     if (!mobileRightDrawerOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -601,6 +613,7 @@ export function App() {
           onSearchChange={setSearchQuery}
           onOpenSync={() => setSyncModalOpen(true)}
           onOpenHandbook={() => handleOpenHandbook(selectedChapterId ? `ch${selectedChapterId}` : handbookAnchor)}
+          onGoHome={handleGoHome}
           onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
           onToggleMobileRightDrawer={() => setMobileRightDrawerOpen((prev) => !prev)}
           isLeftCollapsed={leftSidebarCollapsed}

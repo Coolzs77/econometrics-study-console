@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ClayQuestionNav } from '../src/components/common/ClayQuestionNav';
 import { MarkdownViewer } from '../src/components/common/MarkdownViewer';
@@ -74,9 +74,9 @@ const tabs: Array<{ tab: PracticeTab; badge: string; toggle: string }> = [
   { tab: 'fill', badge: '填空题', toggle: '答案' },
   { tab: 'choice', badge: '单选题', toggle: '解析' },
   { tab: 'multi', badge: '多选题', toggle: '解析' },
-  { tab: 'calc', badge: '计算题', toggle: '解答' },
+  { tab: 'calc', badge: '计算与读表', toggle: '解答' },
   { tab: 'short', badge: '简答题', toggle: '答案' },
-  { tab: 'essay', badge: '论述题', toggle: '答案' },
+  { tab: 'essay', badge: '证明与论述', toggle: '答案' },
 ];
 
 for (const { tab, badge, toggle } of tabs) {
@@ -135,9 +135,21 @@ for (const { tab, badge, toggle } of tabs) {
   assert(html.includes('已掌握:') && html.includes('已收藏:'), `PracticeCanvas [${tab}] displays mastered & starred summary counts`);
   assert(html.includes('data-stylus-scope='), `PracticeCanvas [${tab}] mounts StylusOverlay`);
   assert(!html.includes('QuestionNoteModal') && !html.includes('小纸条'), `PracticeCanvas [${tab}] has zero legacy note modal text`);
-  if (tab === 'fill' || tab === 'choice' || tab === 'calc') {
-    assert(html.includes('源自全书速记 #'), `PracticeCanvas [${tab}] displays recitation source badge`);
-  }
+  assert(!html.includes('全书速记') && !html.includes('速记 #'), `PracticeCanvas [${tab}] has zero 全书速记 / 速记 # references`);
+  assert(html.includes('全部来源') && html.includes('单题') && html.includes('整卷') && html.includes('考场模式'), `PracticeCanvas [${tab}] renders source filter, 单题/整卷 toggle & 考场模式 switch`);
+  const firstLabel: Record<string, string | undefined> = {
+    terms: terminologyList[0].sourceLabel,
+    fill: fillInQuestions[0].sourceLabel,
+    choice: singleChoiceQuestions[0].sourceLabel,
+    multi: multiChoiceQuestions[0].sourceLabel,
+    calc: calculationQuestions[0].sourceLabel,
+    short: shortAnswerQuestions[0].sourceLabel,
+    essay: essayQuestions[0].sourceLabel,
+  };
+  assert(
+    Boolean(firstLabel[tab]) && html.includes(firstLabel[tab] as string),
+    `PracticeCanvas [${tab}] renders the question sourceLabel "${firstLabel[tab]}"`
+  );
 }
 
 // 2b. Render multi-choice tab with persisted wrong attempt & redo state
@@ -160,7 +172,7 @@ const multiHtml = renderToStaticMarkup(
   />
 );
 assert(
-  multiHtml.includes('多选专项 #') &&
+  multiHtml.includes('多选 · 至少选一项后提交') &&
     multiHtml.includes('错 2 次') &&
     multiHtml.includes('正确答案：') &&
     multiHtml.includes('重做本题') &&
@@ -290,7 +302,7 @@ const immersiveHtml = renderToStaticMarkup(
 );
 assert(!immersiveHtml.includes('role="tablist"'), 'PracticeCanvas immersive mode hides top tablist/filter chrome');
 assert(immersiveHtml.includes('aria-label="退出沉浸"'), 'PracticeCanvas immersive mode shows exit-immersive icon button');
-assert(immersiveHtml.includes('单选专项 #'), 'PracticeCanvas immersive mode keeps question card visible');
+assert(immersiveHtml.includes('1.') && immersiveHtml.includes('弗里希将计量经济学定义为'), 'PracticeCanvas immersive mode keeps question card visible');
 
 // 8. Custom ChapterSelect replaces native <select> in PracticeCanvas
 assert(
@@ -574,3 +586,4 @@ console.log(`   PRACTICE UI AUDIT: ${passCount} PASSED, ${failCount} FAILED`);
 console.log('====================================================\n');
 
 if (failCount > 0) process.exit(1);
+

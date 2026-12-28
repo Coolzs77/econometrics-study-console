@@ -74,6 +74,21 @@ function parseAlignments(sepLine: string): ('left' | 'center' | 'right')[] {
   });
 }
 
+function renderBoldSegments(plain: string, keyPrefix: string): React.ReactNode {
+  if (!plain.includes('**')) return plain;
+  const parts = plain.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((seg, i) => {
+    if (seg.startsWith('**') && seg.endsWith('**') && seg.length > 4) {
+      return (
+        <strong key={`${keyPrefix}-b-${i}`} className="font-semibold text-slate-900 dark:text-slate-100">
+          {seg.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={`${keyPrefix}-t-${i}`}>{seg}</React.Fragment>;
+  });
+}
+
 export const MathText: React.FC<{ text: string; className?: string }> = ({
   text,
   className,
@@ -115,7 +130,11 @@ export const MathText: React.FC<{ text: string; className?: string }> = ({
                   />
                 );
               }
-              return <React.Fragment key={tIdx}>{tok}</React.Fragment>;
+              return (
+                <React.Fragment key={tIdx}>
+                  {renderBoldSegments(tok, `${lIdx}-${tIdx}`)}
+                </React.Fragment>
+              );
             })}
           </React.Fragment>
         );

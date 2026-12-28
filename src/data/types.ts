@@ -1,5 +1,18 @@
 // TypeScript interfaces for Econometrics Study Console
 
+export type QuestionSourceCategory =
+  | 'past_exam'
+  | 'prof_bank'
+  | 'case_study'
+  | 'textbook_core';
+
+export const QUESTION_SOURCE_LABELS: Record<QuestionSourceCategory, string> = {
+  past_exam: '历年真题',
+  prof_bank: '老师题库',
+  case_study: '老师案例',
+  textbook_core: '教材核心',
+};
+
 export interface ChapterMeta {
   id: number;
   title: string;
@@ -121,6 +134,8 @@ export interface TerminologyQuestion {
   chapterId: number;
   chapterTitle: string;
   source?: string;
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
 }
 
 export interface FillInQuestion {
@@ -131,6 +146,8 @@ export interface FillInQuestion {
   chapterId: number;
   recitationQuestionId?: number;
   explanation?: string;
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
 }
 
 export interface SingleChoiceQuestion {
@@ -147,6 +164,8 @@ export interface SingleChoiceQuestion {
   points: number; // 1 pt
   chapterId: number;
   recitationQuestionId?: number;
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
 }
 
 export type MultiOptionKey = 'A' | 'B' | 'C' | 'D' | 'E';
@@ -167,6 +186,8 @@ export interface MultiChoiceQuestion {
   chapterId: number;
   recitationQuestionId?: number;
   source?: string;
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
 }
 
 export interface TrueFalseQuestion {
@@ -194,6 +215,8 @@ export interface CalculationQuestion {
   chapterId: number;
   recitationQuestionId?: number;
   eviewsTables?: EViewsTableData[];
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
 }
 
 export interface ShortAnswerQuestion {
@@ -208,6 +231,8 @@ export interface ShortAnswerQuestion {
   rubrics?: ShortAnswerRubric[];
   rubricPoints: ShortAnswerRubric[];
   eviewsTables?: EViewsTableData[];
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
 }
 
 export interface EssayRubricPart {
@@ -248,6 +273,8 @@ export interface EssayQuestion {
     conclusion: EssayRubricDimension;
   };
   eviewsTables?: EViewsTableData[];
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
 }
 
 export interface ExamPaper {

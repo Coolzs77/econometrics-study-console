@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   RotateCcw,
   Send,
+  ArrowLeft,
   Eye,
   Check,
   ChevronDown,
@@ -89,6 +90,7 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
   // Active paper
   const [paper, setPaper] = useState<ExamPaper | null>(initialDraft?.paper || null);
   const [submitConfirmOpen, setSubmitConfirmOpen] = useState<boolean>(false);
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState<boolean>(false);
 
   // User Answers
   const [answers, setAnswers] = useState<ExamUserAnswers>(
@@ -195,15 +197,67 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
     setExamStatus('testing');
   };
 
-  // Close submit confirmation modal on Escape
+  // Close confirmation modals on Escape
   useEffect(() => {
-    if (!submitConfirmOpen) return;
+    if (!submitConfirmOpen && !leaveConfirmOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSubmitConfirmOpen(false);
+      if (e.key === 'Escape') {
+        setSubmitConfirmOpen(false);
+        setLeaveConfirmOpen(false);
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [submitConfirmOpen]);
+  }, [submitConfirmOpen, leaveConfirmOpen]);
+
+  const handleBackToCover = () => {
+    if (examStatus === 'testing') {
+      setLeaveConfirmOpen(true);
+      return;
+    }
+    try {
+      localStorage.removeItem(MOCK_EXAM_DRAFT_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setTimerRunning(false);
+    setPaper(null);
+    setExamStatus('idle');
+  };
+
+  const handleSaveDraftAndBack = () => {
+    if (paper) {
+      try {
+        localStorage.setItem(
+          MOCK_EXAM_DRAFT_KEY,
+          JSON.stringify({
+            examStatus: 'testing',
+            timeLeft,
+            paper,
+            answers,
+            subjectiveScores,
+          })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    setLeaveConfirmOpen(false);
+    setTimerRunning(false);
+    setExamStatus('idle');
+  };
+
+  const handleDiscardAndBack = () => {
+    try {
+      localStorage.removeItem(MOCK_EXAM_DRAFT_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setLeaveConfirmOpen(false);
+    setTimerRunning(false);
+    setPaper(null);
+    setExamStatus('idle');
+  };
 
   // Warn before leaving page while an exam is in progress
   useEffect(() => {
@@ -393,6 +447,27 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
             >
               生成试卷
             </button>
+            {paper && (
+              <div className="mt-4 flex items-center justify-center gap-3 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExamStatus('testing');
+                    setTimerRunning(true);
+                  }}
+                  className="px-4 py-1.5 rounded-md border border-amber-500/60 text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 font-semibold transition-colors cursor-pointer"
+                >
+                  继续未交卷草稿
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDiscardAndBack}
+                  className="px-3 py-1.5 rounded-md text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                >
+                  清除草稿
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -435,6 +510,14 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleBackToCover}
+            className="flex items-center gap-1 px-3 py-2 rounded-md border border-stone-300/80 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:bg-stone-100/80 dark:hover:bg-stone-800/80 font-semibold text-xs cursor-pointer transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">返回模考封面</span>
+          </button>
           {examStatus === 'testing' ? (
             <button
               type="button"
@@ -569,27 +652,41 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
                     <MarkdownViewer content={q.definition} maskKeywords={false} />
                   </div>
 
-                  <div className="pt-2 border-t border-dashed border-stone-300/60 dark:border-stone-700/60 flex items-center gap-3 text-xs">
+                  <div className="pt-2 border-t border-dashed border-stone-300/60 dark:border-stone-700/60 flex flex-wrap items-center gap-2 text-xs">
                     <span className="font-medium text-stone-700 dark:text-stone-300">对照核对评分：</span>
-                    <select
-                      value={subjectiveScores.termScores[q.id] ?? 0}
-                      onChange={(e) => {
-                        const val = parseFloat(e.target.value);
-                        setSubjectiveScores((prev) => ({
-                          ...prev,
-                          termScores: {
-                            ...prev.termScores,
-                            [q.id]: val,
-                          },
-                        }));
-                      }}
-                      className="px-2.5 py-1 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-mono"
-                    >
-                      <option value="0">0分</option>
-                      <option value="1.0">1.0分 (部分答出)</option>
-                      <option value="2.0">2.0分 (基本答对)</option>
-                      <option value="3.0">3.0分 (满分，答准核心词)</option>
-                    </select>
+                    <div className="flex items-center gap-1 flex-wrap" role="group" aria-label={`名词解释 ${idx + 1} 自评`}>
+                      {[
+                        { val: 0, label: '0分' },
+                        { val: 1, label: '1分' },
+                        { val: 2, label: '2分' },
+                        { val: 3, label: '3分' },
+                      ].map((opt) => {
+                        const active = (subjectiveScores.termScores[q.id] ?? 0) === opt.val;
+                        return (
+                          <button
+                            key={opt.val}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => {
+                              setSubjectiveScores((prev) => ({
+                                ...prev,
+                                termScores: {
+                                  ...prev.termScores,
+                                  [q.id]: opt.val,
+                                },
+                              }));
+                            }}
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-sky-600 text-white border-sky-700'
+                                : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-300 dark:border-stone-700 hover:border-sky-400'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               )}
@@ -1002,58 +1099,72 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
               <div className="divide-y divide-dashed divide-stone-300/70 dark:divide-stone-700/70">
                 {/* 1. Theory (4pt) */}
                 <div className="py-3 first:pt-0">
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <span className="font-bold text-slate-900 dark:text-slate-100">
                       一、基础理论界定 (满分4分)
                     </span>
-                    <label className="flex items-center gap-1 font-mono">
-                      <span>打分:</span>
-                      <select
-                        value={subjectiveScores.essayScores.theory}
-                        onChange={(e) =>
-                          setSubjectiveScores((prev) => ({
-                            ...prev,
-                            essayScores: { ...prev.essayScores, theory: parseInt(e.target.value) },
-                          }))
-                        }
-                        className="px-2 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700"
-                      >
-                        {[0, 1, 2, 3, 4].map((v) => (
-                          <option key={v} value={v}>
+                    <div className="flex items-center gap-1 flex-wrap font-mono" role="group" aria-label="基础理论界定打分">
+                      <span className="text-stone-500 mr-0.5">打分:</span>
+                      {[0, 1, 2, 3, 4].map((v) => {
+                        const active = subjectiveScores.essayScores.theory === v;
+                        return (
+                          <button
+                            key={v}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() =>
+                              setSubjectiveScores((prev) => ({
+                                ...prev,
+                                essayScores: { ...prev.essayScores, theory: v },
+                              }))
+                            }
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-red-600 text-white border-red-700'
+                                : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-300 dark:border-stone-700 hover:border-red-400'
+                            }`}
+                          >
                             {v}分
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                   <p className="text-stone-600 dark:text-stone-400">{paper.essay.rubric.theory.desc}</p>
                 </div>
 
                 {/* 2. Mechanism (8pt) */}
                 <div className="py-3">
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <span className="font-bold text-slate-900 dark:text-slate-100">
                       二、传导机制与核心逻辑分析 (满分8分)
                     </span>
-                    <label className="flex items-center gap-1 font-mono">
-                      <span>打分:</span>
-                      <select
-                        value={subjectiveScores.essayScores.mechanism}
-                        onChange={(e) =>
-                          setSubjectiveScores((prev) => ({
-                            ...prev,
-                            essayScores: { ...prev.essayScores, mechanism: parseInt(e.target.value) },
-                          }))
-                        }
-                        className="px-2 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700"
-                      >
-                        {[0, 2, 4, 6, 8].map((v) => (
-                          <option key={v} value={v}>
+                    <div className="flex items-center gap-1 flex-wrap font-mono" role="group" aria-label="传导机制分析打分">
+                      <span className="text-stone-500 mr-0.5">打分:</span>
+                      {[0, 2, 4, 6, 8].map((v) => {
+                        const active = subjectiveScores.essayScores.mechanism === v;
+                        return (
+                          <button
+                            key={v}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() =>
+                              setSubjectiveScores((prev) => ({
+                                ...prev,
+                                essayScores: { ...prev.essayScores, mechanism: v },
+                              }))
+                            }
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-red-600 text-white border-red-700'
+                                : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-300 dark:border-stone-700 hover:border-red-400'
+                            }`}
+                          >
                             {v}分
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                   <p className="text-stone-600 dark:text-stone-400">
                     {paper.essay.rubric.mechanism.desc}
@@ -1062,58 +1173,72 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
 
                 {/* 3. Practice (6pt) */}
                 <div className="py-3">
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <span className="font-bold text-slate-900 dark:text-slate-100">
                       三、实证应用与模型检验 (满分6分)
                     </span>
-                    <label className="flex items-center gap-1 font-mono">
-                      <span>打分:</span>
-                      <select
-                        value={subjectiveScores.essayScores.practice}
-                        onChange={(e) =>
-                          setSubjectiveScores((prev) => ({
-                            ...prev,
-                            essayScores: { ...prev.essayScores, practice: parseInt(e.target.value) },
-                          }))
-                        }
-                        className="px-2 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700"
-                      >
-                        {[0, 2, 4, 6].map((v) => (
-                          <option key={v} value={v}>
+                    <div className="flex items-center gap-1 flex-wrap font-mono" role="group" aria-label="实证应用打分">
+                      <span className="text-stone-500 mr-0.5">打分:</span>
+                      {[0, 2, 4, 6].map((v) => {
+                        const active = subjectiveScores.essayScores.practice === v;
+                        return (
+                          <button
+                            key={v}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() =>
+                              setSubjectiveScores((prev) => ({
+                                ...prev,
+                                essayScores: { ...prev.essayScores, practice: v },
+                              }))
+                            }
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-red-600 text-white border-red-700'
+                                : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-300 dark:border-stone-700 hover:border-red-400'
+                            }`}
+                          >
                             {v}分
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                   <p className="text-stone-600 dark:text-stone-400">{paper.essay.rubric.practice.desc}</p>
                 </div>
 
                 {/* 4. Conclusion (2pt) */}
                 <div className="py-3 last:pb-0">
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <span className="font-bold text-slate-900 dark:text-slate-100">
                       四、结论与总结 (满分2分)
                     </span>
-                    <label className="flex items-center gap-1 font-mono">
-                      <span>打分:</span>
-                      <select
-                        value={subjectiveScores.essayScores.conclusion}
-                        onChange={(e) =>
-                          setSubjectiveScores((prev) => ({
-                            ...prev,
-                            essayScores: { ...prev.essayScores, conclusion: parseInt(e.target.value) },
-                          }))
-                        }
-                        className="px-2 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700"
-                      >
-                        {[0, 1, 2].map((v) => (
-                          <option key={v} value={v}>
+                    <div className="flex items-center gap-1 flex-wrap font-mono" role="group" aria-label="结论总结打分">
+                      <span className="text-stone-500 mr-0.5">打分:</span>
+                      {[0, 1, 2].map((v) => {
+                        const active = subjectiveScores.essayScores.conclusion === v;
+                        return (
+                          <button
+                            key={v}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() =>
+                              setSubjectiveScores((prev) => ({
+                                ...prev,
+                                essayScores: { ...prev.essayScores, conclusion: v },
+                              }))
+                            }
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-red-600 text-white border-red-700'
+                                : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-300 dark:border-stone-700 hover:border-red-400'
+                            }`}
+                          >
                             {v}分
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                   <p className="text-stone-600 dark:text-stone-400">
                     {paper.essay.rubric.conclusion.desc}
@@ -1177,6 +1302,65 @@ export const MockExamCanvas: React.FC<MockExamCanvasProps> = ({
     </div>
     );
     return typeof document !== 'undefined' ? createPortal(confirmNode, document.body) : confirmNode;
+  })()}
+
+  {/* Custom Leave Exam Confirmation Modal (Portal on document.body) */}
+  {leaveConfirmOpen && (() => {
+    const leaveNode = (
+    <div
+      data-portal-modal="true"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 dark:bg-black/60 backdrop-blur-sm overscroll-contain"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setLeaveConfirmOpen(false);
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="leave-exam-modal-title"
+        className="w-full max-w-sm rounded-xl bg-white dark:bg-[#191815] border border-stone-300 dark:border-stone-800 shadow-2xl p-6 space-y-4"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h3 id="leave-exam-modal-title" className="text-base font-bold text-slate-900 dark:text-white">
+              返回模考封面？
+            </h3>
+            <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
+              当前模考正在作答中，请选择是否暂存草稿。
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2 pt-1">
+          <button
+            type="button"
+            onClick={handleSaveDraftAndBack}
+            className="w-full px-4 py-2 rounded-md text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer"
+          >
+            暂存草稿返回封面
+          </button>
+          <button
+            type="button"
+            onClick={handleDiscardAndBack}
+            className="w-full px-4 py-2 rounded-md text-xs font-bold bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 transition-colors cursor-pointer"
+          >
+            放弃并重置
+          </button>
+          <button
+            type="button"
+            onClick={() => setLeaveConfirmOpen(false)}
+            className="w-full px-4 py-2 rounded-md text-xs font-bold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
+          >
+            继续作答
+          </button>
+        </div>
+      </div>
+    </div>
+    );
+    return typeof document !== 'undefined' ? createPortal(leaveNode, document.body) : leaveNode;
   })()}
 </div>
   );

@@ -116,29 +116,41 @@ export const StylusOverlay: React.FC<StylusOverlayProps> = ({
     activeStrokeRef.current = null;
   }, [scopeKey]);
 
-  const redraw = useCallback(() => {
+  const hasInkRef = useRef<boolean>(strokes.length > 0);
+  hasInkRef.current = strokes.length > 0;
+  const isActiveRef = useRef<boolean>(isActive);
+  isActiveRef.current = isActive;
+
+  const redraw = useCallback((forceClear = false) => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
+
+    const hasContent = hasInkRef.current || Boolean(activeStrokeRef.current);
+    if (!hasContent && !isActiveRef.current && !forceClear) {
+      return;
+    }
 
     const width = container.offsetWidth;
     const height = container.offsetHeight;
     if (width <= 0 || height <= 0) return;
 
-    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
-    const targetW = Math.round(width * dpr);
-    const targetH = Math.round(height * dpr);
+    const rawDpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+    const maxBufferH = 16384;
+    const effDpr = height * rawDpr > maxBufferH ? Math.max(0.25, maxBufferH / height) : rawDpr;
+    const targetW = Math.max(1, Math.round(width * effDpr));
+    const targetH = Math.max(1, Math.min(maxBufferH, Math.round(height * effDpr)));
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
     }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(effDpr, 0, 0, effDpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
+
+    if (!hasContent) return;
 
     for (const s of strokesRef.current) {
       renderStroke(ctx, s, width, height);
@@ -148,10 +160,10 @@ export const StylusOverlay: React.FC<StylusOverlayProps> = ({
     }
   }, []);
 
-  // Redraw when strokes change or container resizes
+  // Redraw when strokes or active state change
   useEffect(() => {
-    redraw();
-  }, [strokes, redraw]);
+    redraw(strokes.length === 0);
+  }, [strokes, isActive, redraw]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -471,7 +483,7 @@ export const StylusOverlay: React.FC<StylusOverlayProps> = ({
         style={{
           touchAction: isActive ? 'none' : 'auto',
         }}
-        className={`absolute inset-0 z-20 rounded-inherit ${
+        className={`absolute inset-0 w-full h-full z-20 rounded-inherit ${
           isActive
             ? tool === 'eraser'
               ? 'pointer-events-auto cursor-cell'

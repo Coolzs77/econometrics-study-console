@@ -345,3 +345,121 @@ npm run build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 - **`npm run build`**：EXIT `0`（`4.65s`）
 - **真实 Chrome 双视口验收（`qa_v2_browser.mjs`）**：`55 PASSED, 0 FAILED`（`0` 应用级控制台错误，`0` 未捕获异常，预览进程已在 `finally` 块正常终止）
 - **线上部署校验**：详见本轮最终交付汇报（校验主站与 `handbook/sections/cases.html` HTTP `200`）。
+
+
+---
+
+## 第 4 轮 [2026-12-28 19:08]：v2.1 讲义纯矢量 SVG 批注根治空白、模考返回封面、14 道示范作业与题型专项来源筛选/整卷考场模式
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+用户在体验 v2.0 后提出 5 项具体问题与改进要求：
+1. **讲义多余空白**：打开《复习总结》（`bank-summary.html`）等分章讲义（含复习题、真题）时存在大段空白，且底部还能继续下拉出纯白尾。
+2. **期末模考无法回到原首页**：进入模考作答或交卷后，缺少返回模考封面或一键回主首页的清晰入口。
+3. **平时作业本精选每章典型示范题**：从原 20 题中精选每章最具代表性的题目，移出项保留在题型专项与讲义中不丢失。
+4. **题型专项增加按题目来源筛选并去掉陌生标签**：移除「源自全书速记 #XX」等让人困惑的引用，改为清晰的「历年真题 / 老师题库 / 老师案例 / 教材核心」分类。
+5. **`1. 题目主干` 与考场体验**：统一去掉多余多层标题，支持「单题精刷 / 整卷考场」一键切换；平时刷题保留角落出处，开启「考场模式」后在答前隐藏章节与出处防剧透。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **讲义纯矢量 SVG 批注与页码对齐**（[`public/handbook/handbook-section.css`](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-section.css)、全部 15 个 `public/handbook/sections/*.html`、[`public/handbook/index.html`](file:///e:/workspace/econometrics-study-console/public/handbook/index.html)、[`计量经济学资料_全本高清版.html`](file:///E:/Downloads/文档类/第二学位/计量经济学/计量经济学资料_全本高清版.html)）：
+  - 移除巨型 `<canvas>` 与基于 `scrollHeight` 的行内高度写死代码，改为 `<svg class="hb-stylus-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">`（`vector-effect="non-scaling-stroke"`，无笔迹且未激活时 `display: none`），完全兼容 `econ_stylus_v1:handbook:<sectionId>` 与 `HANDBOOK_STYLUS_TOGGLE` / `HANDBOOK_STYLUS_STATE` 通信。
+  - 校准静态页眉页码与上下节导航链：`types`（`11/15`）→ `cases`（`12/15`）→ `bank-summary`（`13/15`）→ `bank-quizzes`（`14/15`）→ `bank-finals`（`15/15`）。
+- **平时作业精选 14 道每章代表题**（[`src/data/homeworkData.ts`](file:///e:/workspace/econometrics-study-console/src/data/homeworkData.ts)）：
+  - ID `1..14` 连续，分布 `{1:1, 2:2, 3:2, 4:2, 5:2, 6:2, 7:1, 8:2}`；保留 6 题共 11 张原生 `eviewsTables` 与全部 Markdown 三线表（共 242 个 KaTeX 公式 `0` 报错）。
+- **全题型来源标注与题干清理**（[`src/data/types.ts`](file:///e:/workspace/econometrics-study-console/src/data/types.ts)、[`src/data/terminology.ts`](file:///e:/workspace/econometrics-study-console/src/data/terminology.ts)、[`src/data/examData.ts`](file:///e:/workspace/econometrics-study-console/src/data/examData.ts)）：
+  - 新增 `QuestionSourceCategory`（`past_exam` / `prof_bank` / `case_study` / `textbook_core`）与 `QUESTION_SOURCE_LABELS`；
+  - 完成全部 238 道专项题标注（`past_exam`: 59、`prof_bank`: 107、`case_study`: 3、`textbook_core`: 69），清理开头重复题号与「全书速记」字样。
+- **前端交互重构**（[`StylusOverlay.tsx`](file:///e:/workspace/econometrics-study-console/src/components/common/StylusOverlay.tsx)、[`MarkdownViewer.tsx`](file:///e:/workspace/econometrics-study-console/src/components/common/MarkdownViewer.tsx)、[`Header.tsx`](file:///e:/workspace/econometrics-study-console/src/components/Header.tsx)、[`App.tsx`](file:///e:/workspace/econometrics-study-console/src/App.tsx)、[`MockExamCanvas.tsx`](file:///e:/workspace/econometrics-study-console/src/components/MockExamCanvas.tsx)、[`SourceSelect.tsx`](file:///e:/workspace/econometrics-study-console/src/components/common/SourceSelect.tsx)、[`PracticePaperView.tsx`](file:///e:/workspace/econometrics-study-console/src/components/PracticePaperView.tsx)、[`PracticeCanvas.tsx`](file:///e:/workspace/econometrics-study-console/src/components/PracticeCanvas.tsx)）：
+  - `StylusOverlay` 移除 `canvas.style.width/height` 行内像素写死，限制缓冲高度 `<= 16384`，无笔迹且未激活时跳过重绘；
+  - `MathText` 增加内联 `**粗体**` 渲染，修复多选题解析中的原始星号；
+  - `MockExamCanvas` 新增「返回模考封面」（作答中弹窗可选暂存草稿返回或放弃重置，已交卷一键清草稿回封面），将全部 5 处原生 `<select>` 替换为胶囊评分按钮；`Header` 左上角 Logo 支持点击返回控制台首页；
+  - `PracticeCanvas` 接入 `SourceSelect` 来源筛选、`单题 / 整卷` 切换（`PracticePaperView` 纵向连排并统一交卷批改）与防剧透「考场模式」，全部 7 类题型统一用 `1. 题目主干` 排版。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题 1：讲义底部出现 `3,013px` 空白尾与超长页丢块**
+  - **根本原因 (RCA)**：实测 `bank-summary.html` 从 `420px` 切换至 `1440px` 时，正文回缩到 `navBottom=6241px`，但旧 `resizeAndDraw()` 写入了行内 `canvas.style.height="9235px"`，导致容器被锁死在历史最大高度；同时 `bank-quizzes.html` 高 `52,156px`，在 `dpr=2` 下 `<canvas>` 高达 `104,200px`，远超 Chrome 单张位图画布 `32,767px` 上限，引发 GPU 合成层丢块。
+  - **具体解法**：全量替换为零位图、不写死高度的矢量 `<svg class="hb-stylus-svg">`，`bank-summary.html` 窄宽切换后尾隙降至 **`61px`**，`bank-quizzes.html` 实现 `0` `<canvas>` 且尾隙 `61px`。
+- **问题 2：批量标注脚本截断 43 条 `sourceLabel` 末尾数字**
+  - **问题现象**：QA 检查发现 24 条填空与 19 条单选的 `sourceLabel` 截断为「…第」（如 `2019–2020 期末填空第`）。
+  - **根本原因 (RCA)**：提取脚本正则错误裁掉了「第 N 题」中的数字与「题」字。
+  - **具体解法**：对照原 `explanation` / `rationale` 精确补全全部 43 条标签，并在 `tests/verifyData.ts` 新增 `/第\s*$/` 断言防止回退。
+- **问题 3：自动化脚本对多选题误筛「历年真题」返回空状态**
+  - **说明**：多选题 38 道全部来自老师题库（无期末真题），因此在验收脚本中改为在单选题下测试「历年真题」单题与整卷考场模式。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    subgraph Old["v2.0 旧方案 (易引发空白与纹理超限)"]
+        C1["容器变窄 scrollHeight=9235px"] --> C2["JS 写死 canvas.style.height=9235px"]
+        C2 --> C3["容器变宽正文回缩至 6241px<br/>画布锁死多出 3,013px 纯白尾"]
+        C4["bank-quizzes 52,156px × dpr=2"] --> C5["Canvas 位图 104,200px > 32,767px 上限"]
+    end
+
+    subgraph New["v2.1 新方案 (纯矢量零高度锁)"]
+        S1["&lt;svg class='hb-stylus-svg'&gt;<br/>viewBox='0 0 1000 1000'"] --> S2["position: absolute; inset: 0<br/>无笔迹且未激活 display: none"]
+        S2 --> S3["窄宽切换 61px 正常边距<br/>0 GPU 位图纹理分配"]
+    end
+```
+
+**图 1 机制解析**：通过对比新旧讲义批注层的渲染路径，可以看出位图 `<canvas>` 在超长文档和动态宽度场景下的两个结构性缺陷：一是行内像素高度形成单向棘轮锁死容器，二是高 DPR 放大后撞破浏览器硬件纹理限制。改为归一化 `viewBox` 矢量 `<svg>` 后，浏览器按 CSS 布局实时缩放覆盖层，既彻底消除空白尾与丢块，又完整兼容原有 `localStorage` 中的 `(rx, ry)` 笔迹坐标。
+
+```mermaid
+flowchart TD
+    F["三维筛选: 状态 × 章节 × 来源<br/>(全部/历年真题/老师题库/老师案例/教材核心)"] --> V{"视图开关"}
+    V -->|单题精刷| S["1. 题目主干 (去重前缀)<br/>逐题即时作答与翻页"]
+    V -->|整卷考场| P["PracticePaperView<br/>纵向连排 + 统一交卷批改"]
+    S --> E{"考场模式开关"}
+    P --> E
+    E -->|关闭 (平时刷题)| Show["底部弱化显示清晰出处与章节"]
+    E -->|开启 (防剧透)| Hide["作答/交卷前隐藏章节与出处<br/>判分或展开解析后展示"]
+```
+
+**图 2 机制解析**：`PracticeCanvas` 将原来的单一翻页模式拆分为「三维筛选 → 视图切换 → 防剧透控制」三层正交状态。所有筛选均在内存中组合执行，不会破坏已有作答和历史错题记录；「考场模式」与「单题/整卷」状态持久化到 `localStorage`，让用户可在日常速刷和模拟考场间随时切换。
+
+```mermaid
+stateDiagram-v2
+    [*] --> Cover: 进入期末模考 (idle)
+    Cover --> Testing: 生成试卷 (100分 / 120分钟)
+    Testing --> ConfirmReturn: 点击「返回模考封面」
+    ConfirmReturn --> Cover: 暂存草稿返回 (保留 localStorage)
+    ConfirmReturn --> Cover: 放弃并重置 (清空草稿)
+    ConfirmReturn --> Testing: 继续作答
+    Testing --> Submitted: 交卷评分 / 倒计时结束
+    Submitted --> Cover: 返回模考封面 (清空草稿)
+    Submitted --> Testing: 再练一套新卷
+    Testing --> Home: 点击左上角 Logo / 左侧菜单 (草稿自动保存)
+```
+
+**图 3 机制解析**：状态机补全了从 `Testing` 与 `Submitted` 返回 `Cover` 和控制台首页 `Home` 的完整闭环。尤其是 `ConfirmReturn` 提供「暂存草稿返回」和「放弃并重置」两条明确出口，既避免用户误操作丢失作答，也解决此前交卷或退出后永远卡在旧试卷界面的问题。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- `bank-summary.html` 从 `420px → 1440px` 切换后的底部尾隙从 `3,013px` 降至 `61px`；`bank-quizzes.html` `<canvas>` 数量从 `1` 降至 `0`。
+- 全站原生 `<select>` 数量从 `5`（`MockExamCanvas` 名词 1 + 论述 4）降至 `0`。
+- 题型专项 `源自全书速记` 残留从全页出现降至 `0`；`MathText` 内联 `**粗体**` 原样星号降至 `0`。
+- 平时作业本从 `20` 题精简为 `14` 道最具示范意义的章节代表题（`6` 题 `11` 张 EViews 表）。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- **自动化验证命令**：
+  ```powershell
+  npx tsc --noEmit
+  npx tsx scripts/export_review_md.ts
+  npx tsx tests/verifyData.ts
+  npx tsx tests/verifyHomeworkHierarchy.ts
+  npx tsx tests/verifyPracticeUI.tsx
+  node verify_suite.mjs
+  npm run build
+  ```
+- **实测结果**：
+  - `npx tsc --noEmit`：退出码 `0`
+  - `export_review_md.ts`：PASS（`277,091` bytes，`4,810` 行，`0` 错误）
+  - `tests/verifyData.ts`：`96 passed, 0 failed`（含 14 道作业题、238 题来源标注与 `/第\s*$/` 截断断言、全量 KaTeX 校验）
+  - `tests/verifyHomeworkHierarchy.ts`：`9 passed, 0 failed`
+  - `tests/verifyPracticeUI.tsx`：`101 passed, 0 failed`
+  - `verify_suite.mjs`：`82 passed, 0 failed`
+  - `npm run build`：退出码 `0`（`4.50s`）
+- **真实 Chrome 双视口验收**：
+  - `bank-summary.html` 窄→宽切换 `gap=61px`、`canvases=0`、`svgs=1`、`eyebrow=13 / 15`；`bank-quizzes.html` `gap=61px`、`canvases=0`、`eyebrow=14 / 15`；
+  - 跨 iframe SVG 批注绘制、持久化与 `375×812` 等比缩放通过；
+  - 期末模考「返回模考封面」弹窗、暂存返回、Logo 回首页均通过；
+  - 多选题解析 `**经济学、统计学和数学**` 已正确渲染为 `<strong>`；
+  - 双视口外层横向溢出 `0`，应用级控制台报错 `0`。

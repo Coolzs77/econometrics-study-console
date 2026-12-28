@@ -29,6 +29,7 @@ interface HeaderProps {
   onSearchChange: (q: string) => void;
   onOpenSync: () => void;
   onOpenHandbook?: () => void;
+  onGoHome?: () => void;
   onToggleMobileMenu?: () => void;
   onToggleMobileRightDrawer?: () => void;
   isLeftCollapsed?: boolean;
@@ -49,6 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSearchChange,
   onOpenSync,
   onOpenHandbook,
+  onGoHome,
   onToggleMobileRightDrawer,
   isRightCollapsed = false,
   onToggleRightCollapsed,
@@ -176,16 +178,33 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md paper-chrome-surface transition-colors">
       <div className="w-full px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-3">
-        {/* Left: Brand Title */}
+        {/* Left: Brand Title (clickable home button) */}
         <div className="flex items-center gap-2 min-w-0 shrink-0">
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-teal-600 to-sky-500 text-white flex items-center justify-center font-bold text-base sm:text-lg clay-button-shadow select-none shrink-0">
-              计
+          {onGoHome ? (
+            <button
+              type="button"
+              onClick={onGoHome}
+              title="返回控制台首页"
+              aria-label="返回控制台首页"
+              className="flex items-center gap-2 shrink-0 rounded-xl pr-1.5 py-0.5 hover:opacity-85 active:scale-[0.98] transition cursor-pointer"
+            >
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-teal-600 to-sky-500 text-white flex items-center justify-center font-bold text-base sm:text-lg clay-button-shadow select-none shrink-0">
+                计
+              </div>
+              <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+                计量经济学
+              </h1>
+            </button>
+          ) : (
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-teal-600 to-sky-500 text-white flex items-center justify-center font-bold text-base sm:text-lg clay-button-shadow select-none shrink-0">
+                计
+              </div>
+              <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+                计量经济学
+              </h1>
             </div>
-            <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-              计量经济学
-            </h1>
-          </div>
+          )}
         </div>
 
         {/* Center: Global Search Input */}
