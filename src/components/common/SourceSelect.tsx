@@ -30,11 +30,11 @@ const SOURCE_DOT_CLASSES: Record<SourceFilter, string> = {
   textbook_core: 'bg-amber-500',
 };
 
-const SOURCE_ACTIVE_BUTTON_CLASSES: Record<QuestionSourceCategory, string> = {
-  past_exam: 'bg-rose-600 text-white border-transparent',
-  prof_bank: 'bg-indigo-600 text-white border-transparent',
-  case_study: 'bg-emerald-600 text-white border-transparent',
-  textbook_core: 'bg-amber-600 text-white border-transparent',
+const SOURCE_TONE_MAP: Record<QuestionSourceCategory, string> = {
+  past_exam: 'rose',
+  prof_bank: 'indigo',
+  case_study: 'green',
+  textbook_core: 'amber',
 };
 
 export function getSourceBadgeClasses(category?: QuestionSourceCategory): string {
@@ -127,16 +127,15 @@ export const SourceSelect: React.FC<SourceSelectProps> = ({
         aria-label="筛选题目来源"
         title={selectedFullLabel}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center justify-between gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold border cursor-pointer clay-interactive clay-squash whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400/40 ${
-          selectedSource !== 'all'
-            ? SOURCE_ACTIVE_BUTTON_CLASSES[selectedSource]
-            : 'bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-700 dark:text-stone-200 border-stone-300/50 dark:border-stone-700/60'
+        data-tone={selectedSource !== 'all' ? SOURCE_TONE_MAP[selectedSource] : undefined}
+        className={`paper-btn paper-btn-compact justify-between${
+          selectedSource !== 'all' ? ' is-active' : ''
         }`}
       >
-        <Tag className="w-3 h-3 shrink-0 opacity-80" aria-hidden="true" />
+        <Tag className="w-3 h-3 shrink-0 opacity-75" aria-hidden="true" />
         <span className="whitespace-nowrap">{selectedLabel}</span>
         <ChevronDown
-          className={`w-3 h-3 shrink-0 transition-transform duration-150 ${
+          className={`w-3 h-3 shrink-0 opacity-60 transition-transform duration-150 ${
             open ? 'rotate-180' : ''
           }`}
           aria-hidden="true"
@@ -147,7 +146,7 @@ export const SourceSelect: React.FC<SourceSelectProps> = ({
         <ul
           role="listbox"
           aria-label="题目来源列表"
-          className="absolute right-0 mt-1.5 z-40 w-40 rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-stone-300/50 dark:border-stone-700/60 clay-card-shadow p-1 space-y-0.5"
+          className="paper-popover absolute right-0 mt-1.5 z-40 w-40 rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.4))] shadow-lg p-1 space-y-0.5"
         >
           {SOURCE_OPTIONS.map((opt, idx) => {
             const isSelected = opt.id === selectedSource;

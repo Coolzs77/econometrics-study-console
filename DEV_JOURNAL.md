@@ -627,3 +627,111 @@ flowchart LR
 - `npm run build`：退出码 `0`（`5.33s`，产物 `index-CxVOkekY.js`）
 - Chrome 实测（`1440×900`、`deviceScaleFactor=1.25`）：`topDiffSrc=0`, `topDiffCh=1.5`, `topDiffExam=0`, `rowOverflow=false`, `overflowPage=false`
 - `npm run deploy`：发布至 GitHub Pages 并轮询验证 HTTP `200` 命中新产物
+
+
+---
+
+## 第 8 轮 [2026-12-28 21:50]：顶栏以下全站统一方案 1（活页文具纸感）+ T2 活页耳签 + M2 试卷填空线
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 围绕用户在第 7 轮实测后的视觉与交互反馈，完成全站按钮体系收敛与题型栏、遮挡样式重设计：
+  1. **保留边界**：顶栏 [Header.tsx](file:///e:/workspace/econometrics-study-console/src/components/Header.tsx) 维持拟物阴影，左侧导航 [LeftSidebar.tsx](file:///e:/workspace/econometrics-study-console/src/components/LeftSidebar.tsx) 保持原样；
+  2. **顶栏以下统一方案 1（活页文具纸感）**：严格 `28px` 等高、`8px` 轻圆角、零 `translateY` 位移悬停、语义激活色（`全部/未会/未背/未做`=蓝、`已会/已背/已做`=墨绿、`错题`=玫瑰红、`收藏`/`考场`=琥珀金），修复「错题蓝底红字」与「收藏变蓝」；
+  3. **去 AI 圆角彩框**：`直达讲义` 改为无边框透明底青绿字 + 书本图标；`错 N 次` 改为同行 `• 错 N 次` 纯文字；单选/多选批改改为虚线分隔无框行 + 字母圆标；
+  4. **图标与默认态修正**：`考场` 开关关闭为睁眼 `Eye`、开启为闭眼 `EyeOff` + 琥珀底；全书速记默认开启**无遮挡**（`isMasking = false`）；
+  5. **跨视图结构对齐与新选型落地**：全书速记与作业本统一改为 **`filterPills` 在上方、`compactIcons` 紧凑图标翻页栏在下方**；题型专项顶部题型栏采用 **T2（活页耳签）**；遮挡样式采用 **M2（试卷填空线）**，淘汰绿色斜纹 `...` 胶带。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **全局令牌与统一设计基类**：[src/index.css](file:///e:/workspace/econometrics-study-console/src/index.css)
+  - 新增 `--pbtn-*`、`--mask-line`、`--mask-kw-line`、`--mcq-*` 浅/深色与 `ivory`/`parchment` 纸面变量；
+  - 抽离 `.paper-btn`、`.paper-btn-compact`、`.paper-btn-icon`、`.paper-seg` / `.paper-seg-item`、`.paper-link-handbook`、`.paper-popover`；显式声明过渡属性（`130–200ms`、`cubic-bezier(0.23, 1, 0.32, 1)`），悬停限定 `@media (hover: hover) and (pointer: fine)`，兼顾 `prefers-reduced-motion`；
+  - 新增 **T2** 耳签栏 `.paper-t2-bar` / `.paper-t2-list` / `.paper-t2-tab`（`<768px` 自动切换为单行横滑与 `box-shadow: inset 0 -1px 0` 防裁剪）；
+  - 新增 **M2** 遮挡 `.paper-mask-m2` / `.paper-mask-text` / `.paper-mask-cover`（原文 `opacity: 0` 占位，保证显隐切换零跳动）；
+  - 新增纸面虚线字母圆标 `.paper-mcq-list` / `.paper-mcq-opt` / `.paper-mcq-badge` 与 `.paper-wrong-inline`。
+- **公共控件改造**：
+  - [MarkdownViewer.tsx](file:///e:/workspace/econometrics-study-console/src/components/common/MarkdownViewer.tsx)：将 `renderSubheading` 与关键词/短加粗挖空中的旧 `repeating-linear-gradient` 斜纹胶带全部替换为 `.paper-mask-m2`（`data-mask-kind="head" | "kw"`）。
+  - [ClayQuestionNav.tsx](file:///e:/workspace/econometrics-study-console/src/components/common/ClayQuestionNav.tsx)：全量迁移至 `.paper-btn` / `.paper-btn-icon`，新增 `revealIconMode?: 'answer' | 'mask'` 以区分「显示/隐藏答案」与「开启/关闭遮挡」图标语义。
+  - [ChapterSelect.tsx](file:///e:/workspace/econometrics-study-console/src/components/common/ChapterSelect.tsx)、[SourceSelect.tsx](file:///e:/workspace/econometrics-study-console/src/components/common/SourceSelect.tsx)、[StylusOverlay.tsx](file:///e:/workspace/econometrics-study-console/src/components/common/StylusOverlay.tsx)：触发器与折叠态 `批注` 按钮统一为 `28px` `.paper-btn`，下拉弹窗接入 `.paper-popover` 轻缩放动效。
+- **四大主视图同步收敛**：
+  - [RecitationCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/RecitationCanvas.tsx)：`isMasking` 默认值改为 `false`；`{filterPills}` 移至 `<ClayQuestionNav compactIcons={true} revealIconMode="mask" />` 上方；`直达讲义` 改为 `.paper-link-handbook`。
+  - [HomeworkCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/HomeworkCanvas.tsx)：`{filterPills}` 移至 `<ClayQuestionNav compactIcons={true} />` 上方；关键词挖空按钮改用 `.paper-btn-icon`（`data-tone="rose"`）。
+  - [PracticeCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/PracticeCanvas.tsx)、[PracticePaperView.tsx](file:///e:/workspace/econometrics-study-console/src/components/PracticePaperView.tsx)：顶部题型栏迁移至 **T2 活页耳签**；第二行工具栏全量切换 `.paper-btn*` / `.paper-seg` 与语义色；`考场` 关闭态改回睁眼 `Eye`、开启态 `EyeOff`；单选/多选批改切换至虚线字母圆标（`data-grade="correct"|"wrong"|"missed"`）；`错 N 次` 改用 `.paper-wrong-inline`。
+  - [HandbookCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/HandbookCanvas.tsx)、[MockExamCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/MockExamCanvas.tsx)：工具栏与模考动作/自评打分按钮统一收敛至 `.paper-btn` / `.paper-btn-icon`。
+- **离线预览与文档沉淀**：
+  - 新增 [tabs_and_mask_preview.html](file:///e:/workspace/econometrics-study-console/docs/tabs_and_mask_preview.html) 与 [tabs_and_mask_5x5_reference.png](file:///e:/workspace/econometrics-study-console/docs/images/tabs_and_mask_5x5_reference.png)；
+  - 同步更新全局技能 `course-study-console` 的 `SKILL.md` 与 `references/paper-themes-and-fonts.md`。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+1. **问题 1：`verify_suite.mjs` 旧断言报 `MarkdownViewer supports washi tape cloze masking` 失败。**
+   - **根本原因 (RCA)**：旧测试脚本仍硬编码检索已被淘汰的 `repeating-linear-gradient` 斜纹胶带字符串。
+   - **具体解法**：更新 [verify_suite.mjs](file:///e:/workspace/econometrics-study-console/verify_suite.mjs) 断言为校验 `paper-mask-m2` 且不存在 `repeating-linear-gradient`；同步更新 [verifyPracticeUI.tsx](file:///e:/workspace/econometrics-study-console/tests/verifyPracticeUI.tsx) 覆盖 `T2` 耳签、`M2` 遮挡、`Eye`/`EyeOff` 状态、`filterPills` 上下顺序及默认无遮挡断言。
+2. **问题 2：`375×812` 手机端截图发现 T2 活页耳签折成两行，且第二行右侧 `章节` 贴近屏幕边缘。**
+   - **根本原因 (RCA)**：`.paper-t2-list` 默认 `flex-wrap: wrap`，导致第一行选中耳签的 `margin-bottom: -1px` 悬空脱离底线；同时第二行右侧组 `whitespace-nowrap` 叠加 `ml-auto` 挤占窄屏空间。
+   - **具体解法**：在 `@media (max-width: 767px)` 下将 `.paper-t2-bar` 改为单行横滑并用 `box-shadow: inset 0 -1px 0` 绘制底线避免 `overflow-x: auto` 裁剪负边距；第二行右侧容器改为 `flex-wrap sm:flex-nowrap sm:ml-auto`。复测 `t2SingleRow: true, docScrollW: 375, maxRight: 342`。
+3. **问题 3：首轮 Puppeteer 脚本读取 `错题`/`收藏` 激活背景色得到过渡中间值（`rgb(225, 30, 72)`、`rgb(217, 119, 7)`）。**
+   - **根本原因 (RCA)**：`.paper-btn` 配置了 `160ms` `background-color` 过渡，脚本仅等待 `120ms` 即采样了 `getComputedStyle`；M2 遮挡点击测试亦未等待 React 异步渲染帧。
+   - **具体解法**：调整 E2E 采样等待至 `250–260ms` 后复测，得到精确终值 `rgb(225, 29, 72)`、`rgb(217, 119, 6)` 与 `dw: 0, dh: 0`。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart TB
+    CSS["src/index.css<br/>方案 1 统一令牌与基类<br/>(28px / 8px / zero-lift)"] --> Nav["ClayQuestionNav<br/>(compactIcons + revealIconMode)"]
+    CSS --> Sel["ChapterSelect / SourceSelect<br/>(.paper-btn + .paper-popover)"]
+    CSS --> Sty["StylusOverlay<br/>(28px 批注触发器)"]
+    CSS --> T2["T2 活页耳签栏<br/>(.paper-t2-bar / -list / -tab)"]
+    CSS --> M2["M2 试卷填空线<br/>(.paper-mask-m2 零跳动)"]
+    CSS --> MCQ["虚线字母圆标批改<br/>(.paper-mcq-opt + .paper-wrong-inline)"]
+
+    T2 & MCQ & Nav --> PR["PracticeCanvas / PracticePaperView"]
+    M2 & Nav --> REC["RecitationCanvas<br/>(默认无遮挡)"]
+    M2 & Nav --> HW["HomeworkCanvas"]
+    Sel & CSS --> HB["HandbookCanvas / MockExamCanvas"]
+```
+
+**图 1 解析（方案 1 全站组件收敛拓扑）**：
+- **核心流向**：所有顶栏以下控件的尺寸（`28px`）、圆角（`8px`）、语义激活色与过渡曲线统一由 `src/index.css` 下发，公共控件与四大视图仅通过类名与 `data-tone` 声明语义，不再各写一套 Tailwind 尺寸与阴影。
+- **边界保持**：`Header.tsx` 拟物样式与 `LeftSidebar.tsx` 保持独立，避免破坏原有顶栏识别度与侧边栏导航稳定性。
+
+```mermaid
+flowchart LR
+    State["isMasking / revealedSet<br/>(Recitation 默认 false)"] --> Branch{"遮挡模式?"}
+    Branch -->|false| Plain["直接渲染 h4 / strong<br/>(无额外遮罩 DOM)"]
+    Branch -->|true| Slot[".paper-mask-m2<br/>文字占位 (.paper-mask-text)"]
+    Slot --> Hidden["data-masked='true'<br/>文字 opacity: 0 + 底部细线"]
+    Hidden -->|点击单条原地切换| Shown["data-masked='false'<br/>文字 opacity: 1 + 细线淡出"]
+    Shown -.->|宽/高变化 Δw=0, Δh=0| Hidden
+```
+
+**图 2 解析（M2 试卷填空线零跳动显隐机制）**：
+- **核心流向**：文字本身始终参与文档流排布，切换显隐时仅变更 `.paper-mask-text` 与 `.paper-mask-cover` 的 `opacity`，因此无论桌面端还是手机端都不会发生重排抖动。
+- **语义区分**：小标题（`data-mask-kind="head"`）使用石墨色底线，行内关键词（`data-mask-kind="kw"`）使用暗玫瑰红细线，贴合真实纸质试卷挖空观感。
+
+```mermaid
+flowchart TB
+    subgraph Views["三栏主刷题视图统一垂直顺序"]
+        direction TB
+        R1["第 1 行：T2 活页耳签 (仅 PracticeCanvas)"]
+        R2["第 2 行：filterPills 筛选胶囊 + 视图/考场/来源/章节"]
+        R3["第 3 行：ClayQuestionNav (compactIcons=true, 28px)"]
+        R4["第 4 行：book-page 物理纸张题卡 (批注 / • 错 N 次 / 直达讲义)"]
+        R1 --> R2 --> R3 --> R4
+    end
+```
+
+**图 3 解析（跨视图操作区上下顺序统一）**：
+- **核心收益**：全书速记、平时作业本与题型专项统一为「筛选条件在上方 → 当前题操作图标栏紧贴题卡上方」，切换学习模式时无需重新寻找筛选按钮或翻页栏位置。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 桌面端 `1440×900`（`deviceScaleFactor=1.25`）实测：Practice 第二行 10 个控件 `scrollW=776 === clientW=776`、`topDiff=0`、全部高度严格 `28px`；
+- 手机端 `375×812` 实测：7 个 T2 活页耳签单行横滑（`t2SingleRow=true`）、整页零横向滚动（`docScrollW=375 === innerW`）、控件最右边界 `342 <= 375`；
+- 留存实机截图：[`v22_scheme1_practice_desktop.png`](file:///e:/workspace/econometrics-study-console/docs/images/v22_scheme1_practice_desktop.png)、[`v22_scheme1_recitation_desktop.png`](file:///e:/workspace/econometrics-study-console/docs/images/v22_scheme1_recitation_desktop.png)、[`v22_scheme1_mobile.png`](file:///e:/workspace/econometrics-study-console/docs/images/v22_scheme1_mobile.png)。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- `npx tsc --noEmit`：退出码 `0`
+- `npx tsx tests/verifyData.ts`：退出码 `0`
+- `npx tsx tests/verifyHomeworkHierarchy.ts`：退出码 `0`
+- `npx tsx tests/verifyPracticeUI.tsx`：退出码 `0`
+- `node verify_suite.mjs`：`82 PASSED, 0 FAILED`
+- `npm run build`：退出码 `0`（`4.69s`，产物 `index-EMrc7EFR.js` / `index-GseSU6g0.css`）
+- Chrome 双端验收：桌面端 Recitation / Homework / Practice / Handbook 与 `375×812` 手机端全部通过，零 `console.error`、零 `pageerror`。

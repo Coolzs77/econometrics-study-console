@@ -326,7 +326,7 @@ export const StylusOverlay: React.FC<StylusOverlayProps> = ({
             onClick={() => setIsActive(true)}
             aria-label="开启手写批注"
             title="开启手写批注（仅本地保存）"
-            className="relative inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-[var(--paper-surface,#fbf8f1)]/92 dark:bg-[#1c1917]/92 text-stone-600 dark:text-stone-300 border border-[var(--paper-border,rgba(162,142,112,0.4))] hover:border-teal-500/60 hover:text-teal-700 dark:hover:text-teal-300 transition-colors cursor-pointer shadow-xs"
+            className="paper-btn paper-btn-compact relative"
           >
             <PenTool className="w-3 h-3" aria-hidden="true" />
             <span>批注</span>
@@ -338,7 +338,7 @@ export const StylusOverlay: React.FC<StylusOverlayProps> = ({
             )}
           </button>
         ) : (
-          <div className="flex flex-wrap items-center gap-1 px-2 py-1 rounded-xl bg-[var(--paper-surface,#fbf8f1)]/96 dark:bg-[#1b1916]/96 backdrop-blur-md border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-md text-[11px]">
+          <div className="flex flex-wrap items-center gap-1 px-2 py-1 rounded-lg bg-[var(--paper-surface,#fbf8f1)]/96 dark:bg-[#1b1916]/96 backdrop-blur-md border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-sm text-[11px]">
             {/* Pen */}
             <button
               type="button"

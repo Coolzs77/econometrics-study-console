@@ -318,7 +318,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
               aria-expanded={menuOpen}
               aria-label="选择讲义章节"
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="w-full h-7 inline-flex items-center justify-between gap-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-800 dark:text-stone-100 border border-[var(--paper-border,rgba(162,142,112,0.45))] hover:border-teal-500/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 transition-colors cursor-pointer"
+              className="paper-btn w-full justify-between"
             >
               <span className="flex items-center gap-1.5 min-w-0">
                 <span className="font-mono text-[10px] font-bold px-1 py-0.5 rounded bg-teal-500/12 text-teal-700 dark:text-teal-300 shrink-0 leading-none">
@@ -327,7 +327,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
                 <span className="truncate">{currentMeta.label}</span>
               </span>
               <ChevronDown
-                className={`w-3.5 h-3.5 shrink-0 text-stone-500 dark:text-stone-400 transition-transform duration-150 ${
+                className={`w-3.5 h-3.5 shrink-0 opacity-60 transition-transform duration-150 ${
                   menuOpen ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
@@ -338,7 +338,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
               <div
                 role="listbox"
                 aria-label="讲义章节目录"
-                className="absolute left-0 mt-1.5 z-50 w-72 max-w-[calc(100vw-3.5rem)] max-h-[70vh] overflow-y-auto overscroll-contain rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-2xl p-1.5 space-y-1.5"
+                className="paper-popover absolute left-0 mt-1.5 z-50 w-72 max-w-[calc(100vw-3.5rem)] max-h-[70vh] overflow-y-auto overscroll-contain rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-2xl p-1.5 space-y-1.5"
               >
                 {groupedSections.map(({ group, items }) => (
                   <div key={group} className="space-y-0.5">
@@ -396,9 +396,9 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
             disabled={currentIdx <= 0}
             aria-label="上一节"
             title="上一节"
-            className="h-7 w-7 rounded-lg border border-[var(--paper-border)] bg-[var(--paper-surface)]/80 text-stone-700 dark:text-stone-200 hover:text-teal-700 dark:hover:text-teal-300 disabled:opacity-35 inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="paper-btn-icon shrink-0"
           >
-            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
 
           <span className="hidden sm:inline-flex text-[11px] font-mono font-semibold text-stone-600 dark:text-stone-400 tabular-nums px-0.5 shrink-0">
@@ -411,9 +411,9 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
             disabled={currentIdx >= HANDBOOK_SECTIONS.length - 1}
             aria-label="下一节"
             title="下一节"
-            className="h-7 w-7 rounded-lg border border-[var(--paper-border)] bg-[var(--paper-surface)]/80 text-stone-700 dark:text-stone-200 hover:text-teal-700 dark:hover:text-teal-300 disabled:opacity-35 inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="paper-btn-icon shrink-0"
           >
-            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -425,10 +425,9 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
             aria-label={stylusActive ? '关闭手写批注' : '开启手写批注'}
             aria-pressed={stylusActive}
             title={stylusActive ? '关闭讲义手写批注' : '开启讲义手写批注（仅本地保存）'}
-            className={`h-7 w-7 lg:w-auto lg:px-2 rounded-lg border text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer shrink-0 ${
-              stylusActive
-                ? 'bg-rose-600 text-white border-rose-700'
-                : 'border-[var(--paper-border)] bg-[var(--paper-surface)]/80 text-stone-700 dark:text-stone-200 hover:text-rose-600 dark:hover:text-rose-400'
+            data-tone="rose"
+            className={`paper-btn paper-btn-compact w-7 lg:w-auto px-0 lg:px-2 shrink-0${
+              stylusActive ? ' is-active' : ''
             }`}
           >
             <PenTool className="w-3.5 h-3.5" aria-hidden="true" />
@@ -441,10 +440,9 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
             aria-label={isFullBook ? '切回分章阅读' : '切换整本模式'}
             aria-pressed={isFullBook}
             title={isFullBook ? '当前整本模式（点击切回分章阅读）' : '切换到整本模式（含搜索与目录）'}
-            className={`h-7 w-7 lg:w-auto lg:px-2 rounded-lg border text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer shrink-0 ${
-              isFullBook
-                ? 'bg-teal-600 text-white border-teal-700'
-                : 'border-[var(--paper-border)] bg-[var(--paper-surface)]/80 text-stone-700 dark:text-stone-200 hover:text-teal-700 dark:hover:text-teal-300'
+            data-tone="teal"
+            className={`paper-btn paper-btn-compact w-7 lg:w-auto px-0 lg:px-2 shrink-0${
+              isFullBook ? ' is-active' : ''
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
@@ -458,10 +456,9 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
               aria-label={isImmersive ? '退出沉浸阅读' : '沉浸阅读 (F)'}
               aria-pressed={isImmersive}
               title={isImmersive ? '退出沉浸阅读 (F)' : '沉浸阅读 (F)'}
-              className={`h-7 w-7 lg:w-auto lg:px-2 rounded-lg border text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer shrink-0 ${
-                isImmersive
-                  ? 'bg-sky-600 text-white border-sky-700'
-                  : 'border-[var(--paper-border)] bg-[var(--paper-surface)]/80 text-stone-700 dark:text-stone-200 hover:text-sky-600'
+              data-tone="blue"
+              className={`paper-btn paper-btn-compact w-7 lg:w-auto px-0 lg:px-2 shrink-0${
+                isImmersive ? ' is-active' : ''
               }`}
             >
               {isImmersive ? (
@@ -478,7 +475,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
             onClick={handlePrint}
             aria-label="打印或保存 PDF"
             title={isFullBook ? '打印整本或另存为 PDF' : '打印当前章节或另存为 PDF'}
-            className="h-7 w-7 lg:w-auto lg:px-2 rounded-lg border border-[var(--paper-border)] bg-[var(--paper-surface)]/80 text-stone-700 dark:text-stone-200 hover:text-teal-700 dark:hover:text-teal-300 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer shrink-0"
+            className="paper-btn paper-btn-compact w-7 lg:w-auto px-0 lg:px-2 shrink-0"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden lg:inline">打印</span>
@@ -490,7 +487,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
             rel="noopener noreferrer"
             aria-label="新窗口打开讲义"
             title="新窗口打开当前讲义"
-            className="h-7 w-7 lg:w-auto lg:px-2 rounded-lg border border-[var(--paper-border)] bg-[var(--paper-surface)]/80 text-stone-700 dark:text-stone-200 hover:text-sky-600 dark:hover:text-sky-400 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-colors shrink-0"
+            className="paper-btn paper-btn-compact w-7 lg:w-auto px-0 lg:px-2 shrink-0 no-underline"
           >
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden lg:inline">新窗口打开</span>

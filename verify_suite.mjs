@@ -127,7 +127,12 @@ async function runTests() {
     assert(syncModalCode.includes('createPortal'), 'SyncModal uses React createPortal');
 
     const mdViewerCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/common/MarkdownViewer.tsx'), 'utf-8');
-    assert(mdViewerCode.includes('maskKeywords') && mdViewerCode.includes('repeating-linear-gradient'), 'MarkdownViewer supports washi tape cloze masking');
+    assert(
+      mdViewerCode.includes('maskKeywords') &&
+        mdViewerCode.includes('paper-mask-m2') &&
+        !mdViewerCode.includes('repeating-linear-gradient'),
+      'MarkdownViewer uses M2 exam-blank underline masking without diagonal striped tape'
+    );
     assert(mdViewerCode.includes('ECONOMETRICS_KEYWORDS') && mdViewerCode.includes('text-rose-600 dark:text-rose-400'), 'MarkdownViewer imports ECONOMETRICS_KEYWORDS and uses rose-pink');
     assert(mdViewerCode.includes('text-emerald-600') && mdViewerCode.includes('text-indigo-700 dark:text-indigo-300'), 'MarkdownViewer implements 4-tier hierarchy');
 

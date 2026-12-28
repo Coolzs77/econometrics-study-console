@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Check,
+  X,
   RotateCcw,
   Eye,
   EyeOff,
-  CheckSquare,
-  Square,
   BookOpenText,
 } from 'lucide-react';
 import {
@@ -230,9 +229,9 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
         <button
           type="button"
           onClick={() => onOpenHandbook(anchor)}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold text-teal-700 dark:text-teal-300 border border-teal-500/30 bg-teal-500/10 hover:bg-teal-500/20 transition-colors cursor-pointer"
+          className="paper-link-handbook"
         >
-          <BookOpenText className="w-3 h-3" aria-hidden="true" />
+          <BookOpenText className="w-3.5 h-3.5" aria-hidden="true" />
           <span>直达讲义</span>
         </button>
       </div>
@@ -269,7 +268,8 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               <button
                 type="button"
                 onClick={handleGradePaper}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-colors cursor-pointer"
+                data-tone="green"
+                className="paper-btn is-active"
               >
                 <Check className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>交卷批改</span>
@@ -278,7 +278,8 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               <button
                 type="button"
                 onClick={handleResetPaper}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-sky-600 hover:bg-sky-700 text-white font-bold transition-colors cursor-pointer"
+                data-tone="blue"
+                className="paper-btn is-active"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>重新作答</span>
@@ -288,7 +289,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
             <button
               type="button"
               onClick={() => setRevealAll((prev) => !prev)}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-md border border-stone-300/80 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 font-semibold transition-colors cursor-pointer"
+              className="paper-btn"
             >
               {revealAll ? (
                 <>
@@ -326,7 +327,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleItemReveal(q.id)}
-                        className="px-2.5 py-0.5 rounded-md text-[11px] font-semibold border border-stone-300/80 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:border-sky-400 cursor-pointer shrink-0"
+                        className="paper-btn paper-btn-compact shrink-0"
                       >
                         {revealed ? '收起' : '查看定义'}
                       </button>
@@ -368,7 +369,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleItemReveal(q.id)}
-                        className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-stone-300/80 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:border-teal-400 cursor-pointer"
+                        className="paper-btn paper-btn-compact"
                       >
                         {revealed ? '收起答案' : '查看答案'}
                       </button>
@@ -407,31 +408,35 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
                         <MarkdownViewer content={stripLeadingQuestionNumber(q.stem)} stemMode />
                       </div>
                     </div>
-                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="mt-3 paper-mcq-list">
                       {(['A', 'B', 'C', 'D'] as const).map((key) => {
                         const isSel = picked === key;
                         const isRight = key === q.correctKey;
-                        let cls =
-                          'border-stone-300/80 dark:border-stone-700 text-slate-800 dark:text-slate-200 hover:bg-stone-50/70 dark:hover:bg-stone-800/40';
-                        if (paperGraded) {
-                          if (isRight) {
-                            cls = 'bg-emerald-50/85 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-semibold';
-                          } else if (isSel) {
-                            cls = 'bg-rose-50/85 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200';
-                          }
-                        } else if (isSel) {
-                          cls = 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/40 text-sky-900 dark:text-sky-100 font-semibold';
-                        }
+                        const grade = paperGraded
+                          ? isRight
+                            ? 'correct'
+                            : isSel
+                            ? 'wrong'
+                            : undefined
+                          : undefined;
                         return (
                           <button
                             key={key}
                             type="button"
                             disabled={paperGraded}
+                            data-selected={!paperGraded && isSel ? 'true' : undefined}
+                            data-grade={grade}
                             onClick={() => setDraftChoices((p) => ({ ...p, [q.id]: key }))}
-                            className={`px-3 py-2 rounded-lg border text-left flex items-start gap-2 text-xs sm:text-sm transition cursor-pointer ${cls}`}
+                            className="paper-mcq-opt"
                           >
-                            <span className="font-mono font-bold shrink-0">{key}.</span>
+                            <span className="paper-mcq-badge" aria-hidden="true">{key}</span>
                             <span className="flex-1"><MathText text={q.options[key]} /></span>
+                            {grade === 'correct' && (
+                              <Check className="w-4 h-4 shrink-0 mt-0.5" aria-label="正确答案" />
+                            )}
+                            {grade === 'wrong' && (
+                              <X className="w-4 h-4 shrink-0 mt-0.5" aria-label="回答错误" />
+                            )}
                           </button>
                         );
                       })}
@@ -478,32 +483,32 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
                         <MarkdownViewer content={stripLeadingQuestionNumber(q.stem)} stemMode />
                       </div>
                     </div>
-                    <div className="mt-3 space-y-2">
+                    <div className="mt-3 paper-mcq-list">
                       {keys.map((key) => {
                         const isPicked = picked.includes(key);
                         const isRight = q.correctKeys.includes(key);
-                        let cls =
-                          'border-stone-300/80 dark:border-stone-700 text-slate-800 dark:text-slate-200 hover:bg-stone-50/70 dark:hover:bg-stone-800/40';
+                        let grade: 'correct' | 'missed' | 'wrong' | undefined;
                         let tag: React.ReactNode = null;
                         if (paperGraded) {
                           if (isRight && isPicked) {
-                            cls = 'bg-emerald-50/85 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200';
-                            tag = <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">选对</span>;
+                            grade = 'correct';
+                            tag = <span className="text-[11px] font-semibold shrink-0 mt-0.5">选对</span>;
                           } else if (isRight && !isPicked) {
-                            cls = 'bg-amber-50/85 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200';
-                            tag = <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300">漏选</span>;
+                            grade = 'missed';
+                            tag = <span className="text-[11px] font-semibold shrink-0 mt-0.5">漏选</span>;
                           } else if (!isRight && isPicked) {
-                            cls = 'bg-rose-50/85 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200';
-                            tag = <span className="text-[10px] font-bold text-rose-600 dark:text-rose-300">错选</span>;
+                            grade = 'wrong';
+                            tag = <span className="text-[11px] font-semibold shrink-0 mt-0.5">错选</span>;
                           }
-                        } else if (isPicked) {
-                          cls = 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-100';
                         }
                         return (
                           <button
                             key={key}
                             type="button"
                             disabled={paperGraded}
+                            data-multi="true"
+                            data-selected={!paperGraded && isPicked ? 'true' : undefined}
+                            data-grade={grade}
                             onClick={() =>
                               setDraftMulti((prev) => {
                                 const cur = prev[q.id] || [];
@@ -513,16 +518,9 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
                                 return { ...prev, [q.id]: next };
                               })
                             }
-                            className={`w-full px-3 py-2 rounded-lg border text-left flex items-start gap-2.5 text-xs sm:text-sm transition cursor-pointer ${cls}`}
+                            className="paper-mcq-opt"
                           >
-                            <span className="pt-0.5 shrink-0">
-                              {isPicked ? (
-                                <CheckSquare className="w-3.5 h-3.5" aria-hidden="true" />
-                              ) : (
-                                <Square className="w-3.5 h-3.5 opacity-50" aria-hidden="true" />
-                              )}
-                            </span>
-                            <span className="font-mono font-bold shrink-0">{key}.</span>
+                            <span className="paper-mcq-badge" aria-hidden="true">{key}</span>
                             <span className="flex-1"><MathText text={q.options[key] || ''} /></span>
                             {tag}
                           </button>
@@ -576,7 +574,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleItemReveal(q.id)}
-                        className="px-3 py-1 rounded-md text-xs font-semibold border border-stone-300/80 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-teal-400 cursor-pointer"
+                        className="paper-btn paper-btn-compact"
                       >
                         {revealed ? '收起解答' : '展开解答与采分点'}
                       </button>
@@ -618,7 +616,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleItemReveal(q.id)}
-                        className="px-3 py-1 rounded-md text-xs font-semibold border border-stone-300/80 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-pink-400 cursor-pointer"
+                        className="paper-btn paper-btn-compact"
                       >
                         {revealed ? '收起答案' : '展开参考答案'}
                       </button>
@@ -660,7 +658,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleItemReveal(q.id)}
-                        className="px-3 py-1 rounded-md text-xs font-semibold border border-stone-300/80 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-indigo-400 cursor-pointer"
+                        className="paper-btn paper-btn-compact"
                       >
                         {revealed ? '收起答案' : '展开参考框架'}
                       </button>

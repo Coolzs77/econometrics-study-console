@@ -55,7 +55,7 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
   onSelectChapter,
   onOpenHandbook,
 }) => {
-  const [isMasking, setIsMasking] = useState<boolean>(true);
+  const [isMasking, setIsMasking] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
 
   const safeIndex = Math.min(Math.max(0, currentIndex), Math.max(0, questions.length - 1));
@@ -115,10 +115,10 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
         >
           {(
             [
-              { key: 'all', label: '全部', count: effectiveTotal },
-              { key: 'unmemorized', label: '未背', count: effectiveUnmemorized },
-              { key: 'memorized', label: '已背', count: effectiveMemorized },
-              { key: 'starred', label: '收藏', count: effectiveStarred },
+              { key: 'all', label: '全部', count: effectiveTotal, tone: 'blue' },
+              { key: 'unmemorized', label: '未背', count: effectiveUnmemorized, tone: 'blue' },
+              { key: 'memorized', label: '已背', count: effectiveMemorized, tone: 'green' },
+              { key: 'starred', label: '收藏', count: effectiveStarred, tone: 'amber' },
             ] as const
           ).map((item) => {
             const isActive = activeFilter === item.key;
@@ -128,20 +128,11 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
                 type="button"
                 onClick={() => onSelectFilter(item.key)}
                 aria-pressed={isActive}
-                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors flex items-center gap-1.5 cursor-pointer ${
-                  isActive
-                    ? 'bg-sky-600 text-white border-sky-700'
-                    : 'bg-transparent text-stone-600 dark:text-stone-400 border-stone-300/80 dark:border-stone-700/80 hover:border-sky-400 dark:hover:border-sky-600 hover:text-sky-700 dark:hover:text-sky-300'
-                }`}
+                data-tone={item.tone}
+                className={`paper-btn paper-btn-compact${isActive ? ' is-active' : ''}`}
               >
                 <span>{item.label}</span>
-                <span
-                  className={`tabular-nums text-[11px] ${
-                    isActive ? 'text-sky-100' : 'text-stone-400 dark:text-stone-500'
-                  }`}
-                >
-                  {item.count}
-                </span>
+                <span className="cnt">{item.count}</span>
               </button>
             );
           })}
@@ -171,7 +162,8 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectFilter('all')}
-                className="px-4 py-1.5 rounded-md text-xs font-bold bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer"
+                data-tone="blue"
+                className="paper-btn is-active"
               >
                 查看全部
               </button>
@@ -188,6 +180,8 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
 
   return (
     <div className="flex-1 min-w-0 flex flex-col gap-3 p-2.5 sm:p-5 lg:p-6 overflow-y-auto max-h-[calc(100dvh-3.5rem)] sm:max-h-[calc(100vh-4rem)] select-text">
+      {filterPills}
+
       <ClayQuestionNav
         currentIndex={safeIndex}
         totalFiltered={questions.length}
@@ -205,12 +199,12 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
         revealed={isMasking}
         onToggleRevealed={() => setIsMasking((p) => !p)}
         toggleLabel="遮挡"
+        revealIconMode="mask"
         onCopy={handleCopyCurrent}
         isCopied={copied}
         modeBadge="全书速记"
+        compactIcons={true}
       />
-
-      {filterPills}
 
       <div className="book-stage mt-1 mb-6">
         <article className={`book-page ${turnClass} p-4 sm:p-9 lg:px-11 lg:py-9`}>
@@ -259,9 +253,9 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
                 type="button"
                 onClick={() => onOpenHandbook(`ch${currentQ.chapterId}`)}
                 title={`直达讲义第 ${currentQ.chapterId} 章`}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-teal-700 dark:text-teal-300 border border-teal-500/30 bg-teal-500/10 hover:bg-teal-500/20 transition-colors cursor-pointer shrink-0"
+                className="paper-link-handbook shrink-0"
               >
-                <BookOpenText className="w-3 h-3" aria-hidden="true" />
+                <BookOpenText className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>直达讲义</span>
               </button>
             </div>

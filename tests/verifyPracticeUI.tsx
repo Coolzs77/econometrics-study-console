@@ -5,6 +5,8 @@ import { MarkdownViewer } from '../src/components/common/MarkdownViewer';
 import { EViewsTableCard } from '../src/components/common/EViewsTableCard';
 import { StylusOverlay } from '../src/components/common/StylusOverlay';
 import { PracticeCanvas, PracticeTab } from '../src/components/PracticeCanvas';
+import { RecitationCanvas } from '../src/components/RecitationCanvas';
+import { HomeworkCanvas } from '../src/components/HomeworkCanvas';
 import { SyncModal } from '../src/components/SyncModal';
 import { LeftSidebar } from '../src/components/LeftSidebar';
 import { HandbookCanvas } from '../src/components/HandbookCanvas';
@@ -136,6 +138,13 @@ for (const { tab, badge, toggle } of tabs) {
   assert(html.includes('data-stylus-scope='), `PracticeCanvas [${tab}] mounts StylusOverlay`);
   assert(!html.includes('QuestionNoteModal') && !html.includes('小纸条'), `PracticeCanvas [${tab}] has zero legacy note modal text`);
   assert(!html.includes('全书速记') && !html.includes('速记 #'), `PracticeCanvas [${tab}] has zero 全书速记 / 速记 # references`);
+  assert(
+    html.includes('paper-t2-tab') &&
+      html.includes('paper-btn') &&
+      html.includes('paper-link-handbook') &&
+      !html.includes('bg-teal-500/10'),
+    `PracticeCanvas [${tab}] renders T2 ear tabs, Scheme 1 paper-btn & borderless paper-link-handbook`
+  );
   assert(html.includes('aria-label="筛选题目来源"') && html.includes('来源') && html.includes('单题') && html.includes('整卷') && html.includes('考场'), `PracticeCanvas [${tab}] renders source filter, 单题/整卷 toggle & 考场 switch`);
   const firstLabel: Record<string, string | undefined> = {
     terms: terminologyList[0].sourceLabel,
@@ -199,7 +208,13 @@ assert(mdNormalHtml.includes('text-slate-500') && !mdNormalHtml.includes('text-r
 const mdMaskedHtml = renderToStaticMarkup(
   <MarkdownViewer content={sampleMd} keywords={['最小方差']} maskKeywords={true} />
 );
-assert(mdMaskedHtml.includes('repeating-linear-gradient') && mdMaskedHtml.includes('role="button"'), 'MarkdownViewer Tier 3 masked: washi tape covers keyword');
+assert(
+  mdMaskedHtml.includes('paper-mask-m2') &&
+    mdMaskedHtml.includes('data-masked="true"') &&
+    mdMaskedHtml.includes('role="button"') &&
+    !mdMaskedHtml.includes('repeating-linear-gradient'),
+  'MarkdownViewer Tier 3 masked: M2 exam-blank underline replaces diagonal striped tape'
+);
 assert(mdMaskedHtml.includes('text-indigo-700') && mdMaskedHtml.includes('最优线性无偏估计量'), 'MarkdownViewer Tier 2 masked: indigo lead phrase stays unmasked');
 
 // 4. KaTeX math rendering & currency preservation test
@@ -275,7 +290,20 @@ const restoredChoiceHtml = renderToStaticMarkup(
     onToggleImmersive={() => {}}
   />
 );
-assert(restoredChoiceHtml.includes('border-rose-500') && restoredChoiceHtml.includes('border-emerald-500'), 'PracticeCanvas restores wrong/correct option highlights from choiceAnswers');
+assert(
+  restoredChoiceHtml.includes('data-grade="wrong"') &&
+    restoredChoiceHtml.includes('data-grade="correct"') &&
+    restoredChoiceHtml.includes('paper-mcq-badge') &&
+    !restoredChoiceHtml.includes('bg-emerald-50/80') &&
+    !restoredChoiceHtml.includes('bg-rose-50/80'),
+  'PracticeCanvas restores Scheme 1 paper-ink MCQ grade markers without rounded AI color boxes'
+);
+assert(
+  restoredChoiceHtml.includes('aria-label="考场模式"') &&
+    /aria-label="考场模式"[^>]*>[\s\S]*?lucide-eye[\s\S]*?<\/button>/.test(restoredChoiceHtml) &&
+    !/aria-label="考场模式"[^>]*>[\s\S]*?lucide-eye-off[\s\S]*?<\/button>/.test(restoredChoiceHtml),
+  'PracticeCanvas examMode=false renders open Eye icon (not EyeOff)'
+);
 assert(restoredChoiceHtml.includes('正确答案：'), 'PracticeCanvas immediately expands explanation for answered choice question');
 assert(restoredChoiceHtml.includes('重做本题'), 'PracticeCanvas renders 重做本题 button for answered choice question');
 assert(restoredChoiceHtml.includes('错题'), 'PracticeCanvas renders 错题 filter pill on choice tab');
@@ -460,8 +488,75 @@ const redoCorrectHtml = renderToStaticMarkup(
 );
 assert(
   redoCorrectHtml.includes('错 2 次') &&
+    redoCorrectHtml.includes('paper-wrong-inline') &&
+    !redoCorrectHtml.includes('bg-rose-500/12 text-rose-600') &&
     /<span>错题<\/span><span[^>]*>1<\/span>/.test(redoCorrectHtml),
-  'PracticeCanvas displays persistent 错 2 次 badge and counts historically wrong question as 1 in 错题'
+  'PracticeCanvas displays borderless inline 错 2 次 indicator and counts historically wrong question as 1 in 错题'
+);
+
+// 12b. RecitationCanvas default unmasked, filterPills ABOVE compactIcons nav, borderless handbook link
+const recHtml = renderToStaticMarkup(
+  <RecitationCanvas
+    questions={recitationQuestions}
+    currentIndex={0}
+    onPrev={() => {}}
+    onNext={() => {}}
+    onJumpToIndex={() => {}}
+    memorizedList={[]}
+    starredList={[]}
+    onToggleMemorized={() => {}}
+    onToggleStar={() => {}}
+    activeFilter="all"
+    onSelectFilter={() => {}}
+    chapters={chaptersMeta}
+    selectedChapterId={null}
+    onSelectChapter={() => {}}
+    onOpenHandbook={() => {}}
+  />
+);
+const recFilterPos = recHtml.indexOf('aria-label="背诵题筛选"');
+const recPrevPos = recHtml.indexOf('aria-label="上一题"');
+assert(
+  recFilterPos !== -1 && recPrevPos !== -1 && recFilterPos < recPrevPos,
+  'RecitationCanvas places filterPills ABOVE ClayQuestionNav'
+);
+assert(
+  !recHtml.includes('data-masked="true"') &&
+    !recHtml.includes('repeating-linear-gradient') &&
+    recHtml.includes('sr-only') &&
+    recHtml.includes('paper-link-handbook'),
+  'RecitationCanvas defaults to unmasked, uses compactIcons (sr-only), and renders borderless paper-link-handbook'
+);
+
+// 12c. HomeworkCanvas filterPills ABOVE compactIcons nav, borderless handbook link
+const hwHtml = renderToStaticMarkup(
+  <HomeworkCanvas
+    questions={homeworkQuestions}
+    currentIndex={0}
+    onPrev={() => {}}
+    onNext={() => {}}
+    onJumpToIndex={() => {}}
+    completedList={[]}
+    onToggleCompleted={() => {}}
+    starredList={[]}
+    onToggleStar={() => {}}
+    activeFilter="all"
+    onSelectFilter={() => {}}
+    chapters={chaptersMeta}
+    selectedChapterId={null}
+    onSelectChapter={() => {}}
+    onOpenHandbook={() => {}}
+  />
+);
+const hwFilterPos = hwHtml.indexOf('aria-label="作业题筛选"');
+const hwPrevPos = hwHtml.indexOf('aria-label="上一题"');
+assert(
+  hwFilterPos !== -1 && hwPrevPos !== -1 && hwFilterPos < hwPrevPos,
+  'HomeworkCanvas places filterPills ABOVE ClayQuestionNav'
+);
+assert(
+  hwHtml.includes('sr-only') && hwHtml.includes('paper-link-handbook'),
+  'HomeworkCanvas uses compactIcons (sr-only) and renders borderless paper-link-handbook'
 );
 
 // 13. HandbookCanvas SSR render (15 sections including cases + stylus toggle!)

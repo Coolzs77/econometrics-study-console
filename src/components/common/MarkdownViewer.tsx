@@ -208,26 +208,23 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
   };
 
   const renderSubheading = (headingText: string, lineIdx: number) => {
-    const isHidden = maskHeadings && !revealedHeadingSet.has(lineIdx);
-    if (!isHidden) {
+    if (!maskHeadings) {
       return (
-        <h4
-          onClick={maskHeadings ? (e) => toggleHeadingReveal(lineIdx, e) : undefined}
-          className={`font-extrabold text-[1.06em] text-emerald-600 dark:text-emerald-400 tracking-wide ${
-            maskHeadings ? 'cursor-pointer' : ''
-          }`}
-        >
+        <h4 className="font-extrabold text-[1.06em] text-emerald-600 dark:text-emerald-400 tracking-wide">
           {headingText}
         </h4>
       );
     }
+    const isHidden = !revealedHeadingSet.has(lineIdx);
     return (
       <h4 className="font-extrabold text-[1.06em] text-emerald-600 dark:text-emerald-400 tracking-wide">
         <span
           role="button"
           tabIndex={0}
-          aria-label="点击显露要点标题"
-          aria-pressed={false}
+          aria-label={isHidden ? '点击显露要点标题' : '点击重新遮挡要点标题'}
+          aria-pressed={!isHidden}
+          data-mask-kind="head"
+          data-masked={isHidden ? 'true' : 'false'}
           onClick={(e) => toggleHeadingReveal(lineIdx, e)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -235,17 +232,10 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
               toggleHeadingReveal(lineIdx, e);
             }
           }}
-          className="inline-flex items-center justify-center relative px-2 py-0.5 rounded cursor-pointer select-none transition-transform duration-150 hover:scale-[1.01] align-baseline"
-          style={{
-            background:
-              'repeating-linear-gradient(135deg, rgba(167, 243, 208, 0.85) 0px, rgba(167, 243, 208, 0.85) 6px, rgba(209, 250, 229, 0.9) 6px, rgba(209, 250, 229, 0.9) 12px)',
-            boxShadow: 'inset 0 0 0 1px rgba(16, 185, 129, 0.35)',
-          }}
+          className="paper-mask-m2"
         >
-          <span className="opacity-0 select-none pointer-events-none">{headingText}</span>
-          <span className="absolute inset-0 flex items-center justify-center text-xs text-emerald-700/80 font-bold pointer-events-none select-none tracking-widest">
-            ···
-          </span>
+          <span className="paper-mask-text">{headingText}</span>
+          <span className="paper-mask-cover" aria-hidden="true" />
         </span>
       </h4>
     );
@@ -294,31 +284,23 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
         const clozeId = globalClozeIdx++;
         const isRevealed = !maskKeywords || onToggleClozeAll || revealedSet.has(clozeId);
 
-        if (!isRevealed) {
+        if (maskKeywords && !onToggleClozeAll) {
           return (
             <span
               key={`${keyPrefix}-${pIdx}`}
               role="button"
               tabIndex={0}
               aria-pressed={isRevealed}
+              data-mask-kind="kw"
+              data-masked={isRevealed ? 'false' : 'true'}
               onClick={(e) => toggleCloze(clozeId, e)}
               onKeyDown={(e) => handleClozeKeyDown(clozeId, e)}
-              className="inline-flex items-center justify-center relative mx-1 px-1.5 py-0.5 rounded cursor-pointer select-none transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] align-baseline shadow-xs"
-              style={{
-                background:
-                  'repeating-linear-gradient(135deg, rgba(254, 215, 170, 0.95) 0px, rgba(254, 215, 170, 0.95) 6px, rgba(251, 207, 232, 0.95) 6px, rgba(251, 207, 232, 0.95) 12px)',
-                boxShadow:
-                  '0 1px 2px rgba(244, 63, 94, 0.15), inset 0 0 0 1px rgba(244, 114, 182, 0.35)',
-                borderRadius: '3px',
-                verticalAlign: 'baseline',
-              }}
+              className="paper-mask-m2"
             >
-              <span className="opacity-0 select-none pointer-events-none font-bold inline-block leading-normal">
+              <strong className="paper-mask-text font-semibold text-rose-600 dark:text-rose-400">
                 {part}
-              </span>
-              <span className="absolute inset-0 flex items-center justify-center text-[10px] text-rose-400/80 font-bold pointer-events-none select-none tracking-widest">
-                ···
-              </span>
+              </strong>
+              <span className="paper-mask-cover" aria-hidden="true" />
             </span>
           );
         }
@@ -326,10 +308,7 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
         return (
           <strong
             key={`${keyPrefix}-${pIdx}`}
-            onClick={(e) => maskKeywords && toggleCloze(clozeId, e)}
-            className={`font-semibold text-rose-600 dark:text-rose-400 transition-colors ${
-              maskKeywords ? 'cursor-pointer hover:opacity-75' : ''
-            }`}
+            className="font-semibold text-rose-600 dark:text-rose-400"
           >
             {part}
           </strong>
@@ -399,31 +378,23 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
             const clozeId = globalClozeIdx++;
             const isRevealed = !maskKeywords || onToggleClozeAll || revealedSet.has(clozeId);
 
-            if (!isRevealed) {
+            if (maskKeywords && !onToggleClozeAll) {
               return (
                 <span
                   key={`${mIdx}-${i}`}
                   role="button"
                   tabIndex={0}
                   aria-pressed={isRevealed}
+                  data-mask-kind="kw"
+                  data-masked={isRevealed ? 'false' : 'true'}
                   onClick={(e) => toggleCloze(clozeId, e)}
                   onKeyDown={(e) => handleClozeKeyDown(clozeId, e)}
-                  className="inline-flex items-center justify-center relative mx-1 px-1.5 py-0.5 rounded cursor-pointer select-none transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] align-baseline shadow-xs"
-                  style={{
-                    background:
-                      'repeating-linear-gradient(135deg, rgba(254, 215, 170, 0.95) 0px, rgba(254, 215, 170, 0.95) 6px, rgba(251, 207, 232, 0.95) 6px, rgba(251, 207, 232, 0.95) 12px)',
-                    boxShadow:
-                      '0 1px 2px rgba(244, 63, 94, 0.15), inset 0 0 0 1px rgba(244, 114, 182, 0.35)',
-                    borderRadius: '3px',
-                    verticalAlign: 'baseline',
-                  }}
+                  className="paper-mask-m2"
                 >
-                  <span className="opacity-0 select-none pointer-events-none font-bold inline-block leading-normal">
+                  <strong className="paper-mask-text font-semibold text-rose-600 dark:text-rose-400">
                     {rawWord}
-                  </span>
-                  <span className="absolute inset-0 flex items-center justify-center text-[10px] text-rose-400/80 font-bold pointer-events-none select-none tracking-widest">
-                    ···
-                  </span>
+                  </strong>
+                  <span className="paper-mask-cover" aria-hidden="true" />
                 </span>
               );
             }
@@ -431,10 +402,7 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
             return (
               <strong
                 key={`${mIdx}-${i}`}
-                onClick={(e) => maskKeywords && toggleCloze(clozeId, e)}
-                className={`font-semibold text-rose-600 dark:text-rose-400 transition-colors ${
-                  maskKeywords ? 'cursor-pointer hover:opacity-75' : ''
-                }`}
+                className="font-semibold text-rose-600 dark:text-rose-400"
               >
                 {rawWord}
               </strong>

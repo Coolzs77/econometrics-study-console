@@ -4,8 +4,8 @@ import {
   Trash2,
   BookOpenText,
   Check,
-  CheckSquare,
-  Square,
+  X,
+  Eye,
   EyeOff,
 } from 'lucide-react';
 import {
@@ -1242,9 +1242,9 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
           onOpenHandbook(anchor);
         }}
         title={title}
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-teal-700 dark:text-teal-300 border border-teal-500/30 bg-teal-500/10 hover:bg-teal-500/20 transition-colors cursor-pointer shrink-0"
+        className="paper-link-handbook shrink-0"
       >
-        <BookOpenText className="w-3 h-3" aria-hidden="true" />
+        <BookOpenText className="w-3.5 h-3.5" aria-hidden="true" />
         <span>直达讲义</span>
       </button>
     ) : null;
@@ -1327,33 +1327,33 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
 
   return (
     <div className="flex-1 flex flex-col h-full bg-transparent overflow-hidden select-text">
-      {/* Top Mode Sub-Tabs & Compact Filter Bar (hidden in immersive mode) */}
+      {/* Top Mode Sub-Tabs (T2: Stationery Folder Tabs) & Compact Filter Bar (hidden in immersive mode) */}
       {!isImmersive && (
-        <div className="bg-transparent border-b border-stone-300/60 dark:border-stone-800 px-3 py-1.5 flex flex-col gap-1.5 shrink-0">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-transparent px-3 pt-1.5 pb-1.5 flex flex-col gap-2 shrink-0">
+          <div className="paper-t2-bar">
             <div
               role="tablist"
               aria-label="专项练习题型"
-              className="flex items-center gap-3 sm:gap-4 flex-wrap"
+              className="paper-t2-list"
             >
-              {tabItems.map((tab) => (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  aria-selected={activeTab === tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`pb-1 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-                    activeTab === tab.id
-                      ? 'border-sky-600 dark:border-sky-400 text-sky-700 dark:text-sky-400'
-                      : 'border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              {tabItems.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`paper-t2-tab${isActive ? ' is-active' : ''}`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex items-center gap-2.5 text-[11px] text-stone-600 dark:text-stone-400 font-medium">
+            <div className="paper-t2-stats">
               <span>
                 已掌握: <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{activeStats.mastered}</span> / <span className="tabular-nums">{activeStats.total}</span>
               </span>
@@ -1363,40 +1363,35 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
             </div>
           </div>
 
-          {/* Compact Single-Row Status Filter & Controls Bar */}
+          {/* Compact Single-Row Status Filter & Controls Bar (Scheme 1, 28px uniform) */}
           <div className="flex items-center justify-between gap-1.5 flex-wrap xl:flex-nowrap">
             <div className="flex items-center gap-1 shrink-0 whitespace-nowrap">
               {filterPills.map((pill) => {
                 const isActive = statusFilter === pill.id;
-                const isWrongPill = pill.id === 'wrong';
+                const tone =
+                  pill.id === 'memorized'
+                    ? 'green'
+                    : pill.id === 'wrong'
+                    ? 'rose'
+                    : pill.id === 'starred'
+                    ? 'amber'
+                    : 'blue';
                 return (
                   <button
                     key={pill.id}
                     type="button"
+                    aria-pressed={isActive}
+                    data-tone={tone}
                     onClick={() => setStatusFilter(pill.id)}
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border cursor-pointer clay-interactive clay-squash whitespace-nowrap ${
-                      isActive
-                        ? isWrongPill
-                          ? 'bg-rose-600 text-white border-transparent'
-                          : 'bg-sky-600 text-white border-transparent'
-                        : isWrongPill
-                        ? 'bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-rose-600 dark:text-rose-400 border-stone-300/50 dark:border-stone-700/60'
-                        : 'bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-600 dark:text-stone-300 border-stone-300/50 dark:border-stone-700/60'
-                    }`}
+                    className={`paper-btn paper-btn-compact${isActive ? ' is-active' : ''}`}
                   >
                     <span>{pill.label}</span>
-                    <span
-                      className={`tabular-nums text-[10px] ${
-                        isActive ? 'text-white/85' : isWrongPill ? 'text-rose-500/80' : 'text-stone-400 dark:text-stone-500'
-                      }`}
-                    >
-                      {pill.count}
-                    </span>
+                    <span className="cnt">{pill.count}</span>
                   </button>
                 );
               })}
             </div>
-            <div className="flex items-center gap-1.5 ml-auto shrink-0 whitespace-nowrap">
+            <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap sm:ml-auto shrink-0 max-w-full">
               {normalizedQuery && (
                 <span className="hidden 2xl:inline text-[11px] text-stone-500 dark:text-stone-400">
                   搜索: “{searchQuery.trim()}”
@@ -1408,9 +1403,9 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   onClick={handleClearAllChoiceAnswers}
                   aria-label="清空单选题作答记录"
                   title={`清空单选题作答记录（已作答 ${answeredChoiceCount} 题）`}
-                  className="h-6 w-6 rounded-full border border-stone-300/50 dark:border-stone-700/60 bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center clay-interactive clay-squash cursor-pointer"
+                  className="paper-btn-icon"
                 >
-                  <Trash2 className="w-3 h-3" />
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               )}
               {activeTab === 'multi' && answeredMultiCount > 0 && (
@@ -1419,26 +1414,22 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   onClick={handleClearAllMultiAnswers}
                   aria-label="清空多选题作答记录"
                   title={`清空多选题作答记录（已作答 ${answeredMultiCount} 题）`}
-                  className="h-6 w-6 rounded-full border border-stone-300/50 dark:border-stone-700/60 bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center clay-interactive clay-squash cursor-pointer"
+                  className="paper-btn-icon"
                 >
-                  <Trash2 className="w-3 h-3" />
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               )}
               {/* View mode: 单题 / 整卷 */}
               <div
                 role="group"
                 aria-label="练习视图模式"
-                className="inline-flex items-center rounded-full border border-stone-300/50 dark:border-stone-700/60 p-0.5 bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 clay-button-shadow text-[11px] font-semibold"
+                className="paper-seg"
               >
                 <button
                   type="button"
                   aria-pressed={viewMode === 'single'}
                   onClick={() => handleChangeViewMode('single')}
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full transition cursor-pointer clay-squash whitespace-nowrap ${
-                    viewMode === 'single'
-                      ? 'bg-sky-600 text-white clay-badge-shadow'
-                      : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-                  }`}
+                  className={`paper-seg-item${viewMode === 'single' ? ' is-active' : ''}`}
                 >
                   单题
                 </button>
@@ -1446,29 +1437,30 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   type="button"
                   aria-pressed={viewMode === 'paper'}
                   onClick={() => handleChangeViewMode('paper')}
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full transition cursor-pointer clay-squash whitespace-nowrap ${
-                    viewMode === 'paper'
-                      ? 'bg-sky-600 text-white clay-badge-shadow'
-                      : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-                  }`}
+                  className={`paper-seg-item${viewMode === 'paper' ? ' is-active' : ''}`}
                 >
                   整卷
                 </button>
               </div>
-              {/* Exam mode (anti-spoiler) */}
+              {/* Exam mode (anti-spoiler): OFF = Eye (source visible), ON = EyeOff (hidden) */}
               <button
                 type="button"
                 aria-pressed={examMode}
                 aria-label="考场模式"
+                data-tone="amber"
                 onClick={handleToggleExamMode}
-                title="考场模式：交卷或展开解析前隐藏题目来源与章节"
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border cursor-pointer clay-interactive clay-squash whitespace-nowrap ${
+                title={
                   examMode
-                    ? 'bg-amber-600 text-white border-transparent'
-                    : 'bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-600 dark:text-stone-300 border-stone-300/50 dark:border-stone-700/60'
-                }`}
+                    ? '考场模式已开启（交卷或展开解析前隐藏章节与来源）'
+                    : '考场模式：交卷或展开解析前隐藏题目来源与章节'
+                }
+                className={`paper-btn paper-btn-compact${examMode ? ' is-active' : ''}`}
               >
-                <EyeOff className="w-3 h-3 shrink-0" aria-hidden="true" />
+                {examMode ? (
+                  <EyeOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                )}
                 <span>考场</span>
               </button>
               <SourceSelect
@@ -1502,9 +1494,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition cursor-pointer"
+                data-tone="blue"
+                className="paper-btn is-active"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>重置筛选</span>
               </button>
             </div>
@@ -1723,7 +1716,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                         </span>
                       )}
                       {getEffectiveWrongCount(currentChoice) > 0 && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/25 tabular-nums">
+                        <span className="paper-wrong-inline">
                           错 {getEffectiveWrongCount(currentChoice)} 次
                         </span>
                       )}
@@ -1737,9 +1730,9 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                           setShowChoiceExplanation(false);
                         }}
                         title="清除本题作答记录并重做"
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-stone-600 dark:text-stone-300 border border-stone-300/80 dark:border-stone-700/80 hover:text-sky-600 hover:border-sky-400 transition cursor-pointer"
+                        className="paper-btn paper-btn-compact"
                       >
-                        <RotateCcw className="w-3 h-3" />
+                        <RotateCcw className="w-3 h-3" aria-hidden="true" />
                         <span>重做本题</span>
                       </button>
                       )}
@@ -1758,42 +1751,41 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                     </div>
                   </div>
 
-                  <div className="space-y-2.5">
+                  <div className="paper-mcq-list">
                     {(['A', 'B', 'C', 'D'] as const).map((key) => {
                       const text = currentChoice.options[key];
                       const isSelected = selectedOption === key;
                       const isCorrect = key === currentChoice.correctKey;
-
-                      let optClass =
-                        'border-stone-300/80 dark:border-stone-700/80 hover:bg-stone-50/70 dark:hover:bg-stone-800/40 text-slate-800 dark:text-slate-200';
-
-                      if (showChoiceExplanation) {
-                        if (isCorrect) {
-                          optClass =
-                            'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold';
-                        } else if (isSelected) {
-                          optClass =
-                            'bg-rose-50/80 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200';
-                        }
-                      } else if (isSelected) {
-                        optClass =
-                          'border-sky-500 bg-sky-50/60 dark:bg-sky-950/40 text-sky-900 dark:text-sky-100 font-bold';
-                      }
+                      const grade = showChoiceExplanation
+                        ? isCorrect
+                          ? 'correct'
+                          : isSelected
+                          ? 'wrong'
+                          : undefined
+                        : undefined;
 
                       return (
                         <button
                           key={key}
                           type="button"
+                          data-selected={!showChoiceExplanation && isSelected ? 'true' : undefined}
+                          data-grade={grade}
                           onClick={() => {
                             handleSetChoiceAnswer(currentChoice.id, key, key === currentChoice.correctKey);
                             setShowChoiceExplanation(true);
                           }}
-                          className={`w-full px-4 py-3 rounded-lg border text-left flex items-start gap-3 transition cursor-pointer text-[0.96em] ${optClass}`}
+                          className="paper-mcq-opt"
                         >
-                          <span className="font-mono font-bold text-[0.85em] pt-0.5 shrink-0">
-                            {key}.
+                          <span className="paper-mcq-badge" aria-hidden="true">
+                            {key}
                           </span>
                           <span className="flex-1"><MathText text={text} /></span>
+                          {grade === 'correct' && (
+                            <Check className="w-4 h-4 shrink-0 mt-0.5" aria-label="正确答案" />
+                          )}
+                          {grade === 'wrong' && (
+                            <X className="w-4 h-4 shrink-0 mt-0.5" aria-label="回答错误" />
+                          )}
                         </button>
                       );
                     })}
@@ -1893,11 +1885,11 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   })}
                   <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+                      <span className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
                         多选 · 至少选一项后提交
                       </span>
                       {getEffectiveMultiWrongCount(currentMulti) > 0 && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/25 tabular-nums">
+                        <span className="paper-wrong-inline">
                           错 {getEffectiveMultiWrongCount(currentMulti)} 次
                         </span>
                       )}
@@ -1910,9 +1902,9 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                           setShowMultiExplanation(false);
                         }}
                         title="清除本题作答记录并重做"
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-stone-600 dark:text-stone-300 border border-stone-300/80 dark:border-stone-700/80 hover:text-sky-600 hover:border-sky-400 transition cursor-pointer"
+                        className="paper-btn paper-btn-compact"
                       >
-                        <RotateCcw className="w-3 h-3" />
+                        <RotateCcw className="w-3 h-3" aria-hidden="true" />
                         <span>重做本题</span>
                       </button>
                     )}
@@ -1930,36 +1922,36 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                     </div>
                   </div>
 
-                  <div className="space-y-2.5">
+                  <div className="paper-mcq-list">
                     {((currentMulti.options.E ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D']) as MultiOptionKey[]).map((key) => {
                       const text = currentMulti.options[key] || '';
                       const isPicked = pendingMultiKeys.includes(key);
                       const isRightOption = currentMulti.correctKeys.includes(key);
                       const isGraded = Boolean(submittedMultiKeys || showMultiExplanation);
 
-                      let optClass =
-                        'border-stone-300/80 dark:border-stone-700/80 hover:bg-stone-50/70 dark:hover:bg-stone-800/40 text-slate-800 dark:text-slate-200';
+                      let grade: 'correct' | 'missed' | 'wrong' | undefined;
                       let statusTag: React.ReactNode = null;
 
                       if (isGraded) {
                         if (isRightOption && isPicked) {
-                          optClass = 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-medium';
-                          statusTag = <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">选对</span>;
+                          grade = 'correct';
+                          statusTag = <span className="text-[11px] font-semibold shrink-0 mt-0.5">选对</span>;
                         } else if (isRightOption && !isPicked) {
-                          optClass = 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200 font-medium';
-                          statusTag = <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0">漏选</span>;
+                          grade = 'missed';
+                          statusTag = <span className="text-[11px] font-semibold shrink-0 mt-0.5">漏选</span>;
                         } else if (!isRightOption && isPicked) {
-                          optClass = 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200';
-                          statusTag = <span className="text-[10px] font-bold text-rose-600 dark:text-rose-300 shrink-0">错选</span>;
+                          grade = 'wrong';
+                          statusTag = <span className="text-[11px] font-semibold shrink-0 mt-0.5">错选</span>;
                         }
-                      } else if (isPicked) {
-                        optClass = 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-100 font-medium';
                       }
 
                       return (
                         <button
                           key={key}
                           type="button"
+                          data-multi="true"
+                          data-selected={!isGraded && isPicked ? 'true' : undefined}
+                          data-grade={grade}
                           onClick={() => {
                             if (submittedMultiKeys) return;
                             setPendingMultiKeys((prev) =>
@@ -1968,17 +1960,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                                 : [...prev, key].sort()
                             );
                           }}
-                          className={`w-full px-4 py-3 rounded-lg border text-left flex items-start gap-3 transition cursor-pointer text-[0.95em] ${optClass}`}
+                          className="paper-mcq-opt"
                         >
-                          <span className="pt-0.5 shrink-0">
-                            {isPicked ? (
-                              <CheckSquare className="w-4 h-4 text-current" aria-hidden="true" />
-                            ) : (
-                              <Square className="w-4 h-4 opacity-50" aria-hidden="true" />
-                            )}
-                          </span>
-                          <span className="font-mono font-bold text-[0.86em] pt-0.5 shrink-0">
-                            {key}.
+                          <span className="paper-mcq-badge" aria-hidden="true">
+                            {key}
                           </span>
                           <span className="flex-1"><MathText text={text} /></span>
                           {statusTag}
@@ -2000,7 +1985,8 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                           handleSetMultiAnswer(currentMulti.id, pendingMultiKeys, ok);
                           setShowMultiExplanation(true);
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white transition cursor-pointer"
+                        data-tone="indigo"
+                        className="paper-btn is-active"
                       >
                         <Check className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>提交判分</span>
@@ -2018,10 +2004,10 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                           </span>
                           {submittedMultiKeys && (
                             <span
-                              className={`text-xs font-bold px-2 py-0.5 rounded-md ${
+                              className={`text-xs font-semibold ${
                                 isMultiCorrect(currentMulti, submittedMultiKeys)
-                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-rose-500/15 text-rose-600 dark:text-rose-300'
+                                  ? 'text-emerald-700 dark:text-emerald-300'
+                                  : 'text-rose-600 dark:text-rose-400'
                               }`}
                             >
                               {isMultiCorrect(currentMulti, submittedMultiKeys)

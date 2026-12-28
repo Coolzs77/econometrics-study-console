@@ -94,15 +94,13 @@ export const ChapterSelect: React.FC<ChapterSelectProps> = ({
         aria-label="选择章节"
         title={selectedLabel}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center justify-between gap-1 rounded-full font-semibold bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-700 dark:text-stone-200 border border-stone-300/50 dark:border-stone-700/60 clay-interactive clay-squash whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400/40 cursor-pointer ${
-          compact
-            ? 'px-2 py-0.5 text-[11px]'
-            : 'px-3 py-1 text-xs max-w-[220px]'
+        className={`paper-btn justify-between ${
+          compact ? 'paper-btn-compact' : 'max-w-[220px]'
         }`}
       >
         <span className="truncate">{triggerLabel}</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 shrink-0 text-stone-500 dark:text-stone-400 transition-transform duration-150 ${
+          className={`w-3.5 h-3.5 shrink-0 opacity-60 transition-transform duration-150 ${
             open ? 'rotate-180' : ''
           }`}
           aria-hidden="true"
@@ -113,7 +111,7 @@ export const ChapterSelect: React.FC<ChapterSelectProps> = ({
         <ul
           role="listbox"
           aria-label="章节列表"
-          className="absolute right-0 mt-1.5 z-40 w-64 max-h-72 overflow-y-auto overscroll-contain rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-stone-300/50 dark:border-stone-700/60 clay-card-shadow p-1.5 space-y-0.5"
+          className="paper-popover absolute right-0 mt-1.5 z-40 w-64 max-h-72 overflow-y-auto overscroll-contain rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.4))] shadow-lg p-1.5 space-y-0.5"
         >
           {options.map((opt, idx) => {
             const isSelected = opt.id === selectedChapterId;
