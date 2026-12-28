@@ -435,3 +435,127 @@ html[data-dark="true"] .ans-block, html.dark .ans-block { background-color: #2a1
   .sec-nav { display: none !important; }
   .katex-display, .formula-center, .eviews-wrap, .formula-card { overflow: visible !important; }
 }
+
+
+/* ==================== 轻量化覆层手写批注层（Stylus Overlay v2.0） ==================== */
+.sec-shell, .doc-shell { position: relative; }
+.hb-stylus-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 40;
+  border-radius: inherit;
+}
+.hb-stylus-canvas.active {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.hb-stylus-canvas.active.eraser {
+  cursor: cell;
+}
+.hb-stylus-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 95;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--hb-border);
+  background: var(--hb-page);
+  color: var(--hb-heading);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.hb-stylus-fab:hover {
+  border-color: var(--hb-accent);
+  color: var(--hb-accent);
+  background: var(--hb-accent-soft);
+}
+.hb-stylus-fab.has-ink::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #dc2626;
+  margin-left: 2px;
+}
+.hb-stylus-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 98;
+  display: none;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  padding: 6px 10px;
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--hb-border);
+  background: var(--hb-page);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+  font-size: 12px;
+}
+.hb-stylus-bar.open { display: flex; }
+.hb-st-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--hb-ink);
+  border-radius: 7px;
+  height: 28px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hb-st-btn:hover { background: var(--hb-surface); }
+.hb-st-btn.active {
+  background: var(--hb-accent-soft);
+  border-color: var(--hb-accent);
+  color: var(--hb-accent);
+}
+.hb-st-btn.done {
+  background: var(--hb-accent);
+  color: #ffffff;
+  margin-left: 2px;
+}
+.hb-st-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--hb-border-soft);
+  flex: 0 0 1px;
+  margin: 0 2px;
+}
+.hb-st-color {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.16);
+}
+.hb-st-color.active {
+  border-color: var(--hb-heading);
+  transform: scale(1.12);
+}
+@media print {
+  .hb-stylus-fab, .hb-stylus-bar { display: none !important; }
+}

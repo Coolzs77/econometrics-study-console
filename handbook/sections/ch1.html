@@ -11,7 +11,7 @@
     <article class="sec-shell" id="sec-shell">
       <div class="sec-eyebrow">
         <span class="sec-eyebrow-group">第一卷 · 零基础全 8 章</span>
-        <span class="sec-eyebrow-idx">2 / 14</span>
+        <span class="sec-eyebrow-idx">2 / 15</span>
       </div>
       <div class="sec-body">
 <h2 class="chapter" id="ch1">第一章 绪论</h2>
@@ -140,19 +140,14 @@
     const id = String(rawId).replace(/^#/, '').trim();
     if (!id) return;
     const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: behavior || 'smooth', block: 'start' });
-    }
+    if (el) el.scrollIntoView({ behavior: behavior || 'smooth', block: 'start' });
   }
 
   window.addEventListener('message', (e) => {
     const data = e && e.data;
     if (!data || typeof data !== 'object') return;
-    if (data.type === 'HANDBOOK_THEME_SYNC' || data.type === 'ECON_THEME_SYNC') {
-      applyTheme(data);
-    } else if (data.type === 'HANDBOOK_SCROLL_TO' || data.type === 'ECON_SCROLL_TO') {
-      scrollToAnchor(data.anchor || data.id || data.hash, 'smooth');
-    }
+    if (data.type === 'HANDBOOK_THEME_SYNC' || data.type === 'ECON_THEME_SYNC') applyTheme(data);
+    else if (data.type === 'HANDBOOK_SCROLL_TO' || data.type === 'ECON_SCROLL_TO') scrollToAnchor(data.anchor || data.id || data.hash, 'smooth');
   });
 
   window.addEventListener('hashchange', () => {
@@ -172,9 +167,7 @@
   });
 
   window.addEventListener('DOMContentLoaded', () => {
-    if (location.hash) {
-      setTimeout(() => scrollToAnchor(location.hash, 'auto'), 40);
-    }
+    if (location.hash) setTimeout(() => scrollToAnchor(location.hash, 'auto'), 40);
     try {
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'HANDBOOK_SECTION_READY', sectionId: SECTION_ID }, '*');
@@ -182,6 +175,253 @@
       }
     } catch (_) {}
   });
+})();
+</script>
+<script>
+(function() {
+  const TARGET_EL = document.getElementById('sec-shell') || document.getElementById('doc-shell');
+  if (!TARGET_EL) return;
+  const STORAGE_KEY = 'econ_stylus_v1:handbook:' + "ch1";
+  const COLORS = ['#dc2626', '#2563eb', '#059669', '#d97706', '#1e293b'];
+  const MAX_STROKES = 600;
+
+  let strokes = [];
+  let active = false;
+  let tool = 'pen'; // 'pen' | 'pen-med' | 'highlighter' | 'eraser'
+  let color = COLORS[0];
+  let drawing = null;
+  let activePointerId = null;
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) strokes = parsed;
+    }
+  } catch (_) {}
+
+  // Create overlay canvas inside sec-shell / doc-shell
+  const canvas = document.createElement('canvas');
+  canvas.className = 'hb-stylus-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  TARGET_EL.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  // Floating toggle button (hidden when bar is open)
+  const fab = document.createElement('button');
+  fab.type = 'button';
+  fab.className = 'hb-stylus-fab';
+  fab.textContent = '✎ 批注';
+  fab.title = '开启/关闭手写批注（笔迹保存在本机浏览器）';
+  document.body.appendChild(fab);
+
+  // Compact single-row toolbar
+  const bar = document.createElement('div');
+  bar.className = 'hb-stylus-bar';
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', '手写批注工具栏');
+  bar.innerHTML = [
+    '<button type="button" class="hb-st-btn active" data-st-tool="pen">细笔</button>',
+    '<button type="button" class="hb-st-btn" data-st-tool="pen-med">中笔</button>',
+    '<button type="button" class="hb-st-btn" data-st-tool="highlighter">荧光</button>',
+    '<button type="button" class="hb-st-btn" data-st-tool="eraser">橡皮</button>',
+    '<span class="hb-st-sep"></span>',
+    COLORS.map((c, idx) => '<button type="button" class="hb-st-color' + (idx === 0 ? ' active' : '') + '" data-st-color="' + c + '" style="background:' + c + '" aria-label="画笔颜色 ' + c + '"></button>').join(''),
+    '<span class="hb-st-sep"></span>',
+    '<button type="button" class="hb-st-btn" data-st-act="undo">撤销</button>',
+    '<button type="button" class="hb-st-btn" data-st-act="clear">清空</button>',
+    '<button type="button" class="hb-st-btn done" data-st-act="done">完成</button>'
+  ].join('');
+  document.body.appendChild(bar);
+
+  function saveStrokes() {
+    try {
+      if (strokes.length === 0) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify(strokes.slice(-MAX_STROKES)));
+    } catch (_) {}
+    fab.classList.toggle('has-ink', strokes.length > 0);
+  }
+
+  function resizeAndDraw() {
+    const rect = TARGET_EL.getBoundingClientRect();
+    const w = Math.max(1, Math.round(TARGET_EL.scrollWidth || rect.width));
+    const h = Math.max(1, Math.round(TARGET_EL.scrollHeight || rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const drawList = drawing ? strokes.concat([drawing]) : strokes;
+    for (const s of drawList) {
+      if (!s || !Array.isArray(s.pts) || s.pts.length === 0) continue;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (s.tool === 'highlighter') {
+        ctx.globalAlpha = 0.28;
+        ctx.strokeStyle = s.color || '#d97706';
+        ctx.lineWidth = s.width || 16;
+      } else {
+        ctx.globalAlpha = 0.92;
+        ctx.strokeStyle = s.color || '#dc2626';
+        ctx.lineWidth = s.width || 2.2;
+      }
+      ctx.beginPath();
+      const p0 = s.pts[0];
+      ctx.moveTo(p0[0] * w, p0[1] * h);
+      if (s.pts.length === 1) {
+        ctx.lineTo(p0[0] * w + 0.2, p0[1] * h + 0.2);
+      } else {
+        for (let i = 1; i < s.pts.length; i++) {
+          ctx.lineTo(s.pts[i][0] * w, s.pts[i][1] * h);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    fab.classList.toggle('has-ink', strokes.length > 0);
+  }
+
+  function setStylusActive(next, notifyParent) {
+    active = !!next;
+    canvas.classList.toggle('active', active);
+    canvas.classList.toggle('eraser', active && tool === 'eraser');
+    bar.classList.toggle('open', active);
+    fab.style.display = active ? 'none' : 'inline-flex';
+    if (active) resizeAndDraw();
+    if (notifyParent && window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'HANDBOOK_STYLUS_STATE', active }, '*'); } catch (_) {}
+    }
+  }
+
+  function eraseNear(rx, ry) {
+    const rect = TARGET_EL.getBoundingClientRect();
+    const w = Math.max(1, TARGET_EL.scrollWidth || rect.width);
+    const h = Math.max(1, TARGET_EL.scrollHeight || rect.height);
+    const tol = 18;
+    const before = strokes.length;
+    strokes = strokes.filter((s) => {
+      if (!s || !Array.isArray(s.pts)) return false;
+      for (let i = 0; i < s.pts.length; i++) {
+        const dx = (s.pts[i][0] - rx) * w;
+        const dy = (s.pts[i][1] - ry) * h;
+        if (dx * dx + dy * dy <= tol * tol) return false;
+      }
+      return true;
+    });
+    if (strokes.length !== before) {
+      saveStrokes();
+      resizeAndDraw();
+    }
+  }
+
+  function getRelPoint(e) {
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width);
+    const h = Math.max(1, rect.height);
+    return [
+      Math.max(0, Math.min(1, Number(((e.clientX - rect.left) / w).toFixed(5)))),
+      Math.max(0, Math.min(1, Number(((e.clientY - rect.top) / h).toFixed(5)))),
+    ];
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!active) return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    activePointerId = e.pointerId;
+    const pt = getRelPoint(e);
+    if (tool === 'eraser') {
+      eraseNear(pt[0], pt[1]);
+      return;
+    }
+    const width = tool === 'highlighter' ? 16 : (tool === 'pen-med' ? 4.2 : 2.2);
+    drawing = { tool: tool === 'highlighter' ? 'highlighter' : 'pen', color, width, pts: [pt] };
+    resizeAndDraw();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!active || activePointerId !== e.pointerId) return;
+    e.preventDefault();
+    const pt = getRelPoint(e);
+    if (tool === 'eraser') {
+      eraseNear(pt[0], pt[1]);
+      return;
+    }
+    if (!drawing) return;
+    drawing.pts.push(pt);
+    resizeAndDraw();
+  });
+
+  function finishStroke(e) {
+    if (activePointerId !== e.pointerId) return;
+    activePointerId = null;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (drawing && drawing.pts.length > 0) {
+      strokes.push(drawing);
+      drawing = null;
+      saveStrokes();
+      resizeAndDraw();
+    }
+  }
+  canvas.addEventListener('pointerup', finishStroke);
+  canvas.addEventListener('pointercancel', finishStroke);
+
+  fab.addEventListener('click', () => setStylusActive(true, true));
+  bar.querySelectorAll('[data-st-tool]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tool = btn.getAttribute('data-st-tool');
+      bar.querySelectorAll('[data-st-tool]').forEach((b) => b.classList.toggle('active', b === btn));
+      canvas.classList.toggle('eraser', active && tool === 'eraser');
+    });
+  });
+  bar.querySelectorAll('[data-st-color]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      color = btn.getAttribute('data-st-color');
+      bar.querySelectorAll('[data-st-color]').forEach((b) => b.classList.toggle('active', b === btn));
+      if (tool === 'eraser') {
+        tool = 'pen';
+        bar.querySelectorAll('[data-st-tool]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-st-tool') === 'pen'));
+        canvas.classList.remove('eraser');
+      }
+    });
+  });
+  bar.querySelector('[data-st-act="undo"]').addEventListener('click', () => {
+    if (strokes.length > 0) {
+      strokes.pop();
+      saveStrokes();
+      resizeAndDraw();
+    }
+  });
+  bar.querySelector('[data-st-act="clear"]').addEventListener('click', () => {
+    if (strokes.length > 0 && confirm('确定清空本页所有手写批注吗？')) {
+      strokes = [];
+      saveStrokes();
+      resizeAndDraw();
+    }
+  });
+  bar.querySelector('[data-st-act="done"]').addEventListener('click', () => setStylusActive(false, true));
+
+  window.addEventListener('message', (e) => {
+    const d = e && e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'HANDBOOK_STYLUS_TOGGLE') {
+      const next = typeof d.active === 'boolean' ? d.active : !active;
+      setStylusActive(next, false);
+    }
+  });
+
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => resizeAndDraw()).observe(TARGET_EL);
+  }
+  window.addEventListener('resize', resizeAndDraw);
+  window.addEventListener('load', () => setTimeout(resizeAndDraw, 60));
+  setTimeout(resizeAndDraw, 120);
 })();
 </script>
 </body>
