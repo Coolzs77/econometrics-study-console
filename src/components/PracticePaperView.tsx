@@ -177,7 +177,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
 
   const isObjectiveTab = activeTab === 'choice' || activeTab === 'multi';
 
-  const renderMetaFooter = (
+  const renderMetaHeader = (
     item: {
       chapterId?: number;
       chapterTitle?: string;
@@ -190,7 +190,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
   ) => {
     if (examMode && !revealed) {
       return (
-        <div className="pt-2 mt-2 border-t border-dashed border-stone-300/60 dark:border-stone-700/60 text-[11px] text-stone-400 dark:text-stone-500">
+        <div className="pr-16 pb-2 mb-2.5 border-b border-dashed border-stone-300/60 dark:border-stone-700/60 text-[11px] text-stone-400 dark:text-stone-500">
           考场模式：交卷或展开解析后显示章节与来源
         </div>
       );
@@ -198,27 +198,35 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
     const sourceText = resolveSourceText(item);
     const chLabel =
       item.chapterRange || item.chapterTitle || (item.chapterId ? getChapterTitle(item.chapterId) : '');
+    return (
+      <div className="flex flex-wrap items-center gap-2 pr-16 pb-2 mb-2.5 border-b border-dashed border-stone-300/70 dark:border-stone-700/70 text-[11px] text-stone-600 dark:text-stone-400">
+        {sourceText && (
+          <span className="px-1.5 py-0.5 rounded bg-amber-500/12 text-amber-800 dark:text-amber-300 font-semibold">
+            {sourceText}
+          </span>
+        )}
+        {chLabel && <span>{chLabel}</span>}
+      </div>
+    );
+  };
+
+  const renderMetaFooter = (
+    item: { chapterId?: number },
+    revealed: boolean
+  ) => {
+    if (examMode && !revealed) return null;
+    if (!onOpenHandbook) return null;
     const anchor = activeTab === 'calc' ? 'eviews' : item.chapterId ? `ch${item.chapterId}` : 'ch1';
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 mt-3 border-t border-dashed border-stone-300/70 dark:border-stone-700/70 text-[11px] text-stone-600 dark:text-stone-400">
-        <div className="flex items-center gap-2 flex-wrap">
-          {sourceText && (
-            <span className="px-1.5 py-0.5 rounded bg-amber-500/12 text-amber-800 dark:text-amber-300 font-semibold">
-              {sourceText}
-            </span>
-          )}
-          {chLabel && <span>{chLabel}</span>}
-        </div>
-        {onOpenHandbook && (
-          <button
-            type="button"
-            onClick={() => onOpenHandbook(anchor)}
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold text-teal-700 dark:text-teal-300 border border-teal-500/30 bg-teal-500/10 hover:bg-teal-500/20 transition-colors cursor-pointer"
-          >
-            <BookOpenText className="w-3 h-3" aria-hidden="true" />
-            <span>直达讲义</span>
-          </button>
-        )}
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-2.5 mt-3 border-t border-dashed border-stone-300/70 dark:border-stone-700/70 text-[11px]">
+        <button
+          type="button"
+          onClick={() => onOpenHandbook(anchor)}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold text-teal-700 dark:text-teal-300 border border-teal-500/30 bg-teal-500/10 hover:bg-teal-500/20 transition-colors cursor-pointer"
+        >
+          <BookOpenText className="w-3 h-3" aria-hidden="true" />
+          <span>直达讲义</span>
+        </button>
       </div>
     );
   };
@@ -299,6 +307,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
                   <StylusOverlay scopeKey={`practice:terms:${q.id}`}>
+                    {renderMetaHeader(q, revealed)}
                     <div className="flex items-start justify-between gap-3">
                       <div className="text-[1rem] font-semibold text-slate-900 dark:text-white leading-relaxed">
                         <span className="font-mono text-sky-700 dark:text-sky-400 mr-1.5">
@@ -331,6 +340,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
                   <StylusOverlay scopeKey={`practice:fill:${q.id}`}>
+                    {renderMetaHeader(q, revealed)}
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-teal-700 dark:text-teal-400 shrink-0">
                         {idx + 1}.
@@ -380,6 +390,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
                   <StylusOverlay scopeKey={`practice:choice:${q.id}`}>
+                    {renderMetaHeader(q, paperGraded)}
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-sky-700 dark:text-sky-400 shrink-0">
                         {idx + 1}.
@@ -450,6 +461,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
                   <StylusOverlay scopeKey={`practice:multi:${q.id}`}>
+                    {renderMetaHeader(q, paperGraded)}
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-indigo-700 dark:text-indigo-400 shrink-0">
                         {idx + 1}.
@@ -536,6 +548,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
                   <StylusOverlay scopeKey={`practice:calc:${q.id}`}>
+                    {renderMetaHeader(q, revealed)}
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-teal-700 dark:text-teal-400 shrink-0">
                         {idx + 1}.
@@ -577,6 +590,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
                   <StylusOverlay scopeKey={`practice:short:${q.id}`}>
+                    {renderMetaHeader(q, revealed)}
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-pink-700 dark:text-pink-400 shrink-0">
                         {idx + 1}.
@@ -618,6 +632,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
                   <StylusOverlay scopeKey={`practice:essay:${q.id}`}>
+                    {renderMetaHeader(q, revealed)}
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-indigo-700 dark:text-indigo-400 shrink-0">
                         {idx + 1}.

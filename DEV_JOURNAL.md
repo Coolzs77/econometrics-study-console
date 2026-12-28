@@ -463,3 +463,49 @@ stateDiagram-v2
   - 期末模考「返回模考封面」弹窗、暂存返回、Logo 回首页均通过；
   - 多选题解析 `**经济学、统计学和数学**` 已正确渲染为 `<strong>`；
   - 双视口外层横向溢出 `0`，应用级控制台报错 `0`。
+
+
+---
+
+## 第 5 轮 [2026-12-28 19:35]：题型专项题目来源与章节行移至题目主干正上方
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+用户上传截图（`2022–2023 期末单选第 3 题  第二章 一元线性回归模型`），要求将该来源与章节提示行从题卡底部移动到题目主干正上方，同时保持考场模式防剧透逻辑与右上角「批注」按钮互不遮挡。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- [`src/components/PracticeCanvas.tsx`](file:///e:/workspace/econometrics-study-console/src/components/PracticeCanvas.tsx)：新增 `renderQuestionMetaTop()`（带 `pr-16` 安全间距避开右上角「批注」按钮），在全部 7 类题型（`terms`、`choice`、`multi`、`calc`、`fill`、`short`、`essay`）单题卡片中统一置于题目主干正上方；精简 `renderCardFooterActions()`，底部仅在非防剧透态保留「直达讲义」按钮。
+- [`src/components/PracticePaperView.tsx`](file:///e:/workspace/econometrics-study-console/src/components/PracticePaperView.tsx)：将 `renderMetaFooter()` 拆分为顶部的 `renderMetaHeader()`（带 `pr-16` 安全间距）与底部仅含「直达讲义」的 `renderMetaFooter()`，覆盖整卷模式全部 7 类题型。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- 无报错；需留意右上角 `StylusOverlay`「批注」悬浮按钮位于 `top-right`，因此在 `renderQuestionMetaTop()` 与 `renderMetaHeader()` 中统一预留 `pr-16`，避免来源/章节文字与「批注」按钮重叠。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart TD
+    subgraph Before["调整前 (v2.1.0)"]
+        B1["题目主干 1. ..."] --> B2["选项 / 作答区 / 解析"] --> B3["底部: 来源标签 + 章节 + 直达讲义"]
+    end
+    subgraph After["调整后 (本轮)"]
+        A1["顶部 (pr-16 避开批注按钮):<br/>来源标签 + 章节 (考场未揭晓时隐藏防剧透)"] --> A2["题目主干 1. ..."] --> A3["选项 / 作答区 / 解析"] --> A4["底部: 直达讲义"]
+    end
+```
+
+**图 1 机制解析**：通过把 `sourceLabel + chapterTitle` 从卡片底部抽离到 `renderQuestionMetaTop()` / `renderMetaHeader()`，用户在阅读题目时第一眼即可看到来源与章节（平时刷题态），而在开启「考场模式」且尚未交卷或展开解析时，顶部同样仅展示弱化防剧透提示，答案揭晓后原地切换为真实来源与章节。
+
+```mermaid
+flowchart LR
+    State["examMode + revealed"] -->|examMode=false 或 revealed=true| TopShow["顶部显示: sourceLabel + chapterTitle<br/>底部显示: 直达讲义"]
+    State -->|examMode=true 且 revealed=false| TopHide["顶部显示: 考场防剧透提示<br/>底部隐藏 (return null)"]
+```
+
+**图 2 机制解析**：单题与整卷视图复用完全一致的 `examMode && !revealed` 判定条件，确保在切换视图或翻页时不会出现顶部/底部显示状态不一致的问题。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 单题与整卷 14 处渲染位统一调整完成，顶部预留 `pr-16` 防止与右上角「批注」按钮碰撞，底部空栏在防剧透态直接不占位（`return null`）。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- `npx tsc --noEmit`：退出码 `0`
+- `npx tsx tests/verifyPracticeUI.tsx`：退出码 `0`（全部 7 类题型单题/整卷与防剧透 SSR 校验通过）
+- `npm run build`：退出码 `0`（`5.00s`）
+- `npm run deploy`：发布至 GitHub Pages（线上以实际部署输出为准）
