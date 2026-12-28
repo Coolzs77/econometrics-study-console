@@ -27,7 +27,7 @@ import { EViewsTableCard } from './common/EViewsTableCard';
 import { StylusOverlay } from './common/StylusOverlay';
 import { ClayQuestionNav } from './common/ClayQuestionNav';
 import { ChapterSelect } from './common/ChapterSelect';
-import { SourceSelect, SourceFilter } from './common/SourceSelect';
+import { SourceSelect, SourceFilter, getSourceBadgeClasses } from './common/SourceSelect';
 import {
   PracticePaperView,
   stripLeadingQuestionNumber,
@@ -1280,12 +1280,16 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
           </span>
         ) : (
           <>
+            <span>{chapterTitleOverride || getChapterTitle(chapterId)}</span>
             {sourceText && (
-              <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-amber-500/12 text-amber-800 dark:text-amber-300">
+              <span
+                className={`px-1.5 py-0.5 rounded text-[11px] font-semibold ${getSourceBadgeClasses(
+                  meta?.sourceCategory
+                )}`}
+              >
                 {sourceText}
               </span>
             )}
-            <span>{chapterTitleOverride || getChapterTitle(chapterId)}</span>
           </>
         )}
       </div>

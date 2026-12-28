@@ -509,3 +509,62 @@ flowchart LR
 - `npx tsx tests/verifyPracticeUI.tsx`：退出码 `0`（全部 7 类题型单题/整卷与防剧透 SSR 校验通过）
 - `npm run build`：退出码 `0`（`5.00s`）
 - `npm run deploy`：发布至 GitHub Pages（线上以实际部署输出为准）
+
+
+---
+
+## 第 6 轮 [2026-12-28 20:15]：题卡顶部改为「先章节、再分色来源徽章」并清理 37 处冗余前缀
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+用户上传两张截图（`老师题库 · 第1章第6题  第一章 绪论` 及题干中的 `【总题库第1章】`），提出 3 项具体改进：
+1. 题卡顶部元信息顺序调整为**先章节，再来源**；
+2. **不同来源使用不同颜色**区分（覆盖题卡顶部徽章与来源筛选下拉菜单）；
+3. 清理题干与标题中冗余的 `【总题库第N章】`、`【勘误修正·总题库第1章第6题】` 前缀。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- [`src/components/common/SourceSelect.tsx`](file:///e:/workspace/econometrics-study-console/src/components/common/SourceSelect.tsx)：导出 `SOURCE_BADGE_CLASSES` 与 `getSourceBadgeClasses()`，统一四类来源浅/深色配色，并在下拉选项左侧增加对应色点、激活按钮同步着色：
+  - `past_exam`（历年真题）：玫瑰红（`rose`）
+  - `prof_bank`（老师题库）：靛蓝（`indigo`）
+  - `case_study`（老师案例）：翡翠绿（`emerald`）
+  - `textbook_core`（教材核心）：琥珀金（`amber`）
+- [`src/components/PracticeCanvas.tsx`](file:///e:/workspace/econometrics-study-console/src/components/PracticeCanvas.tsx) 与 [`src/components/PracticePaperView.tsx`](file:///e:/workspace/econometrics-study-console/src/components/PracticePaperView.tsx)：`renderQuestionMetaTop()` 与 `renderMetaHeader()` 均改为**先显示章节名，再显示按来源着色的徽章**。
+- [`src/data/examData.ts`](file:///e:/workspace/econometrics-study-console/src/data/examData.ts)：清除 33 处题干开头前缀（含 `【勘误修正·总题库第1章第6题】`）与 4 处简答题 `title` 中的 `【总题库第N章】`，合计 **37** 处；第 1 章第 6 题（内生变量）的 `sourceLabel` 更新为 `老师题库 · 第1章第6题（勘误修正）`。
+- [`tests/verifyData.ts`](file:///e:/workspace/econometrics-study-console/tests/verifyData.ts)：新增全题库零 `【总题库…】` / `【勘误修正…】` 前缀断言。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **遗漏位置**：首次仅匹配 `stem:` 开头清理了 32 处（含手动替换第 7 题共 33 处），全量复扫发现简答题 `title` 中还有 4 处 `【总题库第N章】`，已一并清除至 `remaining=0`。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    SrcMap["SourceSelect.tsx<br/>SOURCE_BADGE_CLASSES"] --> FilterUI["来源筛选下拉<br/>(色点 + 激活态同色)"]
+    SrcMap --> SingleCard["PracticeCanvas<br/>renderQuestionMetaTop"]
+    SrcMap --> PaperCard["PracticePaperView<br/>renderMetaHeader"]
+    SingleCard --> Layout["展示顺序: 章节名 → 彩色来源徽章"]
+    PaperCard --> Layout
+```
+
+**图 1 机制解析**：把四类来源的 Tailwind 语义色表收口在 `SourceSelect.tsx` 并导出工具函数，使筛选菜单、单题卡片和整卷视图共用一套颜色映射，避免出现不同位置配色不一致或后续改色遗漏。
+
+```mermaid
+flowchart LR
+    Raw["原题库数据<br/>stem/title 混杂【总题库第N章】"] --> Clean["清洗脚本去除 37 处前缀<br/>(33 stem + 4 short title)"]
+    Clean --> Check["verifyData.ts 回归断言<br/>hits === 0"]
+    Clean --> Render["干净题干 1. 题目主干<br/>(来源仅在顶部彩色徽章呈现)"]
+```
+
+**图 2 机制解析**：将来源元数据从题干正文彻底剥离后，题干本身只保留考试语义文本，配合顶部「章节 → 彩色来源徽章」与考场防剧透开关，既提升刷题扫读效率，也保证开启考场模式时不会从题干前缀泄露题目出处。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 四类来源配色在浅色暖纸和暗色主题下均具备明确边框与文字对比度；
+- 全量 238 道专项题中 `【总题库` 与 `【勘误修正` 冗余前缀从 `37` 处降至 `0` 处；
+- 离线汇总 [`docs/计量经济学_期末复习全书汇总.md`](file:///e:/workspace/econometrics-study-console/docs/计量经济学_期末复习全书汇总.md) 同步重新导出（`276,256` bytes，`4,810` 行）。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- `npx tsc --noEmit`：退出码 `0`
+- `npx tsx scripts/export_review_md.ts`：PASS（`276,256` bytes，`4,810` 行，`0` 错误）
+- `npx tsx tests/verifyData.ts`：退出码 `0`（含零冗余前缀回归断言）
+- `npx tsx tests/verifyPracticeUI.tsx`：退出码 `0`
+- `npm run build`：退出码 `0`（`5.48s`，产物 `index-CW4r8XXc.js`）
+- `npm run deploy`：发布至 GitHub Pages（具体提交与 HTTP 校验见终端输出）

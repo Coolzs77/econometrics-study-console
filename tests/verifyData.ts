@@ -167,6 +167,19 @@ assert(
   'Ch 1 endogenous variable single-choice erratum corrected to A',
   ch1EndoQ ? `id=${ch1EndoQ.id}, correctKey=${ch1EndoQ.correctKey}` : 'Question not found'
 );
+const redundantBankTagHits = [
+  ...singleChoiceQuestions.map((q) => q.stem),
+  ...multiChoiceQuestions.map((q) => q.stem),
+  ...fillInQuestions.map((q) => q.stem),
+  ...calculationQuestions.map((q) => `${q.title} ${q.question}`),
+  ...shortAnswerQuestions.map((q) => `${q.title} ${q.question}`),
+  ...essayQuestions.map((q) => `${q.title} ${q.question}`),
+].filter((txt) => /【(?:总题库|勘误修正)/.test(txt));
+assert(
+  redundantBankTagHits.length === 0,
+  'Zero redundant 【总题库…】 / 【勘误修正…】 prefixes in question titles or stems',
+  `hits=${redundantBankTagHits.length}`
+);
 
 assert(multiChoiceQuestions.length === 38, 'Multi-choice count is 38', `Got ${multiChoiceQuestions.length}`);
 assert(multiChoiceQuestions.every((q, i) => q.id === i + 1), 'Multi-choice IDs strictly continuous 1..38');
