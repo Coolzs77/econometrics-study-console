@@ -436,25 +436,42 @@ html[data-dark="true"] .ans-block, html.dark .ans-block { background-color: #2a1
   .katex-display, .formula-center, .eviews-wrap, .formula-card { overflow: visible !important; }
 }
 
-
-/* ==================== 轻量化覆层手写批注层（Stylus Overlay v2.0） ==================== */
+/* ==================== 纯矢量 SVG 覆层手写批注层（Stylus Overlay v2.1） ==================== */
 .sec-shell, .doc-shell { position: relative; }
-.hb-stylus-canvas {
+.hb-stylus-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
   pointer-events: none;
   z-index: 40;
-  border-radius: inherit;
 }
-.hb-stylus-canvas.active {
+.hb-stylus-svg.idle-empty {
+  display: none;
+}
+.hb-stylus-svg.active {
+  display: block;
   pointer-events: auto;
   touch-action: none;
   cursor: crosshair;
 }
-.hb-stylus-canvas.active.eraser {
+.hb-stylus-svg.active.eraser {
   cursor: cell;
+}
+.hb-stylus-svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.hb-stylus-svg path.hb-hl {
+  mix-blend-mode: multiply;
+}
+html[data-dark="true"] .hb-stylus-svg path.hb-hl,
+html.dark .hb-stylus-svg path.hb-hl {
+  mix-blend-mode: screen;
 }
 .hb-stylus-fab {
   position: fixed;

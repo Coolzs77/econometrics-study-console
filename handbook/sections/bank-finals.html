@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>2019–2023 期末真题 · 计量经济学讲义</title>
+<title>2019–2020 与 2022–2023 期末真题 · 计量经济学讲义</title>
 <link rel="stylesheet" href="../handbook-section.css" />
 </head>
 <body>
   <div class="sec-wrap">
     <article class="sec-shell" id="sec-shell">
       <div class="sec-eyebrow">
-        <span class="sec-eyebrow-group">第三卷 · 复习与真题库</span>
-        <span class="sec-eyebrow-idx">14 / 15</span>
+        <span class="sec-eyebrow-group">第三卷 复习与真题</span>
+        <span class="sec-eyebrow-idx">15 / 15</span>
       </div>
       <div class="sec-body">
 <div class="vol3-scope">
@@ -325,8 +325,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </div>
       </div>
       <nav class="sec-nav" aria-label="章节翻页">
-        <button type="button" class="sec-nav-btn prev" data-nav-section="bank-quizzes"><span class="sec-nav-label">← 上一节</span><span class="sec-nav-title">复习题一 + 试题一至九</span></button>
-        <button type="button" class="sec-nav-btn next" data-nav-section="cases"><span class="sec-nav-label">下一节 →</span><span class="sec-nav-title">老师精选 5 大计量案例</span></button>
+        <button type="button" class="sec-nav-btn prev" data-nav-section="bank-quizzes"><span class="sec-nav-label">← 上一节</span><span class="sec-nav-title">第二部分 复习题与试题一至九</span></button>
+        <div style="flex:0 1 48%;"></div>
       </nav>
     </article>
   </div>
@@ -400,6 +400,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 (function() {
   const TARGET_EL = document.getElementById('sec-shell') || document.getElementById('doc-shell');
   if (!TARGET_EL) return;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
   const STORAGE_KEY = 'econ_stylus_v1:handbook:' + "bank-finals";
   const COLORS = ['#dc2626', '#2563eb', '#059669', '#d97706', '#1e293b'];
   const MAX_STROKES = 600;
@@ -409,6 +410,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   let tool = 'pen'; // 'pen' | 'pen-med' | 'highlighter' | 'eraser'
   let color = COLORS[0];
   let drawing = null;
+  let activePathEl = null;
   let activePointerId = null;
 
   try {
@@ -419,12 +421,13 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     }
   } catch (_) {}
 
-  // Create overlay canvas inside sec-shell / doc-shell
-  const canvas = document.createElement('canvas');
-  canvas.className = 'hb-stylus-canvas';
-  canvas.setAttribute('aria-hidden', 'true');
-  TARGET_EL.appendChild(canvas);
-  const ctx = canvas.getContext('2d');
+  // Create pure vector SVG overlay (zero backing store, zero height bloat)
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'hb-stylus-svg idle-empty');
+  svg.setAttribute('viewBox', '0 0 1000 1000');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  TARGET_EL.appendChild(svg);
 
   // Floating toggle button (hidden when bar is open)
   const fab = document.createElement('button');
@@ -453,94 +456,100 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   ].join('');
   document.body.appendChild(bar);
 
+  function pointsToPathD(pts) {
+    if (!pts || !pts.length) return '';
+    const p0 = pts[0];
+    const x0 = (p0[0] * 1000).toFixed(2);
+    const y0 = (p0[1] * 1000).toFixed(2);
+    if (pts.length === 1) {
+      return 'M ' + x0 + ' ' + y0 + ' L ' + (p0[0] * 1000 + 0.05).toFixed(2) + ' ' + (p0[1] * 1000 + 0.05).toFixed(2);
+    }
+    let d = 'M ' + x0 + ' ' + y0;
+    for (let i = 1; i < pts.length; i++) {
+      d += ' L ' + (pts[i][0] * 1000).toFixed(2) + ' ' + (pts[i][1] * 1000).toFixed(2);
+    }
+    return d;
+  }
+
+  function createStrokePath(s) {
+    const el = document.createElementNS(SVG_NS, 'path');
+    el.setAttribute('d', pointsToPathD(s.pts));
+    el.setAttribute('stroke', s.color || (s.tool === 'highlighter' ? '#d97706' : '#dc2626'));
+    el.setAttribute('stroke-width', String(s.width || (s.tool === 'highlighter' ? 16 : 2.2)));
+    if (s.tool === 'highlighter') {
+      el.setAttribute('stroke-opacity', '0.28');
+      el.setAttribute('class', 'hb-hl');
+    } else {
+      el.setAttribute('stroke-opacity', '0.92');
+    }
+    return el;
+  }
+
+  function syncVisibility() {
+    const hasInk = strokes.length > 0 || !!drawing;
+    svg.classList.toggle('idle-empty', !active && !hasInk);
+    svg.classList.toggle('active', active);
+    svg.classList.toggle('eraser', active && tool === 'eraser');
+    fab.classList.toggle('has-ink', strokes.length > 0);
+  }
+
   function saveStrokes() {
     try {
       if (strokes.length === 0) localStorage.removeItem(STORAGE_KEY);
       else localStorage.setItem(STORAGE_KEY, JSON.stringify(strokes.slice(-MAX_STROKES)));
     } catch (_) {}
-    fab.classList.toggle('has-ink', strokes.length > 0);
+    syncVisibility();
   }
 
-  function resizeAndDraw() {
-    const rect = TARGET_EL.getBoundingClientRect();
-    const w = Math.max(1, Math.round(TARGET_EL.scrollWidth || rect.width));
-    const h = Math.max(1, Math.round(TARGET_EL.scrollHeight || rect.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      canvas.style.width = w + 'px';
-      canvas.style.height = h + 'px';
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-
-    const drawList = drawing ? strokes.concat([drawing]) : strokes;
-    for (const s of drawList) {
+  function renderAll() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    for (let i = 0; i < strokes.length; i++) {
+      const s = strokes[i];
       if (!s || !Array.isArray(s.pts) || s.pts.length === 0) continue;
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      if (s.tool === 'highlighter') {
-        ctx.globalAlpha = 0.28;
-        ctx.strokeStyle = s.color || '#d97706';
-        ctx.lineWidth = s.width || 16;
-      } else {
-        ctx.globalAlpha = 0.92;
-        ctx.strokeStyle = s.color || '#dc2626';
-        ctx.lineWidth = s.width || 2.2;
-      }
-      ctx.beginPath();
-      const p0 = s.pts[0];
-      ctx.moveTo(p0[0] * w, p0[1] * h);
-      if (s.pts.length === 1) {
-        ctx.lineTo(p0[0] * w + 0.2, p0[1] * h + 0.2);
-      } else {
-        for (let i = 1; i < s.pts.length; i++) {
-          ctx.lineTo(s.pts[i][0] * w, s.pts[i][1] * h);
-        }
-      }
-      ctx.stroke();
-      ctx.restore();
+      svg.appendChild(createStrokePath(s));
     }
-    fab.classList.toggle('has-ink', strokes.length > 0);
+    if (drawing && drawing.pts && drawing.pts.length > 0) {
+      activePathEl = createStrokePath(drawing);
+      svg.appendChild(activePathEl);
+    } else {
+      activePathEl = null;
+    }
+    syncVisibility();
   }
 
   function setStylusActive(next, notifyParent) {
     active = !!next;
-    canvas.classList.toggle('active', active);
-    canvas.classList.toggle('eraser', active && tool === 'eraser');
     bar.classList.toggle('open', active);
     fab.style.display = active ? 'none' : 'inline-flex';
-    if (active) resizeAndDraw();
+    syncVisibility();
     if (notifyParent && window.parent && window.parent !== window) {
       try { window.parent.postMessage({ type: 'HANDBOOK_STYLUS_STATE', active }, '*'); } catch (_) {}
     }
   }
 
   function eraseNear(rx, ry) {
-    const rect = TARGET_EL.getBoundingClientRect();
-    const w = Math.max(1, TARGET_EL.scrollWidth || rect.width);
-    const h = Math.max(1, TARGET_EL.scrollHeight || rect.height);
-    const tol = 18;
+    const rect = svg.getBoundingClientRect();
+    const w = Math.max(1, rect.width);
+    const h = Math.max(1, rect.height);
+    const tolSq = 18 * 18;
     const before = strokes.length;
     strokes = strokes.filter((s) => {
       if (!s || !Array.isArray(s.pts)) return false;
       for (let i = 0; i < s.pts.length; i++) {
         const dx = (s.pts[i][0] - rx) * w;
         const dy = (s.pts[i][1] - ry) * h;
-        if (dx * dx + dy * dy <= tol * tol) return false;
+        if (dx * dx + dy * dy <= tolSq) return false;
       }
       return true;
     });
     if (strokes.length !== before) {
       saveStrokes();
-      resizeAndDraw();
+      renderAll();
     }
   }
 
   function getRelPoint(e) {
-    const rect = canvas.getBoundingClientRect();
+    const rect = svg.getBoundingClientRect();
     const w = Math.max(1, rect.width);
     const h = Math.max(1, rect.height);
     return [
@@ -549,10 +558,10 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     ];
   }
 
-  canvas.addEventListener('pointerdown', (e) => {
+  svg.addEventListener('pointerdown', (e) => {
     if (!active) return;
     e.preventDefault();
-    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    try { svg.setPointerCapture(e.pointerId); } catch (_) {}
     activePointerId = e.pointerId;
     const pt = getRelPoint(e);
     if (tool === 'eraser') {
@@ -561,10 +570,12 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     }
     const width = tool === 'highlighter' ? 16 : (tool === 'pen-med' ? 4.2 : 2.2);
     drawing = { tool: tool === 'highlighter' ? 'highlighter' : 'pen', color, width, pts: [pt] };
-    resizeAndDraw();
+    activePathEl = createStrokePath(drawing);
+    svg.appendChild(activePathEl);
+    syncVisibility();
   });
 
-  canvas.addEventListener('pointermove', (e) => {
+  svg.addEventListener('pointermove', (e) => {
     if (!active || activePointerId !== e.pointerId) return;
     e.preventDefault();
     const pt = getRelPoint(e);
@@ -572,31 +583,31 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       eraseNear(pt[0], pt[1]);
       return;
     }
-    if (!drawing) return;
+    if (!drawing || !activePathEl) return;
     drawing.pts.push(pt);
-    resizeAndDraw();
+    activePathEl.setAttribute('d', pointsToPathD(drawing.pts));
   });
 
   function finishStroke(e) {
     if (activePointerId !== e.pointerId) return;
     activePointerId = null;
-    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
     if (drawing && drawing.pts.length > 0) {
       strokes.push(drawing);
       drawing = null;
+      activePathEl = null;
       saveStrokes();
-      resizeAndDraw();
     }
   }
-  canvas.addEventListener('pointerup', finishStroke);
-  canvas.addEventListener('pointercancel', finishStroke);
+  svg.addEventListener('pointerup', finishStroke);
+  svg.addEventListener('pointercancel', finishStroke);
 
   fab.addEventListener('click', () => setStylusActive(true, true));
   bar.querySelectorAll('[data-st-tool]').forEach((btn) => {
     btn.addEventListener('click', () => {
       tool = btn.getAttribute('data-st-tool');
       bar.querySelectorAll('[data-st-tool]').forEach((b) => b.classList.toggle('active', b === btn));
-      canvas.classList.toggle('eraser', active && tool === 'eraser');
+      syncVisibility();
     });
   });
   bar.querySelectorAll('[data-st-color]').forEach((btn) => {
@@ -606,7 +617,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
       if (tool === 'eraser') {
         tool = 'pen';
         bar.querySelectorAll('[data-st-tool]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-st-tool') === 'pen'));
-        canvas.classList.remove('eraser');
+        syncVisibility();
       }
     });
   });
@@ -614,14 +625,14 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     if (strokes.length > 0) {
       strokes.pop();
       saveStrokes();
-      resizeAndDraw();
+      renderAll();
     }
   });
   bar.querySelector('[data-st-act="clear"]').addEventListener('click', () => {
     if (strokes.length > 0 && confirm('确定清空本页所有手写批注吗？')) {
       strokes = [];
       saveStrokes();
-      resizeAndDraw();
+      renderAll();
     }
   });
   bar.querySelector('[data-st-act="done"]').addEventListener('click', () => setStylusActive(false, true));
@@ -635,12 +646,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     }
   });
 
-  if ('ResizeObserver' in window) {
-    new ResizeObserver(() => resizeAndDraw()).observe(TARGET_EL);
-  }
-  window.addEventListener('resize', resizeAndDraw);
-  window.addEventListener('load', () => setTimeout(resizeAndDraw, 60));
-  setTimeout(resizeAndDraw, 120);
+  renderAll();
 })();
 </script>
 </body>
