@@ -7,8 +7,6 @@ import {
   CheckSquare,
   Square,
   EyeOff,
-  FileText,
-  LayoutList,
 } from 'lucide-react';
 import {
   TerminologyQuestion,
@@ -27,7 +25,7 @@ import { EViewsTableCard } from './common/EViewsTableCard';
 import { StylusOverlay } from './common/StylusOverlay';
 import { ClayQuestionNav } from './common/ClayQuestionNav';
 import { ChapterSelect } from './common/ChapterSelect';
-import { SourceSelect, SourceFilter, getSourceBadgeClasses } from './common/SourceSelect';
+import { SourceSelect, SourceFilter, getSourceTextClasses } from './common/SourceSelect';
 import {
   PracticePaperView,
   stripLeadingQuestionNumber,
@@ -1195,8 +1193,8 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
 
   const filterPills: { id: StatusFilter; label: string; count: number }[] = [
     { id: 'all', label: '全部', count: pillCounts.all },
-    { id: 'unmemorized', label: '未掌握', count: pillCounts.unmemorized },
-    { id: 'memorized', label: '已掌握', count: pillCounts.memorized },
+    { id: 'unmemorized', label: '未会', count: pillCounts.unmemorized },
+    { id: 'memorized', label: '已会', count: pillCounts.memorized },
     ...(activeTab === 'choice' || activeTab === 'multi'
       ? [{ id: 'wrong' as StatusFilter, label: '错题', count: pillCounts.wrong }]
       : []),
@@ -1282,13 +1280,16 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
           <>
             <span>{chapterTitleOverride || getChapterTitle(chapterId)}</span>
             {sourceText && (
-              <span
-                className={`px-1.5 py-0.5 rounded text-[11px] font-semibold ${getSourceBadgeClasses(
-                  meta?.sourceCategory
-                )}`}
-              >
-                {sourceText}
-              </span>
+              <>
+                <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                <span
+                  className={`text-[11px] font-semibold ${getSourceTextClasses(
+                    meta?.sourceCategory
+                  )}`}
+                >
+                  {sourceText}
+                </span>
+              </>
             )}
           </>
         )}
@@ -1362,9 +1363,9 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
             </div>
           </div>
 
-          {/* Compact Status Filter Pill Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1 flex-wrap">
+          {/* Compact Single-Row Status Filter & Controls Bar */}
+          <div className="flex items-center justify-between gap-1.5 flex-wrap xl:flex-nowrap">
+            <div className="flex items-center gap-1 shrink-0 whitespace-nowrap">
               {filterPills.map((pill) => {
                 const isActive = statusFilter === pill.id;
                 const isWrongPill = pill.id === 'wrong';
@@ -1373,14 +1374,14 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                     key={pill.id}
                     type="button"
                     onClick={() => setStatusFilter(pill.id)}
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border cursor-pointer clay-interactive clay-squash whitespace-nowrap ${
                       isActive
                         ? isWrongPill
-                          ? 'bg-rose-600 text-white border-rose-700'
-                          : 'bg-sky-600 text-white border-sky-700'
+                          ? 'bg-rose-600 text-white border-transparent'
+                          : 'bg-sky-600 text-white border-transparent'
                         : isWrongPill
-                        ? 'bg-transparent text-rose-600 dark:text-rose-400 border-rose-300/80 dark:border-rose-700/70 hover:bg-rose-50/70 dark:hover:bg-rose-950/30'
-                        : 'bg-transparent text-stone-600 dark:text-stone-400 border-stone-300/80 dark:border-stone-700/80 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300'
+                        ? 'bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-rose-600 dark:text-rose-400 border-stone-300/50 dark:border-stone-700/60'
+                        : 'bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-600 dark:text-stone-300 border-stone-300/50 dark:border-stone-700/60'
                     }`}
                   >
                     <span>{pill.label}</span>
@@ -1395,9 +1396,9 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                 );
               })}
             </div>
-            <div className="flex items-center gap-1.5 ml-auto flex-wrap">
+            <div className="flex items-center gap-1.5 ml-auto shrink-0 whitespace-nowrap">
               {normalizedQuery && (
-                <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                <span className="hidden 2xl:inline text-[11px] text-stone-500 dark:text-stone-400">
                   搜索: “{searchQuery.trim()}”
                 </span>
               )}
@@ -1407,7 +1408,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   onClick={handleClearAllChoiceAnswers}
                   aria-label="清空单选题作答记录"
                   title={`清空单选题作答记录（已作答 ${answeredChoiceCount} 题）`}
-                  className="h-6 w-6 rounded-full border border-stone-300/80 dark:border-stone-700/80 text-stone-500 dark:text-stone-400 hover:text-rose-600 hover:border-rose-400 dark:hover:text-rose-400 flex items-center justify-center transition cursor-pointer"
+                  className="h-6 w-6 rounded-full border border-stone-300/50 dark:border-stone-700/60 bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center clay-interactive clay-squash cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
@@ -1418,7 +1419,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   onClick={handleClearAllMultiAnswers}
                   aria-label="清空多选题作答记录"
                   title={`清空多选题作答记录（已作答 ${answeredMultiCount} 题）`}
-                  className="h-6 w-6 rounded-full border border-stone-300/80 dark:border-stone-700/80 text-stone-500 dark:text-stone-400 hover:text-rose-600 hover:border-rose-400 dark:hover:text-rose-400 flex items-center justify-center transition cursor-pointer"
+                  className="h-6 w-6 rounded-full border border-stone-300/50 dark:border-stone-700/60 bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center clay-interactive clay-squash cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
@@ -1427,49 +1428,48 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
               <div
                 role="group"
                 aria-label="练习视图模式"
-                className="inline-flex items-center rounded-full border border-[var(--paper-border,rgba(162,142,112,0.45))] p-0.5 bg-[var(--paper-surface,#fbf8f1)]/90 dark:bg-[#1c1917]/90 text-[11px] font-semibold"
+                className="inline-flex items-center rounded-full border border-stone-300/50 dark:border-stone-700/60 p-0.5 bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 clay-button-shadow text-[11px] font-semibold"
               >
                 <button
                   type="button"
                   aria-pressed={viewMode === 'single'}
                   onClick={() => handleChangeViewMode('single')}
-                  className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full transition cursor-pointer ${
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full transition cursor-pointer clay-squash whitespace-nowrap ${
                     viewMode === 'single'
-                      ? 'bg-sky-600 text-white'
+                      ? 'bg-sky-600 text-white clay-badge-shadow'
                       : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
                   }`}
                 >
-                  <FileText className="w-3 h-3" aria-hidden="true" />
-                  <span>单题</span>
+                  单题
                 </button>
                 <button
                   type="button"
                   aria-pressed={viewMode === 'paper'}
                   onClick={() => handleChangeViewMode('paper')}
-                  className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full transition cursor-pointer ${
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full transition cursor-pointer clay-squash whitespace-nowrap ${
                     viewMode === 'paper'
-                      ? 'bg-sky-600 text-white'
+                      ? 'bg-sky-600 text-white clay-badge-shadow'
                       : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
                   }`}
                 >
-                  <LayoutList className="w-3 h-3" aria-hidden="true" />
-                  <span>整卷</span>
+                  整卷
                 </button>
               </div>
               {/* Exam mode (anti-spoiler) */}
               <button
                 type="button"
                 aria-pressed={examMode}
+                aria-label="考场模式"
                 onClick={handleToggleExamMode}
                 title="考场模式：交卷或展开解析前隐藏题目来源与章节"
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border cursor-pointer clay-interactive clay-squash whitespace-nowrap ${
                   examMode
-                    ? 'bg-amber-600 text-white border-amber-700'
-                    : 'bg-transparent text-stone-600 dark:text-stone-400 border-stone-300/80 dark:border-stone-700/80 hover:border-amber-500/70'
+                    ? 'bg-amber-600 text-white border-transparent'
+                    : 'bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-600 dark:text-stone-300 border-stone-300/50 dark:border-stone-700/60'
                 }`}
               >
-                <EyeOff className="w-3 h-3" aria-hidden="true" />
-                <span>考场模式</span>
+                <EyeOff className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>考场</span>
               </button>
               <SourceSelect
                 selectedSource={sourceFilter}

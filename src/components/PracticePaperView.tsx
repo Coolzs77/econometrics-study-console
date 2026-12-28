@@ -23,7 +23,7 @@ import {
 import { MarkdownViewer, MathText } from './common/MarkdownViewer';
 import { EViewsTableCard } from './common/EViewsTableCard';
 import { StylusOverlay } from './common/StylusOverlay';
-import { getSourceBadgeClasses } from './common/SourceSelect';
+import { getSourceTextClasses } from './common/SourceSelect';
 import type { PracticeTab } from './PracticeCanvas';
 
 export function stripLeadingQuestionNumber(text: string): string {
@@ -202,9 +202,12 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
     return (
       <div className="flex flex-wrap items-center gap-2 pr-16 pb-2 mb-2.5 border-b border-dashed border-stone-300/70 dark:border-stone-700/70 text-[11px] text-stone-600 dark:text-stone-400">
         {chLabel && <span>{chLabel}</span>}
+        {chLabel && sourceText && (
+          <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+        )}
         {sourceText && (
           <span
-            className={`px-1.5 py-0.5 rounded font-semibold ${getSourceBadgeClasses(
+            className={`font-semibold ${getSourceTextClasses(
               item.sourceCategory
             )}`}
           >

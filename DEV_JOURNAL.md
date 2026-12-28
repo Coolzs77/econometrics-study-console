@@ -568,3 +568,62 @@ flowchart LR
 - `npx tsx tests/verifyPracticeUI.tsx`：退出码 `0`
 - `npm run build`：退出码 `0`（`5.48s`，产物 `index-CW4r8XXc.js`）
 - `npm run deploy`：发布至 GitHub Pages（具体提交与 HTTP 校验见终端输出）
+
+
+---
+
+## 第 7 轮 [2026-12-28 20:22]：去掉来源圆角框、统一粘土拟态悬浮交互与工具栏单行精简
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+用户上传 3 张截图提出三项视觉打磨：
+1. 题卡顶部的来源标签去掉周围圆角框，改为更轻量的纯分色文字；
+2. 顶部控件（状态胶囊、单题/整卷、考场、来源、章节）悬浮时去掉彩色描边，保持项目原有的粘土拟态立体浮起与按压弹性交互；
+3. 题型专项第二行筛选与控制栏精简文字，在宽屏双侧栏展开时稳定压缩在一行内展示完。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- [`src/index.css`](file:///e:/workspace/econometrics-study-console/src/index.css)：新增轻量 `.clay-interactive` 类（复用既有 `--clay-button-shadow` 与 `--clay-button-hover`），悬浮轻浮起 `translateY(-1px)`、按压弹性回缩（`prefers-reduced-motion` 下禁用位移）。
+- [`src/components/common/SourceSelect.tsx`](file:///e:/workspace/econometrics-study-console/src/components/common/SourceSelect.tsx)：新增并导出 `getSourceTextClasses()`（仅文字色，无背景/边框/圆角）；按钮文案精简为 `来源`（选中显示 `真题 / 题库 / 案例 / 教材`，下拉列表仍展示完整名称），移除彩色悬浮边框并接入 `clay-interactive clay-squash` 与 `clay-card-shadow`。
+- [`src/components/common/ChapterSelect.tsx`](file:///e:/workspace/econometrics-study-console/src/components/common/ChapterSelect.tsx)：`compact` 模式下按钮文案精简为 `章节` / `第N章`（下拉保留完整章节名），移除 `hover:border-sky-*` 并接入粘土拟态悬浮样式。
+- [`src/components/PracticeCanvas.tsx`](file:///e:/workspace/econometrics-study-console/src/components/PracticeCanvas.tsx) 与 [`src/components/PracticePaperView.tsx`](file:///e:/workspace/econometrics-study-console/src/components/PracticePaperView.tsx)：
+  - 题卡顶部改为 `章节 · 纯分色来源文字`（无圆角框）；
+  - 状态胶囊精简为 `全部 / 未会 / 已会 / 错题 / 收藏`，`单题 / 整卷` 去冗余图标，`考场模式` 按钮文案精简为 `考场`（保留 `aria-label` 与 `title`），全部移除彩色悬浮边并统一使用粘土拟态；
+  - 外层使用 `xl:flex-nowrap` 与 `whitespace-nowrap` 确保宽屏一行展示完整。
+- [`tests/verifyPracticeUI.tsx`](file:///e:/workspace/econometrics-study-console/tests/verifyPracticeUI.tsx)：同步更新精简文案断言。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：v2.1 初版第二行工具栏因 `未掌握` / `已掌握` / `考场模式` / `全部来源` / `全部章节` 及按钮图标较宽，在双侧栏展开的 `1440px` 视口下总宽超出中部栏宽 `776px`，被迫折成两行。
+- **解法**：精简触发文案但完整保留下拉项全称与 `title`/`aria-label`，实测 `rowScrollW === rowClientW === 776px`、`topDiffSrc=0`、`topDiffCh=1.5`、`topDiffExam=0`，严格单行无溢出。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    Tokens["index.css<br/>.clay-interactive<br/>(--clay-button-shadow / hover)"] --> Pills["状态胶囊<br/>全部/未会/已会/错题/收藏"]
+    Tokens --> Seg["单题 / 整卷 分段"]
+    Tokens --> Exam["考场 开关"]
+    Tokens --> Src["SourceSelect<br/>(来源/真题/题库/案例/教材)"]
+    Tokens --> Ch["ChapterSelect<br/>(章节/第N章)"]
+```
+
+**图 1 机制解析**：通过统一抽离 `.clay-interactive` 复用既有粘土阴影变量，使整条工具栏在悬浮与按压时呈现一致的立体反馈，彻底替代杂乱的彩色边框 hover。
+
+```mermaid
+flowchart LR
+    Meta["题卡顶部元信息 (pr-16)"] --> C["章节名<br/>(中性灰文字)"]
+    Meta --> Dot["· 分隔符"]
+    Meta --> S["纯分色来源文字 (无框/无底色)<br/>真题玫瑰红 / 题库靛蓝 / 案例翡翠绿 / 教材琥珀金"]
+```
+
+**图 2 机制解析**：去掉来源标签周围的圆角边框与底色后，题卡顶部保持「章节 · 来源」轻盈纸面印刷感，同时仍能通过文字颜色一眼辨别题目出处。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- `1440×900`（125% DPI、双侧栏展开）实测工具栏 `rowScrollW = 776 = rowClientW`，严格一行展示完整；
+- 全站无圆角框来源标签、无彩色描边悬浮；
+- 留存实机截图 [`docs/images/v21_practice_toolbar_clay_1440.png`](file:///e:/workspace/econometrics-study-console/docs/images/v21_practice_toolbar_clay_1440.png)。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- `npx tsc --noEmit`：退出码 `0`
+- `npx tsx tests/verifyPracticeUI.tsx`：退出码 `0`
+- `npm run build`：退出码 `0`（`5.33s`，产物 `index-CxVOkekY.js`）
+- Chrome 实测（`1440×900`、`deviceScaleFactor=1.25`）：`topDiffSrc=0`, `topDiffCh=1.5`, `topDiffExam=0`, `rowOverflow=false`, `overflowPage=false`
+- `npm run deploy`：发布至 GitHub Pages 并轮询验证 HTTP `200` 命中新产物

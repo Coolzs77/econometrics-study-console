@@ -6,13 +6,20 @@ export type SourceFilter = 'all' | QuestionSourceCategory;
 
 export const SOURCE_BADGE_CLASSES: Record<QuestionSourceCategory, string> = {
   past_exam:
-    'bg-rose-500/12 text-rose-700 dark:text-rose-300 border border-rose-500/25',
+    'bg-rose-500/12 text-rose-700 dark:text-rose-300',
   prof_bank:
-    'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25',
+    'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300',
   case_study:
-    'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25',
+    'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
   textbook_core:
-    'bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/25',
+    'bg-amber-500/12 text-amber-800 dark:text-amber-300',
+};
+
+export const SOURCE_TEXT_CLASSES: Record<QuestionSourceCategory, string> = {
+  past_exam: 'text-rose-700 dark:text-rose-300',
+  prof_bank: 'text-indigo-700 dark:text-indigo-300',
+  case_study: 'text-emerald-700 dark:text-emerald-300',
+  textbook_core: 'text-amber-700 dark:text-amber-300',
 };
 
 const SOURCE_DOT_CLASSES: Record<SourceFilter, string> = {
@@ -24,25 +31,32 @@ const SOURCE_DOT_CLASSES: Record<SourceFilter, string> = {
 };
 
 const SOURCE_ACTIVE_BUTTON_CLASSES: Record<QuestionSourceCategory, string> = {
-  past_exam: 'bg-rose-600 text-white border-rose-700',
-  prof_bank: 'bg-indigo-600 text-white border-indigo-700',
-  case_study: 'bg-emerald-600 text-white border-emerald-700',
-  textbook_core: 'bg-amber-600 text-white border-amber-700',
+  past_exam: 'bg-rose-600 text-white border-transparent',
+  prof_bank: 'bg-indigo-600 text-white border-transparent',
+  case_study: 'bg-emerald-600 text-white border-transparent',
+  textbook_core: 'bg-amber-600 text-white border-transparent',
 };
 
 export function getSourceBadgeClasses(category?: QuestionSourceCategory): string {
   if (!category) {
-    return 'bg-stone-500/10 text-stone-700 dark:text-stone-300 border border-stone-500/20';
+    return 'bg-stone-500/10 text-stone-700 dark:text-stone-300';
   }
   return SOURCE_BADGE_CLASSES[category];
 }
 
-const SOURCE_OPTIONS: { id: SourceFilter; label: string }[] = [
-  { id: 'all', label: '全部来源' },
-  { id: 'past_exam', label: QUESTION_SOURCE_LABELS.past_exam },
-  { id: 'prof_bank', label: QUESTION_SOURCE_LABELS.prof_bank },
-  { id: 'case_study', label: QUESTION_SOURCE_LABELS.case_study },
-  { id: 'textbook_core', label: QUESTION_SOURCE_LABELS.textbook_core },
+export function getSourceTextClasses(category?: QuestionSourceCategory): string {
+  if (!category) {
+    return 'text-stone-600 dark:text-stone-400';
+  }
+  return SOURCE_TEXT_CLASSES[category];
+}
+
+const SOURCE_OPTIONS: { id: SourceFilter; label: string; shortLabel: string }[] = [
+  { id: 'all', label: '全部来源', shortLabel: '来源' },
+  { id: 'past_exam', label: QUESTION_SOURCE_LABELS.past_exam, shortLabel: '真题' },
+  { id: 'prof_bank', label: QUESTION_SOURCE_LABELS.prof_bank, shortLabel: '题库' },
+  { id: 'case_study', label: QUESTION_SOURCE_LABELS.case_study, shortLabel: '案例' },
+  { id: 'textbook_core', label: QUESTION_SOURCE_LABELS.textbook_core, shortLabel: '教材' },
 ];
 
 export interface SourceSelectProps {
@@ -64,7 +78,8 @@ export const SourceSelect: React.FC<SourceSelectProps> = ({
     0,
     SOURCE_OPTIONS.findIndex((o) => o.id === selectedSource)
   );
-  const selectedLabel = SOURCE_OPTIONS[selectedIdx]?.label ?? '全部来源';
+  const selectedLabel = SOURCE_OPTIONS[selectedIdx]?.shortLabel ?? '来源';
+  const selectedFullLabel = SOURCE_OPTIONS[selectedIdx]?.label ?? '全部来源';
 
   useEffect(() => {
     if (!open) return;
@@ -110,11 +125,12 @@ export const SourceSelect: React.FC<SourceSelectProps> = ({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="筛选题目来源"
+        title={selectedFullLabel}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center justify-between gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border transition-colors cursor-pointer shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50 ${
+        className={`inline-flex items-center justify-between gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold border cursor-pointer clay-interactive clay-squash whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400/40 ${
           selectedSource !== 'all'
             ? SOURCE_ACTIVE_BUTTON_CLASSES[selectedSource]
-            : 'bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-700 dark:text-stone-200 border-[var(--paper-border,rgba(162,142,112,0.45))] hover:border-sky-500/70'
+            : 'bg-[var(--paper-surface,#fbf8f1)]/95 dark:bg-[#1c1917]/95 text-stone-700 dark:text-stone-200 border-stone-300/50 dark:border-stone-700/60'
         }`}
       >
         <Tag className="w-3 h-3 shrink-0 opacity-80" aria-hidden="true" />
@@ -131,7 +147,7 @@ export const SourceSelect: React.FC<SourceSelectProps> = ({
         <ul
           role="listbox"
           aria-label="题目来源列表"
-          className="absolute right-0 mt-1.5 z-40 w-40 rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-xl p-1 space-y-0.5"
+          className="absolute right-0 mt-1.5 z-40 w-40 rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-stone-300/50 dark:border-stone-700/60 clay-card-shadow p-1 space-y-0.5"
         >
           {SOURCE_OPTIONS.map((opt, idx) => {
             const isSelected = opt.id === selectedSource;

@@ -136,7 +136,7 @@ for (const { tab, badge, toggle } of tabs) {
   assert(html.includes('data-stylus-scope='), `PracticeCanvas [${tab}] mounts StylusOverlay`);
   assert(!html.includes('QuestionNoteModal') && !html.includes('小纸条'), `PracticeCanvas [${tab}] has zero legacy note modal text`);
   assert(!html.includes('全书速记') && !html.includes('速记 #'), `PracticeCanvas [${tab}] has zero 全书速记 / 速记 # references`);
-  assert(html.includes('全部来源') && html.includes('单题') && html.includes('整卷') && html.includes('考场模式'), `PracticeCanvas [${tab}] renders source filter, 单题/整卷 toggle & 考场模式 switch`);
+  assert(html.includes('aria-label="筛选题目来源"') && html.includes('来源') && html.includes('单题') && html.includes('整卷') && html.includes('考场'), `PracticeCanvas [${tab}] renders source filter, 单题/整卷 toggle & 考场 switch`);
   const firstLabel: Record<string, string | undefined> = {
     terms: terminologyList[0].sourceLabel,
     fill: fillInQuestions[0].sourceLabel,
