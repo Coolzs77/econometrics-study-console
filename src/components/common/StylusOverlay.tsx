@@ -33,6 +33,8 @@ export interface StylusOverlayProps {
   scopeKey: string;
   children: React.ReactNode;
   className?: string;
+  headerLeft?: React.ReactNode;
+  headerRightExtra?: React.ReactNode;
 }
 
 function renderStroke(
@@ -91,6 +93,8 @@ export const StylusOverlay: React.FC<StylusOverlayProps> = ({
   scopeKey,
   children,
   className = '',
+  headerLeft,
+  headerRightExtra,
 }) => {
   const [isActive, setIsActive] = useState(false);
   const [tool, setTool] = useState<StylusTool>('pen');
@@ -307,6 +311,26 @@ export const StylusOverlay: React.FC<StylusOverlayProps> = ({
   };
 
   const hasInk = strokes.length > 0;
+  const hasUnifiedHeader = headerLeft !== undefined || headerRightExtra !== undefined;
+
+  const collapsedToggleBtn = (
+    <button
+      type="button"
+      onClick={() => setIsActive(true)}
+      aria-label="开启手写批注"
+      title="开启手写批注（仅本地保存）"
+      className="paper-btn paper-btn-compact relative"
+    >
+      <PenTool className="w-3 h-3" aria-hidden="true" />
+      <span>批注</span>
+      {hasInk && (
+        <span
+          className="w-1.5 h-1.5 rounded-full bg-rose-500"
+          aria-label="已有手写笔迹"
+        />
+      )}
+    </button>
+  );
 
   return (
     <div
@@ -314,30 +338,151 @@ export const StylusOverlay: React.FC<StylusOverlayProps> = ({
       data-stylus-scope={scopeKey}
       className={`relative ${className}`}
     >
-      {/* Collapsed toggle button or active single-row toolbar */}
+      {/* Collapsed toggle button (unified L4 row when header slots provided) or active single-row toolbar */}
+      {hasUnifiedHeader ? (
+        <>
+          {isActive && (
+            <div
+              data-stylus-toolbar="true"
+              onClick={(e) => e.stopPropagation()}
+              className="sticky top-1 z-30 flex items-center justify-end gap-1 mb-1.5"
+            >
+              <div className="flex flex-wrap items-center gap-1 px-2 py-1 rounded-lg bg-[var(--paper-surface,#fbf8f1)]/96 dark:bg-[#1b1916]/96 backdrop-blur-md border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-sm text-[11px]">
+                {/* Pen */}
+                <button
+                  type="button"
+                  onClick={() => setTool('pen')}
+                  aria-pressed={tool === 'pen'}
+                  title="普通画笔"
+                  className={`h-6 px-1.5 rounded-md inline-flex items-center gap-1 font-semibold transition-colors cursor-pointer ${
+                    tool === 'pen'
+                      ? 'bg-teal-600 text-white'
+                      : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800'
+                  }`}
+                >
+                  <PenTool className="w-3 h-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">画笔</span>
+                </button>
+                {tool === 'pen' && (
+                  <div className="flex items-center gap-0.5 border-r border-[var(--paper-border)] pr-1 mr-0.5">
+                    {PEN_WIDTHS.map((w) => (
+                      <button
+                        key={w.value}
+                        type="button"
+                        onClick={() => setPenWidth(w.value)}
+                        aria-pressed={penWidth === w.value}
+                        title={`笔触：${w.label}`}
+                        className={`h-6 w-6 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
+                          penWidth === w.value
+                            ? 'bg-stone-800 dark:bg-stone-200 text-white dark:text-stone-900'
+                            : 'text-stone-500 hover:bg-stone-200/70 dark:hover:bg-stone-800'
+                        }`}
+                      >
+                        {w.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setTool('highlighter')}
+                  aria-pressed={tool === 'highlighter'}
+                  title="荧光高亮笔"
+                  className={`h-6 px-1.5 rounded-md inline-flex items-center gap-1 font-semibold transition-colors cursor-pointer ${
+                    tool === 'highlighter'
+                      ? 'bg-amber-500 text-white'
+                      : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800'
+                  }`}
+                >
+                  <Highlighter className="w-3 h-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">荧光</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTool('eraser')}
+                  aria-pressed={tool === 'eraser'}
+                  title="橡皮擦"
+                  className={`h-6 px-1.5 rounded-md inline-flex items-center gap-1 font-semibold transition-colors cursor-pointer ${
+                    tool === 'eraser'
+                      ? 'bg-rose-600 text-white'
+                      : 'text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800'
+                  }`}
+                >
+                  <Eraser className="w-3 h-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">橡皮</span>
+                </button>
+                {tool !== 'eraser' && (
+                  <div className="flex items-center gap-1 px-1 border-x border-[var(--paper-border)]">
+                    {INK_COLORS.map((c) => (
+                      <button
+                        key={c.hex}
+                        type="button"
+                        onClick={() => setColor(c.hex)}
+                        aria-label={c.label}
+                        title={c.label}
+                        style={{ backgroundColor: c.hex }}
+                        className={`w-3.5 h-3.5 rounded-full border border-black/20 transition-transform cursor-pointer ${
+                          color === c.hex ? 'scale-125 ring-2 ring-teal-500 ring-offset-1' : ''
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={handleUndo}
+                  disabled={history.length === 0}
+                  aria-label="撤销上一笔"
+                  title="撤销"
+                  className="h-6 w-6 rounded-md inline-flex items-center justify-center text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800 disabled:opacity-30 transition-colors cursor-pointer"
+                >
+                  <Undo2 className="w-3 h-3" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  disabled={strokes.length === 0}
+                  aria-label="清空批注"
+                  title="清空"
+                  className="h-6 px-1.5 rounded-md inline-flex items-center gap-0.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 disabled:opacity-30 font-semibold transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" aria-hidden="true" />
+                  <span className="hidden sm:inline">清空</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsActive(false)}
+                  aria-label="退出批注模式"
+                  title="退出批注"
+                  className="h-6 px-1.5 rounded-md inline-flex items-center gap-0.5 bg-stone-200/80 dark:bg-stone-800 text-stone-800 dark:text-stone-100 hover:bg-stone-300/80 dark:hover:bg-stone-700 font-semibold transition-colors cursor-pointer"
+                >
+                  <X className="w-3 h-3" aria-hidden="true" />
+                  <span>退出</span>
+                </button>
+              </div>
+            </div>
+          )}
+          <div
+            data-stylus-toolbar={isActive ? undefined : 'true'}
+            onClick={(e) => e.stopPropagation()}
+            className="relative z-20 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 min-h-[28px] pb-2 mb-3 border-b border-dashed border-stone-300/70 dark:border-stone-700/70"
+          >
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 text-xs text-stone-600 dark:text-stone-400">
+              {headerLeft}
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+              {headerRightExtra}
+              {!isActive && collapsedToggleBtn}
+            </div>
+          </div>
+        </>
+      ) : (
       <div
         data-stylus-toolbar="true"
         onClick={(e) => e.stopPropagation()}
         className={`flex items-center justify-end gap-1 mb-1.5 ${isActive ? 'sticky top-1 z-30' : 'relative z-20'}`}
       >
-        {!isActive ? (
-          <button
-            type="button"
-            onClick={() => setIsActive(true)}
-            aria-label="开启手写批注"
-            title="开启手写批注（仅本地保存）"
-            className="paper-btn paper-btn-compact relative"
-          >
-            <PenTool className="w-3 h-3" aria-hidden="true" />
-            <span>批注</span>
-            {hasInk && (
-              <span
-                className="w-1.5 h-1.5 rounded-full bg-rose-500"
-                aria-label="已有手写笔迹"
-              />
-            )}
-          </button>
-        ) : (
+        {!isActive ? collapsedToggleBtn : (
           <div className="flex flex-wrap items-center gap-1 px-2 py-1 rounded-lg bg-[var(--paper-surface,#fbf8f1)]/96 dark:bg-[#1b1916]/96 backdrop-blur-md border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-sm text-[11px]">
             {/* Pen */}
             <button
@@ -467,6 +612,7 @@ export const StylusOverlay: React.FC<StylusOverlayProps> = ({
           </div>
         )}
       </div>
+      )}
 
       {/* Content Slot */}
       <div className="relative z-10">{children}</div>

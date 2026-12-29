@@ -208,27 +208,27 @@ export const RecitationCanvas: React.FC<RecitationCanvasProps> = ({
 
       <div className="book-stage mt-1 mb-6">
         <article className={`book-page ${turnClass} p-4 sm:p-9 lg:px-11 lg:py-9`}>
-          <StylusOverlay scopeKey={`recitation:${currentQ.id}`}>
-          {/* Top Marginalia */}
-          <div className="book-marginalia flex flex-wrap items-center justify-between gap-2.5 pb-3 text-[0.82em] text-stone-600 dark:text-stone-400">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-bold text-stone-800 dark:text-stone-200">
-                {currentQ.chapterTitle}
-              </span>
-              {currentQ.isCore && (
-                <span className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400">
-                  <Zap className="w-3.5 h-3.5" />
-                  核心必背
+          <StylusOverlay
+            scopeKey={`recitation:${currentQ.id}`}
+            headerLeft={
+              <>
+                <span className="font-bold text-stone-800 dark:text-stone-200">
+                  {currentQ.chapterTitle}
                 </span>
-              )}
-            </div>
-
-            <div className="font-medium text-stone-600 dark:text-stone-400">
-              {currentQ.sectionTitle}
-            </div>
-          </div>
-
-          <h2 className="py-3 text-[1.06rem] font-semibold leading-relaxed text-slate-900 dark:text-white">
+                {currentQ.isCore && (
+                  <span className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400">
+                    <Zap className="w-3.5 h-3.5" aria-hidden="true" />
+                    核心必背
+                  </span>
+                )}
+                <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                <span className="font-medium text-stone-600 dark:text-stone-400">
+                  {currentQ.sectionTitle}
+                </span>
+              </>
+            }
+          >
+          <h2 className="py-2 text-[1.06rem] font-semibold leading-relaxed text-slate-900 dark:text-white">
             <span className="font-mono font-semibold mr-1.5 text-slate-700 dark:text-slate-300">{currentQ.id}.</span>
             <span>{stripTrailingPptTag(currentQ.title)}</span>
             {RECITATION_PPT_REFS[currentQ.id] && (

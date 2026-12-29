@@ -205,14 +205,15 @@ export const HomeworkCanvas: React.FC<HomeworkCanvasProps> = ({
 
       <div className="book-stage mt-1 mb-6">
         <article className={`book-page ${turnClass} p-4 sm:p-9 lg:px-11 lg:py-9`}>
-          <StylusOverlay scopeKey={`homework:${currentQ.id}`}>
-          <div className="book-marginalia flex flex-wrap items-center justify-between gap-2.5 pb-3 text-[0.82em] text-stone-600 dark:text-stone-400">
-            <span className="font-bold text-stone-800 dark:text-stone-200">
-              {currentQ.chapterTitle || '计量经济学'}
-            </span>
-          </div>
-
-          <div className="py-3 space-y-2.5">
+          <StylusOverlay
+            scopeKey={`homework:${currentQ.id}`}
+            headerLeft={
+              <span className="font-bold text-stone-800 dark:text-stone-200">
+                {currentQ.chapterTitle || '计量经济学'}
+              </span>
+            }
+          >
+          <div className="py-2 space-y-2.5">
             <h2 className="text-[1.02rem] font-semibold text-slate-900 dark:text-white flex items-baseline gap-2">
               <span className="font-mono text-teal-700 dark:text-teal-400">专题 #{currentQ.id}</span>
               {HOMEWORK_PPT_REFS[currentQ.id] && (

@@ -1258,7 +1258,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
     return cat || '综合论述专题';
   };
 
-  const renderQuestionMetaTop = (
+  const renderQuestionMetaInline = (
     chapterId: number,
     chapterTitleOverride?: string,
     meta?: {
@@ -1270,30 +1270,29 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   ) => {
     const hideMeta = examMode && !meta?.revealed;
     const sourceText = meta ? resolveSourceText(meta) : '';
+    if (hideMeta) {
+      return (
+        <span className="text-[11px] text-stone-400 dark:text-stone-500">
+          考场模式：交卷或展开解析后显示章节与来源
+        </span>
+      );
+    }
     return (
-      <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600 dark:text-stone-400 pr-16 pb-2 border-b border-dashed border-stone-300/60 dark:border-stone-700/60">
-        {hideMeta ? (
-          <span className="text-[11px] text-stone-400 dark:text-stone-500">
-            考场模式：交卷或展开解析后显示章节与来源
-          </span>
-        ) : (
+      <>
+        <span>{chapterTitleOverride || getChapterTitle(chapterId)}</span>
+        {sourceText && (
           <>
-            <span>{chapterTitleOverride || getChapterTitle(chapterId)}</span>
-            {sourceText && (
-              <>
-                <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
-                <span
-                  className={`text-[11px] font-semibold ${getSourceTextClasses(
-                    meta?.sourceCategory
-                  )}`}
-                >
-                  {sourceText}
-                </span>
-              </>
-            )}
+            <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+            <span
+              className={`text-[11px] font-semibold ${getSourceTextClasses(
+                meta?.sourceCategory
+              )}`}
+            >
+              {sourceText}
+            </span>
           </>
         )}
-      </div>
+      </>
     );
   };
 
@@ -1578,20 +1577,24 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                 }
                 className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between cursor-pointer select-none group`}
               >
-                <StylusOverlay scopeKey={`practice:terms:${currentTerm.id}`} className="flex-1 flex flex-col justify-between">
-                <div className="space-y-2.5">
-                  {renderQuestionMetaTop(currentTerm.chapterId, currentTerm.chapterTitle, {
-                    revealed: isFlipped,
-                    sourceCategory: currentTerm.sourceCategory,
-                    sourceLabel: currentTerm.sourceLabel,
-                    source: currentTerm.source,
-                  })}
-                  <div className="book-marginalia flex items-center justify-between text-xs text-stone-600 dark:text-stone-400">
-                    <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
-                      名词解释 #{currentTerm.id}
-                    </span>
-                  </div>
-                </div>
+                <StylusOverlay
+                  scopeKey={`practice:terms:${currentTerm.id}`}
+                  className="flex-1 flex flex-col justify-between"
+                  headerLeft={
+                    <>
+                      {renderQuestionMetaInline(currentTerm.chapterId, currentTerm.chapterTitle, {
+                        revealed: isFlipped,
+                        sourceCategory: currentTerm.sourceCategory,
+                        sourceLabel: currentTerm.sourceLabel,
+                        source: currentTerm.source,
+                      })}
+                      <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
+                        名词解释 #{currentTerm.id}
+                      </span>
+                    </>
+                  }
+                >
 
                 <div className="my-8 text-center">
                   {!isFlipped ? (
@@ -1699,30 +1702,37 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
 
           <div className="flex-1 overflow-y-auto px-3 py-2 md:px-6 md:py-3 flex flex-col items-center">
             <div className="book-stage w-full max-w-4xl mt-1 mb-6">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5`}>
-                <StylusOverlay scopeKey={`practice:choice:${currentChoice.id}`} className="flex-1 flex flex-col justify-between gap-5">
-                {/* Top Meta & Marginalia */}
-                <div className="space-y-2">
-                  {renderQuestionMetaTop(currentChoice.chapterId, undefined, {
-                    revealed: showChoiceExplanation,
-                    sourceCategory: currentChoice.sourceCategory,
-                    sourceLabel: currentChoice.sourceLabel,
-                  })}
-                  <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
-                    <div className="flex items-center gap-3">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-6 flex flex-col justify-between`}>
+                <StylusOverlay
+                  scopeKey={`practice:choice:${currentChoice.id}`}
+                  className="flex-1 flex flex-col justify-between"
+                  headerLeft={
+                    <>
+                      {renderQuestionMetaInline(currentChoice.chapterId, undefined, {
+                        revealed: showChoiceExplanation,
+                        sourceCategory: currentChoice.sourceCategory,
+                        sourceLabel: currentChoice.sourceLabel,
+                      })}
                       {!(examMode && !showChoiceExplanation) && CHOICE_PPT_REFS[currentChoice.id] && (
-                        <span className="font-mono text-stone-500 dark:text-stone-400">
-                          {CHOICE_PPT_REFS[currentChoice.id]}
-                        </span>
+                        <>
+                          <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                          <span className="font-mono text-stone-500 dark:text-stone-400">
+                            {CHOICE_PPT_REFS[currentChoice.id]}
+                          </span>
+                        </>
                       )}
                       {getEffectiveWrongCount(currentChoice) > 0 && (
-                        <span className="paper-wrong-inline">
-                          错 {getEffectiveWrongCount(currentChoice)} 次
-                        </span>
+                        <>
+                          <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                          <span className="paper-wrong-inline">
+                            错 {getEffectiveWrongCount(currentChoice)} 次
+                          </span>
+                        </>
                       )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {selectedOption !== null && (
+                    </>
+                  }
+                  headerRightExtra={
+                    selectedOption !== null ? (
                       <button
                         type="button"
                         onClick={() => {
@@ -1735,10 +1745,9 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                         <RotateCcw className="w-3 h-3" aria-hidden="true" />
                         <span>重做本题</span>
                       </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                    ) : null
+                  }
+                >
 
                 {/* Question Stem & Options */}
                 <div className="space-y-4">
@@ -1873,28 +1882,34 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
 
           <div className="flex-1 overflow-y-auto px-3 py-2 md:px-6 md:py-3 flex flex-col items-center">
             <div className="book-stage w-full max-w-4xl mt-1 mb-6">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5`}>
-                <StylusOverlay scopeKey={`practice:multi:${currentMulti.id}`} className="flex-1 flex flex-col justify-between gap-5">
-                {/* Top Meta & Marginalia */}
-                <div className="space-y-2">
-                  {renderQuestionMetaTop(currentMulti.chapterId, undefined, {
-                    revealed: showMultiExplanation,
-                    sourceCategory: currentMulti.sourceCategory,
-                    sourceLabel: currentMulti.sourceLabel,
-                    source: currentMulti.source,
-                  })}
-                  <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
-                    <div className="flex items-center gap-3 flex-wrap">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-6 flex flex-col justify-between`}>
+                <StylusOverlay
+                  scopeKey={`practice:multi:${currentMulti.id}`}
+                  className="flex-1 flex flex-col justify-between"
+                  headerLeft={
+                    <>
+                      {renderQuestionMetaInline(currentMulti.chapterId, undefined, {
+                        revealed: showMultiExplanation,
+                        sourceCategory: currentMulti.sourceCategory,
+                        sourceLabel: currentMulti.sourceLabel,
+                        source: currentMulti.source,
+                      })}
+                      <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
                       <span className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
                         多选 · 至少选一项后提交
                       </span>
                       {getEffectiveMultiWrongCount(currentMulti) > 0 && (
-                        <span className="paper-wrong-inline">
-                          错 {getEffectiveMultiWrongCount(currentMulti)} 次
-                        </span>
+                        <>
+                          <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                          <span className="paper-wrong-inline">
+                            错 {getEffectiveMultiWrongCount(currentMulti)} 次
+                          </span>
+                        </>
                       )}
-                    </div>
-                    {submittedMultiKeys && (
+                    </>
+                  }
+                  headerRightExtra={
+                    submittedMultiKeys ? (
                       <button
                         type="button"
                         onClick={() => {
@@ -1907,9 +1922,9 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                         <RotateCcw className="w-3 h-3" aria-hidden="true" />
                         <span>重做本题</span>
                       </button>
-                    )}
-                  </div>
-                </div>
+                    ) : null
+                  }
+                >
 
                 {/* Stem & Multi-Select Checkboxes */}
                 <div className="space-y-4">
@@ -2095,28 +2110,32 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
 
           <div className="flex-1 overflow-y-auto px-3 py-2 md:px-6 md:py-3 flex flex-col items-center">
             <div className="book-stage w-full max-w-4xl mt-1 mb-6">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5`}>
-                <StylusOverlay scopeKey={`practice:calc:${currentCalc.id}`} className="flex-1 flex flex-col justify-between gap-5">
-                {/* Top Meta & Marginalia */}
-                <div className="space-y-2">
-                  {renderQuestionMetaTop(currentCalc.chapterId, undefined, {
-                    revealed: showCalcAnswer,
-                    sourceCategory: currentCalc.sourceCategory,
-                    sourceLabel: currentCalc.sourceLabel,
-                  })}
-                  <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
-                    <div className="flex flex-wrap items-center gap-3">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-6 flex flex-col justify-between`}>
+                <StylusOverlay
+                  scopeKey={`practice:calc:${currentCalc.id}`}
+                  className="flex-1 flex flex-col justify-between"
+                  headerLeft={
+                    <>
+                      {renderQuestionMetaInline(currentCalc.chapterId, undefined, {
+                        revealed: showCalcAnswer,
+                        sourceCategory: currentCalc.sourceCategory,
+                        sourceLabel: currentCalc.sourceLabel,
+                      })}
+                      <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
                       <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
                         {currentCalc.totalPoints} 分
                       </span>
                       {!(examMode && !showCalcAnswer) && CALC_PPT_REFS[currentCalc.id] && (
-                        <span className="font-mono text-stone-500 dark:text-stone-400">
-                          {CALC_PPT_REFS[currentCalc.id]}
-                        </span>
+                        <>
+                          <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                          <span className="font-mono text-stone-500 dark:text-stone-400">
+                            {CALC_PPT_REFS[currentCalc.id]}
+                          </span>
+                        </>
                       )}
-                    </div>
-                  </div>
-                </div>
+                    </>
+                  }
+                >
 
                 {/* Question & Expandable Sample Answer / Rubric */}
                 <div className="space-y-4">
@@ -2269,24 +2288,27 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                 }
                 className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5 cursor-pointer select-none`}
               >
-                <StylusOverlay scopeKey={`practice:fill:${currentFill.id}`} className="flex-1 flex flex-col justify-between gap-5">
-                {/* Top Meta & Marginalia */}
-                <div className="space-y-2">
-                  {renderQuestionMetaTop(currentFill.chapterId, undefined, {
-                    revealed: showFillAnswer,
-                    sourceCategory: currentFill.sourceCategory,
-                    sourceLabel: currentFill.sourceLabel,
-                  })}
-                  <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
-                    <div className="flex items-center gap-3">
+                <StylusOverlay
+                  scopeKey={`practice:fill:${currentFill.id}`}
+                  className="flex-1 flex flex-col justify-between"
+                  headerLeft={
+                    <>
+                      {renderQuestionMetaInline(currentFill.chapterId, undefined, {
+                        revealed: showFillAnswer,
+                        sourceCategory: currentFill.sourceCategory,
+                        sourceLabel: currentFill.sourceLabel,
+                      })}
                       {!(examMode && !showFillAnswer) && FILL_PPT_REFS[currentFill.id] && (
-                        <span className="font-mono text-stone-500 dark:text-stone-400">
-                          {FILL_PPT_REFS[currentFill.id]}
-                        </span>
+                        <>
+                          <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                          <span className="font-mono text-stone-500 dark:text-stone-400">
+                            {FILL_PPT_REFS[currentFill.id]}
+                          </span>
+                        </>
                       )}
-                    </div>
-                  </div>
-                </div>
+                    </>
+                  }
+                >
 
                 {/* Stem & Answer */}
                 <div className="space-y-5 my-3">
@@ -2401,28 +2423,32 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
 
           <div className="flex-1 overflow-y-auto px-3 py-2 md:px-6 md:py-3 flex flex-col items-center">
             <div className="book-stage w-full max-w-4xl mt-1 mb-6">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5`}>
-                <StylusOverlay scopeKey={`practice:short:${currentShort.id}`} className="flex-1 flex flex-col justify-between gap-5">
-                {/* Top Meta & Marginalia */}
-                <div className="space-y-2">
-                  {renderQuestionMetaTop(currentShort.chapterId, undefined, {
-                    revealed: showShortAnswer,
-                    sourceCategory: currentShort.sourceCategory,
-                    sourceLabel: currentShort.sourceLabel,
-                  })}
-                  <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
-                    <div className="flex flex-wrap items-center gap-3">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-6 flex flex-col justify-between`}>
+                <StylusOverlay
+                  scopeKey={`practice:short:${currentShort.id}`}
+                  className="flex-1 flex flex-col justify-between"
+                  headerLeft={
+                    <>
+                      {renderQuestionMetaInline(currentShort.chapterId, undefined, {
+                        revealed: showShortAnswer,
+                        sourceCategory: currentShort.sourceCategory,
+                        sourceLabel: currentShort.sourceLabel,
+                      })}
+                      <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
                       <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
                         {currentShort.totalPoints ?? currentShort.points ?? 6} 分
                       </span>
                       {!(examMode && !showShortAnswer) && SHORT_PPT_REFS[currentShort.id] && (
-                        <span className="font-mono text-stone-500 dark:text-stone-400">
-                          {SHORT_PPT_REFS[currentShort.id]}
-                        </span>
+                        <>
+                          <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                          <span className="font-mono text-stone-500 dark:text-stone-400">
+                            {SHORT_PPT_REFS[currentShort.id]}
+                          </span>
+                        </>
                       )}
-                    </div>
-                  </div>
-                </div>
+                    </>
+                  }
+                >
 
                 {/* Question & Expandable Sample Answer / Rubric */}
                 <div className="space-y-4">
@@ -2566,31 +2592,38 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
 
           <div className="flex-1 overflow-y-auto px-3 py-2 md:px-6 md:py-3 flex flex-col items-center">
             <div className="book-stage w-full max-w-4xl mt-1 mb-6">
-              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-7 flex flex-col justify-between gap-5`}>
-                <StylusOverlay scopeKey={`practice:essay:${currentEssay.id}`} className="flex-1 flex flex-col justify-between gap-5">
-                {/* Top Meta & Marginalia */}
-                <div className="space-y-2">
-                  {renderQuestionMetaTop(currentEssay.chapterId || 1, currentEssay.chapterRange, {
-                    revealed: showEssayAnswer,
-                    sourceCategory: currentEssay.sourceCategory,
-                    sourceLabel: currentEssay.sourceLabel,
-                  })}
-                  <div className="book-marginalia flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
-                    <div className="flex flex-wrap items-center gap-3">
+              <article className={`book-page ${bookTurnClass} w-full min-h-[320px] px-6 py-5 sm:px-8 sm:py-6 flex flex-col justify-between`}>
+                <StylusOverlay
+                  scopeKey={`practice:essay:${currentEssay.id}`}
+                  className="flex-1 flex flex-col justify-between"
+                  headerLeft={
+                    <>
+                      {renderQuestionMetaInline(currentEssay.chapterId || 1, currentEssay.chapterRange, {
+                        revealed: showEssayAnswer,
+                        sourceCategory: currentEssay.sourceCategory,
+                        sourceLabel: currentEssay.sourceLabel,
+                      })}
+                      <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
                       <span className="font-mono font-bold text-amber-700 dark:text-amber-400">
                         {currentEssay.totalPoints ?? currentEssay.points ?? 20} 分
                       </span>
                       {!(examMode && !showEssayAnswer) && (
-                        <span>{formatEssayCategory(currentEssay.topicCategory)}</span>
+                        <>
+                          <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                          <span>{formatEssayCategory(currentEssay.topicCategory)}</span>
+                        </>
                       )}
                       {!(examMode && !showEssayAnswer) && ESSAY_PPT_REFS[currentEssay.id] && (
-                        <span className="font-mono text-stone-500 dark:text-stone-400">
-                          {ESSAY_PPT_REFS[currentEssay.id]}
-                        </span>
+                        <>
+                          <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
+                          <span className="font-mono text-stone-500 dark:text-stone-400">
+                            {ESSAY_PPT_REFS[currentEssay.id]}
+                          </span>
+                        </>
                       )}
-                    </div>
-                  </div>
-                </div>
+                    </>
+                  }
+                >
 
                 {/* Question & Expandable Sample Answer / Rubric */}
                 <div className="space-y-4">

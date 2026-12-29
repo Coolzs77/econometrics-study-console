@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-bg="grid">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《计量经济学》「重做本题」与「错 N 次」位置方案头脑风暴（L1–L6）</title>
+<style>
+  :root {
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+
+    /* animate skill curves & durations */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --dur-press: 130ms;
+    --dur-hover: 160ms;
+    --dur-reveal: 180ms;
+
+    /* Grid (default) */
+    --desk-bg: #eaedf2;
+    --desk-pattern: radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px);
+    --desk-size: 18px 18px;
+    --card-bg: #fbf9f3;
+    --card-border: rgba(148, 163, 184, 0.34);
+    --card-shadow: 0 4px 16px rgba(15, 23, 42, 0.055);
+    --panel-bg: rgba(255, 255, 255, 0.68);
+    --bar-bg: rgba(251, 249, 243, 0.90);
+    --ink: #1e293b;
+    --ink-2: #475569;
+    --muted: #64748b;
+    --divider: rgba(148, 163, 184, 0.38);
+
+    /* Semantic accents */
+    --blue: #0284c7;
+    --green: #059669;
+    --amber: #d97706;
+    --rose: #e11d48;
+    --rose-ink: #be123c;
+    --teal: #0f766e;
+    --indigo-ink: #4338ca;
+    --ok-bg: #15803d;
+    --ok-ink: #166534;
+    --err-bg: #be123c;
+    --err-ink: #9f1239;
+    --receipt-err-bg: rgba(225, 29, 72, 0.06);
+    --receipt-ok-bg: rgba(5, 150, 105, 0.06);
+
+    /* Scheme 1 tokens */
+    --pbtn-bg: #ffffff;
+    --pbtn-hover: #f3f1eb;
+    --pbtn-border: rgba(120, 113, 108, 0.24);
+    --pbtn-border-hover: rgba(120, 113, 108, 0.42);
+    --pbtn-shadow: inset 0 -1px 0 rgba(120, 113, 108, 0.08);
+  }
+
+  html[data-bg="ivory"] {
+    --desk-bg: #eae2d3;
+    --desk-pattern: repeating-linear-gradient(135deg, rgba(120, 100, 72, 0.04) 0 1px, transparent 1px 14px);
+    --desk-size: auto;
+    --card-bg: #f9f5eb;
+    --card-border: rgba(162, 142, 112, 0.38);
+    --panel-bg: rgba(249, 245, 235, 0.78);
+    --bar-bg: rgba(249, 245, 235, 0.92);
+    --ink: #2c261f; --ink-2: #574c3f; --muted: #786a59;
+    --divider: rgba(162, 142, 112, 0.42);
+    --pbtn-bg: #fffdf8; --pbtn-hover: #f1ece1;
+  }
+
+  html[data-bg="parchment"] {
+    --desk-bg: #e6d7ba;
+    --desk-pattern: repeating-linear-gradient(90deg, rgba(133, 94, 48, 0.035) 0 2px, transparent 2px 24px);
+    --desk-size: auto;
+    --card-bg: #f2e5c6;
+    --card-border: rgba(168, 134, 84, 0.42);
+    --panel-bg: rgba(242, 229, 198, 0.78);
+    --bar-bg: rgba(242, 229, 198, 0.92);
+    --ink: #342618; --ink-2: #5c462e; --muted: #7b6246;
+    --divider: rgba(168, 134, 84, 0.46);
+    --pbtn-bg: #faf2df; --pbtn-hover: #ebdcb8;
+  }
+
+  html[data-bg="dark"] {
+    --desk-bg: #111317;
+    --desk-pattern: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    --desk-size: 18px 18px;
+    --card-bg: #1b1d22;
+    --card-border: rgba(148, 163, 184, 0.20);
+    --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+    --panel-bg: rgba(27, 29, 34, 0.80);
+    --bar-bg: rgba(27, 29, 34, 0.94);
+    --ink: #f1f5f9; --ink-2: #cbd5e1; --muted: #94a3b8;
+    --divider: rgba(148, 163, 184, 0.22);
+    --rose-ink: #fb7185;
+    --teal: #5eead4;
+    --indigo-ink: #a5b4fc;
+    --ok-bg: #16a34a; --ok-ink: #86efac;
+    --err-bg: #e11d48; --err-ink: #fda4af;
+    --receipt-err-bg: rgba(225, 29, 72, 0.14);
+    --receipt-ok-bg: rgba(5, 150, 105, 0.14);
+    --pbtn-bg: #23262e; --pbtn-hover: #2c303a;
+    --pbtn-border: rgba(148, 163, 184, 0.22);
+    --pbtn-border-hover: rgba(148, 163, 184, 0.38);
+    --pbtn-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.32);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background-color: var(--desk-bg);
+    background-image: var(--desk-pattern);
+    background-size: var(--desk-size);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    line-height: 1.5;
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+  }
+
+  .wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 22px 48px;
+  }
+
+  /* Control header */
+  .top-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .top-panel h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .top-panel .sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .issue-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--divider);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .issue-strip strong { color: var(--ink); }
+  .ctrl-groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .ctrl-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Scheme 1 base buttons (strict 28px height, zero translateY lift) */
+  .paper-btn,
+  .paper-btn-icon,
+  .paper-link {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .paper-btn, .paper-btn-icon {
+    height: 28px;
+    border-radius: 8px;
+    background: var(--pbtn-bg);
+    border: 1px solid var(--pbtn-border);
+    box-shadow: var(--pbtn-shadow);
+    color: var(--ink-2);
+    transition:
+      background-color var(--dur-hover) var(--ease-out),
+      border-color var(--dur-hover) var(--ease-out),
+      color var(--dur-hover) var(--ease-out),
+      box-shadow var(--dur-press) var(--ease-out),
+      opacity var(--dur-reveal) var(--ease-out),
+      transform var(--dur-press) var(--ease-out);
+  }
+  .paper-btn { padding: 0 9px; gap: 4px; }
+  .paper-btn-compact { padding: 0 8px; gap: 4px; font-size: 11.5px; }
+  .paper-btn-icon { width: 28px; padding: 0; }
+  .paper-btn svg, .paper-btn-icon svg, .paper-link svg { width: 13.5px; height: 13.5px; flex-shrink: 0; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .paper-btn:hover:not(:disabled):not(.is-active),
+    .paper-btn-icon:hover:not(:disabled):not(.is-active) {
+      background: var(--pbtn-hover);
+      border-color: var(--pbtn-border-hover);
+      color: var(--ink);
+    }
+    .paper-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      opacity: 0.85;
+    }
+  }
+  .paper-btn:active:not(:disabled),
+  .paper-btn-icon:active:not(:disabled) { transform: scale(0.985); }
+  .paper-btn:disabled, .paper-btn-icon:disabled { opacity: 0.32; cursor: not-allowed; }
+  .paper-btn:focus-visible, .paper-btn-icon:focus-visible, .paper-link:focus-visible, .mcq-opt:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .paper-btn[data-tone="dark"].is-active { background: var(--ink); border-color: var(--ink); color: var(--card-bg); }
+  .paper-btn[data-tone="blue"].is-active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .paper-btn[data-tone="green"].is-active,
+  .paper-btn-icon[data-tone="green"].is-active { background: var(--green); border-color: var(--green); color: #fff; }
+  .paper-btn[data-tone="amber"].is-active { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .paper-btn[data-tone="rose"].is-active { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+  .paper-link {
+    height: 28px;
+    padding: 0 3px;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    transition: opacity var(--dur-hover) var(--ease-out);
+  }
+  .paper-link.is-teal { color: var(--teal); }
+  .paper-link.is-muted { color: var(--muted); }
+
+  /* 2-column comparison grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 980px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .scheme {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .scheme-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 10px;
+    padding: 0 2px;
+  }
+  .scheme-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    min-width: 28px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--ink);
+    color: var(--card-bg);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .rec {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--teal);
+  }
+  .scheme-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: 0 2px;
+  }
+
+  /* Mini ClayQuestionNav for L3 */
+  .mini-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--bar-bg);
+    border: 1px solid var(--card-border);
+  }
+  .mini-nav-grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .nav-spacer {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px dashed var(--divider);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* Physical paper card */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    border-radius: 12px;
+    padding: 14px 18px 13px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  /* Fixed-height rows guarantee stemTopDelta === 0 */
+  .stylus-row {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+  }
+  .meta-row {
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 7px;
+    margin-bottom: 10px;
+    border-bottom: 1px dashed var(--divider);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .meta-left {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+  .meta-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .src-indigo { color: var(--indigo-ink); font-weight: 600; }
+  .sep { color: var(--divider); user-select: none; }
+
+  .wrong-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--rose-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .wrong-inline::before {
+    content: "";
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 999px;
+    background: var(--rose);
+    flex-shrink: 0;
+  }
+  .wrong-stem-note {
+    margin-left: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--rose-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Fade slot without layout shift */
+  .reveal-slot {
+    transition: opacity var(--dur-reveal) var(--ease-out);
+  }
+  .reveal-slot[data-visible="false"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Question stem (exact exam prose) */
+  .stem-line {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--ink);
+    margin: 0 0 8px;
+  }
+  .stem-num {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--blue);
+    margin-right: 4px;
+  }
+
+  /* MCQ dashed rows (Scheme 1) */
+  .mcq-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .mcq-opt {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 4px;
+    border: 0;
+    border-bottom: 1px dashed var(--divider);
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .mcq-opt:last-child { border-bottom: 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .mcq-opt:hover { background: rgba(148, 163, 184, 0.08); }
+  }
+  .badge {
+    width: 21px;
+    height: 21px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--pbtn-border-hover);
+    color: var(--ink-2);
+    transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .mcq-opt[data-grade="correct"] { color: var(--ok-ink); font-weight: 600; }
+  .mcq-opt[data-grade="correct"] .badge { background: var(--ok-bg); border-color: var(--ok-bg); color: #fff; }
+  .mcq-opt[data-grade="wrong"] { color: var(--err-ink); }
+  .mcq-opt[data-grade="wrong"] .badge { background: var(--err-bg); border-color: var(--err-bg); color: #fff; }
+  .opt-mark { margin-left: auto; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+
+  /* L6 Receipt bar between options & explanation */
+  .receipt-bar {
+    margin-top: 10px;
+    padding: 6px 10px;
+    min-height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: opacity var(--dur-reveal) var(--ease-out), background-color var(--dur-reveal) var(--ease-out);
+  }
+  .receipt-bar[data-state="wrong"] { background: var(--receipt-err-bg); color: var(--err-ink); }
+  .receipt-bar[data-state="correct"] { background: var(--receipt-ok-bg); color: var(--ok-ink); }
+  .receipt-bar[data-state="idle"] { opacity: 0; pointer-events: none; padding: 0; min-height: 0; margin-top: 0; overflow: hidden; }
+
+  /* Explanation block */
+  .exp-box {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--divider);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    transition: opacity var(--dur-reveal) var(--ease-out);
+  }
+  .exp-box[data-open="false"] {
+    display: none;
+  }
+  .exp-head {
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .exp-title {
+    font-weight: 700;
+    color: var(--ok-ink);
+    font-size: 13px;
+  }
+  .exp-tail-actions {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Footer */
+  .card-foot {
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px dashed var(--divider);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 38px;
+  }
+  .foot-left, .foot-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Subtle spacer so L1/L2/L4/L5/L6 keep card tops visually aligned against L3 */
+  .foot-note {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-panel">
+    <div class="top-row">
+      <div>
+        <h1>「重做本题」与「• 错 N 次」位置方案对比（L1–L6）</h1>
+        <p class="sub">每张卡片均可直接点选项作答或点击重做，实测题干零跳动（<code>stemTopDelta === 0</code>）。默认展示答错 C 的状态，方便同时对比两处元素位置。</p>
+      </div>
+      <div class="ctrl-groups">
+        <div class="ctrl-group" role="group" aria-label="纸张背景">
+          <button class="paper-btn paper-btn-compact is-active" data-tone="dark" data-bg-btn="grid" type="button">方格</button>
+          <button class="paper-btn paper-btn-compact" data-tone="dark" data-bg-btn="ivory" type="button">道林</button>
+          <button class="paper-btn paper-btn-compact" data-tone="dark" data-bg-btn="parchment" type="button">羊皮纸</button>
+          <button class="paper-btn paper-btn-compact" data-tone="dark" data-bg-btn="dark" type="button">暗色</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="issue-strip">
+      <span><strong>现存问题：</strong>① 做完题后题干上方突然多出一整行（<code>• 错 N 次</code> + <code>重做本题</code>），题干被往下顶 ~32px；② 顶部叠了 3 行（<code>批注</code> / <code>章节·来源</code> / <code>错N次+重做</code>），读题前视线太碎。</span>
+      <div class="ctrl-groups" style="margin-left:auto;">
+        <div class="ctrl-group">
+          <span>历史错题：</span>
+          <button class="paper-btn paper-btn-compact" data-tone="rose" id="toggle-wrong" type="button">2 次</button>
+        </div>
+        <div class="ctrl-group">
+          <span>考场模式：</span>
+          <button class="paper-btn paper-btn-compact" data-tone="amber" id="toggle-exam" type="button">关闭</button>
+        </div>
+        <div class="ctrl-group">
+          <button class="paper-btn paper-btn-compact" id="btn-reset-all" type="button">全部重置未作答</button>
+          <button class="paper-btn paper-btn-compact" data-tone="blue" id="btn-fail-all" type="button">全部模拟答错 C</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="foot-note">
+    <span>原则不变：顶栏保留拟物，顶栏以下统一方案 1（<code>28px</code> 等高、<code>8px</code> 轻圆角、零位移悬停）。</span>
+    <span>选中后直接回复编号（如 <code>L1</code>、<code>L3</code>、<code>L4</code>），或组合微调（如 <code>L4 的顶行 + L6 的回执条</code>）。</span>
+  </div>
+</div>
+
+<script>
+  const CORRECT = 'B';
+  const OPTIONS = [
+    ['A', '1930 年世界计量经济学会成立'],
+    ['B', '1933 年《计量经济学》（Econometrica）会刊创刊'],
+    ['C', '1969 年诺贝尔经济学奖设立'],
+    ['D', '1926 年弗里希提出 Econometrics 一词'],
+  ];
+
+  const SCHEMES = [
+    {
+      id: 'L1',
+      title: '解析标题同行',
+      rec: '推荐 · 视线落点最自然',
+      desc: '顶部合并为单行「章节 · 来源 · 错 2 次」；答完后「重做本题」与「正确答案：【B】」同行靠右。',
+    },
+    {
+      id: 'L2',
+      title: '卡片底栏收口',
+      rec: '页脚对称 · 纸面最整洁',
+      desc: '顶部极简单行；「• 错 2 次」沉底栏左侧像纸面朱批，「重做本题」与「直达讲义」并列底栏右侧。',
+    },
+    {
+      id: 'L3',
+      title: '收归上方紧凑图标栏',
+      rec: '推荐 · 题卡内部零按钮',
+      desc: '「重做」变成上方导航栏的 28×28 图标按钮（未答禁用、答完亮起）；「• 错 2 次」并入顶部元信息行。',
+    },
+    {
+      id: 'L4',
+      title: '顶部单行全合一',
+      rec: '省掉整整 2 行顶距',
+      desc: '把「批注」也并入同一顶行：左「章节 · 来源 · 错 2 次」，右「重做本题 + 批注」并排，下面直接是题干。',
+    },
+    {
+      id: 'L5',
+      title: '题干行末朱批 + 解析尾轻链接',
+      rec: '完全去按钮化 · 最像纸质书',
+      desc: '「（历史错 2 次）」安静跟在题干句号后；读完解析在左下角提供无边框「清除作答并重做」，与「直达讲义」对称。',
+    },
+    {
+      id: 'L6',
+      title: '选项下方判分回执条',
+      rec: '反馈与操作一站聚合',
+      desc: '答完后在选项 D 下方、解析上方展开单行回执条：左侧结果与累计错次，右侧「重做本题」按钮。',
+    },
+  ];
+
+  const ICONS = {
+    redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+  };
+
+  let state = {
+    wrongBase: 2,
+    examMode: false,
+    picks: Object.fromEntries(SCHEMES.map((s) => [s.id, 'C'])),
+  };
+
+  function effectiveWrong(id) {
+    return state.wrongBase;
+  }
+
+  function renderMetaText(id, showWrongInMeta) {
+    const picked = state.picks[id];
+    const hideMeta = state.examMode && !picked;
+    const w = effectiveWrong(id);
+    const wrongHtml = showWrongInMeta && w > 0
+      ? `${hideMeta ? '' : '<span class="sep" aria-hidden="true">·</span>'}<span class="wrong-inline">错 ${w} 次</span>`
+      : '';
+    if (hideMeta) {
+      return `<span>考场模式：作答后显示章节与来源</span>${wrongHtml}`;
+    }
+    return `<span>第一章 绪论</span><span class="sep" aria-hidden="true">·</span><span class="src-indigo">老师题库 · 第1章</span>${wrongHtml}`;
+  }
+
+  function renderOptions(id) {
+    const picked = state.picks[id];
+    return OPTIONS.map(([k, text]) => {
+      const grade = picked ? (k === CORRECT ? 'correct' : k === picked ? 'wrong' : '') : '';
+      const mark = grade === 'correct' ? '✓' : grade === 'wrong' ? '×' : '';
+      return `
+        <button type="button" class="mcq-opt" data-scheme="${id}" data-opt="${k}" ${grade ? `data-grade="${grade}"` : ''}>
+          <span class="badge">${k}</span>
+          <span>${text}</span>
+          ${mark ? `<span class="opt-mark" aria-hidden="true">${mark}</span>` : ''}
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderCard(s) {
+    const id = s.id;
+    const picked = state.picks[id];
+    const isAnswered = Boolean(picked);
+    const isRight = picked === CORRECT;
+    const w = effectiveWrong(id);
+    const hideMeta = state.examMode && !isAnswered;
+
+    const topNav = id === 'L3'
+      ? `
+        <div class="mini-nav" aria-label="示意上方紧凑图标栏">
+          <div class="mini-nav-grp">
+            <button type="button" class="paper-btn-icon" title="上一题">${ICONS.prev}</button>
+            <button type="button" class="paper-btn paper-btn-compact" style="font-family:var(--font-mono);">1 / 82 ▾</button>
+            <button type="button" class="paper-btn-icon" title="下一题">${ICONS.next}</button>
+          </div>
+          <div class="mini-nav-grp">
+            <button type="button" class="paper-btn-icon" data-redo="${id}" ${isAnswered ? '' : 'disabled'} title="重做本题" aria-label="重做本题">${ICONS.redo}</button>
+            <button type="button" class="paper-btn-icon${isAnswered ? ' is-active' : ''}" data-tone="green" title="显示/隐藏解析">${ICONS.eye}</button>
+            <button type="button" class="paper-btn-icon" title="标记掌握">${ICONS.check}</button>
+            <button type="button" class="paper-btn-icon" title="收藏">${ICONS.star}</button>
+            <button type="button" class="paper-btn-icon" title="复制">${ICONS.copy}</button>
+          </div>
+        </div>
+      `
+      : '';
+
+    const stylusStandalone = id !== 'L4'
+      ? `<div class="stylus-row"><button type="button" class="paper-btn paper-btn-compact">${ICONS.pen} 批注</button></div>`
+      : '';
+
+    const metaRow = id === 'L4'
+      ? `
+        <div class="meta-row">
+          <div class="meta-left">${renderMetaText(id, true)}</div>
+          <div class="meta-right">
+            <button type="button" class="paper-btn paper-btn-compact reveal-slot" data-redo="${id}" data-visible="${isAnswered}">${ICONS.redo} 重做本题</button>
+            <button type="button" class="paper-btn paper-btn-compact">${ICONS.pen} 批注</button>
+          </div>
+        </div>
+      `
+      : `
+        <div class="meta-row">
+          <div class="meta-left">${renderMetaText(id, id === 'L1' || id === 'L3')}</div>
+        </div>
+      `;
+
+    const stemWrong = id === 'L5' && w > 0
+      ? `<span class="wrong-stem-note">（历史错 ${w} 次）</span>`
+      : '';
+
+    const receiptBar = id === 'L6'
+      ? `
+        <div class="receipt-bar" data-state="${!isAnswered ? 'idle' : isRight ? 'correct' : 'wrong'}">
+          <span>${isAnswered ? (isRight ? `✓ 回答正确 · 正解 ${CORRECT}` : `× 回答错误 · 正解 ${CORRECT}${w > 0 ? ` · 累计错 ${w} 次` : ''}`) : ''}</span>
+          ${isAnswered ? `<button type="button" class="paper-btn paper-btn-compact" data-redo="${id}">${ICONS.redo} 重做本题</button>` : ''}
+        </div>
+      `
+      : '';
+
+    const expHeadRight = id === 'L1'
+      ? `<button type="button" class="paper-btn paper-btn-compact" data-redo="${id}">${ICONS.redo} 重做本题</button>`
+      : '';
+
+    const expTailLeft = id === 'L5'
+      ? `<button type="button" class="paper-link is-muted" data-redo="${id}">${ICONS.redo} 清除作答并重做</button>`
+      : '<span></span>';
+
+    const footLeft = id === 'L2' && w > 0
+      ? `<span class="wrong-inline">错 ${w} 次</span>`
+      : '<span></span>';
+
+    const footRedo = id === 'L2'
+      ? `<button type="button" class="paper-btn paper-btn-compact reveal-slot" data-redo="${id}" data-visible="${isAnswered}">${ICONS.redo} 重做本题</button>`
+      : '';
+
+    const handbookLink = hideMeta
+      ? ''
+      : `<button type="button" class="paper-link is-teal">${ICONS.book} 直达讲义</button>`;
+
+    const showFoot = !(id === 'L5' && isAnswered) || !hideMeta;
+
+    return `
+      <section class="scheme" data-card="${id}">
+        <div class="scheme-head">
+          <div class="scheme-title">
+            <span class="code">${id}</span>
+            <span>${s.title}</span>
+            <span class="rec">${s.rec}</span>
+          </div>
+        </div>
+        <p class="scheme-desc">${s.desc}</p>
+        ${topNav}
+        <article class="card">
+          ${stylusStandalone}
+          ${metaRow}
+          <p class="stem-line"><span class="stem-num">1.</span>计量经济学成为一门独立学科的标志是（ ）。${stemWrong}</p>
+          <div class="mcq-list">${renderOptions(id)}</div>
+          ${receiptBar}
+          <div class="exp-box" data-open="${isAnswered}">
+            <div class="exp-head">
+              <span class="exp-title">正确答案：【${CORRECT}】</span>
+              ${expHeadRight}
+            </div>
+            <div>1933 年创刊《Econometrica》标志着计量经济学作为独立学科正式诞生。</div>
+            ${id === 'L5' ? `<div class="exp-tail-actions">${expTailLeft}${handbookLink}</div>` : ''}
+          </div>
+          ${id === 'L5' && isAnswered ? '' : (showFoot ? `
+            <div class="card-foot">
+              <div class="foot-left">${footLeft}</div>
+              <div class="foot-right">${footRedo}${handbookLink}</div>
+            </div>
+          ` : '')}
+        </article>
+      </section>
+    `;
+  }
+
+  function render() {
+    document.getElementById('grid').innerHTML = SCHEMES.map(renderCard).join('');
+    const wBtn = document.getElementById('toggle-wrong');
+    wBtn.textContent = `${state.wrongBase} 次`;
+    wBtn.classList.toggle('is-active', state.wrongBase > 0);
+    const eBtn = document.getElementById('toggle-exam');
+    eBtn.textContent = state.examMode ? '开启' : '关闭';
+    eBtn.classList.toggle('is-active', state.examMode);
+  }
+
+  document.getElementById('grid').addEventListener('click', (e) => {
+    const opt = e.target.closest('[data-opt]');
+    if (opt) {
+      state.picks[opt.dataset.scheme] = opt.dataset.opt;
+      render();
+      return;
+    }
+    const redo = e.target.closest('[data-redo]');
+    if (redo && !redo.disabled) {
+      state.picks[redo.dataset.redo] = null;
+      render();
+    }
+  });
+
+  document.querySelectorAll('[data-bg-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.documentElement.dataset.bg = btn.dataset.bgBtn;
+      document.querySelectorAll('[data-bg-btn]').forEach((b) => b.classList.toggle('is-active', b === btn));
+    });
+  });
+
+  document.getElementById('toggle-wrong').addEventListener('click', () => {
+    state.wrongBase = state.wrongBase > 0 ? 0 : 2;
+    render();
+  });
+
+  document.getElementById('toggle-exam').addEventListener('click', () => {
+    state.examMode = !state.examMode;
+    render();
+  });
+
+  document.getElementById('btn-reset-all').addEventListener('click', () => {
+    SCHEMES.forEach((s) => { state.picks[s.id] = null; });
+    render();
+  });
+
+  document.getElementById('btn-fail-all').addEventListener('click', () => {
+    SCHEMES.forEach((s) => { state.picks[s.id] = 'C'; });
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

@@ -735,3 +735,69 @@ flowchart TB
 - `node verify_suite.mjs`：`82 PASSED, 0 FAILED`
 - `npm run build`：退出码 `0`（`4.69s`，产物 `index-EMrc7EFR.js` / `index-GseSU6g0.css`）
 - Chrome 双端验收：桌面端 Recitation / Homework / Practice / Handbook 与 `375×812` 手机端全部通过，零 `console.error`、零 `pageerror`。
+
+
+---
+
+## 第 9 轮 [2026-12-29 12:22]：L4 顶部单行全合一题卡头（消除题干跳动与 3 行堆叠）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户反馈：做完选择题后，题干上方会动态插入一行（`• 错 N 次` + `重做本题`），把题干往下顶，且卡片顶部叠了 `批注` / `章节·来源` / `错N次+重做` 三行，视觉分散。
+- 设计 6 套位置对比方案（[redo_and_wrong_layout_preview.html](file:///e:/workspace/econometrics-study-console/docs/redo_and_wrong_layout_preview.html) / [redo_layout_6_reference.png](file:///e:/workspace/econometrics-study-console/docs/images/redo_layout_6_reference.png)）后，用户选定 **`L4`（顶部单行全合一）**：将 `章节 · 来源 · • 错 N 次` 放在顶行左侧，将 `重做本题` 与 `批注` 并排放在顶行右侧，虚线下直接是题干，答完或重做时题干位置零跳动。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- [StylusOverlay.tsx](file:///e:/workspace/econometrics-study-console/src/components/common/StylusOverlay.tsx)：
+  - 新增可选插槽 `headerLeft?: React.ReactNode` 与 `headerRightExtra?: React.ReactNode`；
+  - 传入任一插槽时渲染统一单行虚线头（`min-h-[28px] pb-2 mb-3 border-b border-dashed`，左侧信息流、右侧 `headerRightExtra` + `批注`）；批注激活时保持绘制工具条吸顶，同时保留下方上下文信息行；
+  - 未传入插槽时（如 `MockExamCanvas` 与独立单测）保持原有右上角 `批注` 按钮行为不变。
+- [PracticeCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/PracticeCanvas.tsx)：
+  - 将原 `renderQuestionMetaTop` 重构为内联片段 `renderQuestionMetaInline`（去除独立边框与 `pr-16`）；
+  - 全部 7 个题型统一接入 `StylusOverlay` 的 `headerLeft`；`choice` 与 `multi` 将 `• 错 N 次` 并入 `headerLeft` 末尾，将 `重做本题` 放入 `headerRightExtra` 与 `批注` 并排。
+- [PracticePaperView.tsx](file:///e:/workspace/econometrics-study-console/src/components/PracticePaperView.tsx)、[RecitationCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/RecitationCanvas.tsx)、[HomeworkCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/HomeworkCanvas.tsx)：
+  - 全部题卡统一迁移至 `StylusOverlay` 单行顶栏，消除原先独立 `.book-marginalia` 顶部占行。
+- [verifyPracticeUI.tsx](file:///e:/workspace/econometrics-study-console/tests/verifyPracticeUI.tsx)：新增 `choice` / `multi` 统一顶栏 SSR 断言，校验 `错 2 次`、`重做本题` 与 `批注` 同处一个 `[data-stylus-toolbar="true"]` 容器内。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：预览脚本首次测量 `stemLine.getBoundingClientRect().top` 时，`redoDelta` 出现非零偏移（`321.5px` 等与滚动条一致的数值）。
+- **根本原因 (RCA)**：`getBoundingClientRect().top` 为视口相对坐标，脚本内连续点击触发页面自动滚动改变了 `window.scrollY`，并非卡片内部排版跳动。
+- **具体解法**：改用卡片相对坐标 `stem.getBoundingClientRect().top - card.getBoundingClientRect().top` 测量，预览 6 套方案及正式构建 `PracticeCanvas` 均得到严格 `0px` 偏移（`73 -> 73 -> 73`）。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart TB
+    subgraph Old["改造前：3 行堆叠 (答题后题干下移 ~32px)"]
+        O1["第 1 行：批注 (独立右对齐)"]
+        O2["第 2 行：第一章 绪论 · 教材核心"]
+        O3["第 3 行：• 错 N 次  +  重做本题 (答题后动态插入)"]
+        O4["1. 题干..."]
+        O1 --> O2 --> O3 --> O4
+    end
+
+    subgraph New["改造后 L4：单行全合一 (答题/重做 Δy = 0px)"]
+        N1["统一顶行 (min-h 28px)：左「章节 · 来源 · • 错 N 次」 | 右「重做本题 + 批注」"]
+        N2["1. 题干..."]
+        N1 --> N2
+    end
+```
+
+**图 1 解析（题卡顶部信息架构对比）**：
+- 通过将 `StylusOverlay` 折叠态按钮升级为支持左右插槽的统一容器，把分散的 3 行收敛为 1 行，题干上方永久固定高度，消除答题瞬间的视觉下跳。
+
+```mermaid
+flowchart LR
+    Call["各视图题卡"] --> Check{"传入 headerLeft / headerRightExtra?"}
+    Check -->|是| Unified["渲染 L4 统一虚线顶行<br/>left + rightExtra + 批注"]
+    Check -->|否| Legacy["保持极简右上角 批注 按钮<br/>(兼容 MockExamCanvas / 独立调用)"]
+```
+
+**图 2 解析（StylusOverlay 向后兼容分支）**：
+- 新增可选插槽而不破坏原有默认渲染路径，保证模考卷子题块与既有单测无需强改。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- `1440×900`（`1.25 DPR`）桌面端单选/多选顶行高度均稳定在 `37px`（含 `8px` 底部虚线间距，`28px` 按钮严格齐平 `redoPenTopDiff = 0`、`wrongPenTopDiff = 0`）；
+- 留存实机截图：[v22_l4_practice_desktop.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_l4_practice_desktop.png)、[v22_l4_practice_mobile.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_l4_practice_mobile.png)。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- `npx tsc --noEmit`、`npx tsx tests/verifyData.ts`、`npx tsx tests/verifyHomeworkHierarchy.ts`、`npx tsx tests/verifyPracticeUI.tsx`、`node verify_suite.mjs`、`npm run build`：全部退出码 `0`（构建产物 `index-Bq7w6_0i.js` / `index-DmQUytjY.css`）；
+- Chrome 双端实测：`8/8 PASSED`（`stemBefore=73, stemAfterAns=73, stemAfterRedo=73`，`Mobile 375×812 docScrollW=375`，零 `console.error` / `pageerror`）。

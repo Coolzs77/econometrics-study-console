@@ -190,30 +190,30 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
   ) => {
     if (examMode && !revealed) {
       return (
-        <div className="pr-16 pb-2 mb-2.5 border-b border-dashed border-stone-300/60 dark:border-stone-700/60 text-[11px] text-stone-400 dark:text-stone-500">
+        <span className="text-[11px] text-stone-400 dark:text-stone-500">
           考场模式：交卷或展开解析后显示章节与来源
-        </div>
+        </span>
       );
     }
     const sourceText = resolveSourceText(item);
     const chLabel =
       item.chapterRange || item.chapterTitle || (item.chapterId ? getChapterTitle(item.chapterId) : '');
     return (
-      <div className="flex flex-wrap items-center gap-2 pr-16 pb-2 mb-2.5 border-b border-dashed border-stone-300/70 dark:border-stone-700/70 text-[11px] text-stone-600 dark:text-stone-400">
+      <>
         {chLabel && <span>{chLabel}</span>}
         {chLabel && sourceText && (
           <span className="text-stone-300 dark:text-stone-600 select-none" aria-hidden="true">·</span>
         )}
         {sourceText && (
           <span
-            className={`font-semibold ${getSourceTextClasses(
+            className={`text-[11px] font-semibold ${getSourceTextClasses(
               item.sourceCategory
             )}`}
           >
             {sourceText}
           </span>
         )}
-      </div>
+      </>
     );
   };
 
@@ -315,8 +315,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               const revealed = isItemRevealed(q.id);
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
-                  <StylusOverlay scopeKey={`practice:terms:${q.id}`}>
-                    {renderMetaHeader(q, revealed)}
+                  <StylusOverlay scopeKey={`practice:terms:${q.id}`} headerLeft={renderMetaHeader(q, revealed)}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="text-[1rem] font-semibold text-slate-900 dark:text-white leading-relaxed">
                         <span className="font-mono text-sky-700 dark:text-sky-400 mr-1.5">
@@ -348,8 +347,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               const revealed = isItemRevealed(q.id);
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
-                  <StylusOverlay scopeKey={`practice:fill:${q.id}`}>
-                    {renderMetaHeader(q, revealed)}
+                  <StylusOverlay scopeKey={`practice:fill:${q.id}`} headerLeft={renderMetaHeader(q, revealed)}>
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-teal-700 dark:text-teal-400 shrink-0">
                         {idx + 1}.
@@ -398,8 +396,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               const isCorrect = picked === q.correctKey;
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
-                  <StylusOverlay scopeKey={`practice:choice:${q.id}`}>
-                    {renderMetaHeader(q, paperGraded)}
+                  <StylusOverlay scopeKey={`practice:choice:${q.id}`} headerLeft={renderMetaHeader(q, paperGraded)}>
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-sky-700 dark:text-sky-400 shrink-0">
                         {idx + 1}.
@@ -473,8 +470,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               const exact = isMultiExact(q, picked);
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
-                  <StylusOverlay scopeKey={`practice:multi:${q.id}`}>
-                    {renderMetaHeader(q, paperGraded)}
+                  <StylusOverlay scopeKey={`practice:multi:${q.id}`} headerLeft={renderMetaHeader(q, paperGraded)}>
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-indigo-700 dark:text-indigo-400 shrink-0">
                         {idx + 1}.
@@ -553,8 +549,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               const revealed = isItemRevealed(q.id);
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
-                  <StylusOverlay scopeKey={`practice:calc:${q.id}`}>
-                    {renderMetaHeader(q, revealed)}
+                  <StylusOverlay scopeKey={`practice:calc:${q.id}`} headerLeft={renderMetaHeader(q, revealed)}>
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-teal-700 dark:text-teal-400 shrink-0">
                         {idx + 1}.
@@ -595,8 +590,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               const revealed = isItemRevealed(q.id);
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
-                  <StylusOverlay scopeKey={`practice:short:${q.id}`}>
-                    {renderMetaHeader(q, revealed)}
+                  <StylusOverlay scopeKey={`practice:short:${q.id}`} headerLeft={renderMetaHeader(q, revealed)}>
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-pink-700 dark:text-pink-400 shrink-0">
                         {idx + 1}.
@@ -637,8 +631,7 @@ export const PracticePaperView: React.FC<PracticePaperViewProps> = ({
               const revealed = isItemRevealed(q.id);
               return (
                 <article key={q.id} className="book-page px-5 py-4 sm:px-7 sm:py-5">
-                  <StylusOverlay scopeKey={`practice:essay:${q.id}`}>
-                    {renderMetaHeader(q, revealed)}
+                  <StylusOverlay scopeKey={`practice:essay:${q.id}`} headerLeft={renderMetaHeader(q, revealed)}>
                     <div className="flex items-start gap-1.5">
                       <span className="font-mono font-semibold text-[0.96rem] leading-[1.85] text-indigo-700 dark:text-indigo-400 shrink-0">
                         {idx + 1}.

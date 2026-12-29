@@ -493,6 +493,22 @@ assert(
     /<span>错题<\/span><span[^>]*>1<\/span>/.test(redoCorrectHtml),
   'PracticeCanvas displays borderless inline 错 2 次 indicator and counts historically wrong question as 1 in 错题'
 );
+const choiceToolbarMatch = redoCorrectHtml.match(/data-stylus-toolbar="true"[\s\S]*?<\/div><div class="relative z-10">/);
+assert(
+  Boolean(choiceToolbarMatch) &&
+    choiceToolbarMatch![0].includes('错 2 次') &&
+    choiceToolbarMatch![0].includes('重做本题') &&
+    choiceToolbarMatch![0].includes('批注'),
+  'PracticeCanvas [choice] L4 unified top toolbar wraps 错 2 次, 重做本题, and 批注 in one row'
+);
+const multiToolbarMatch = multiHtml.match(/data-stylus-toolbar="true"[\s\S]*?<\/div><div class="relative z-10">/);
+assert(
+  Boolean(multiToolbarMatch) &&
+    multiToolbarMatch![0].includes('错 2 次') &&
+    multiToolbarMatch![0].includes('重做本题') &&
+    multiToolbarMatch![0].includes('批注'),
+  'PracticeCanvas [multi] L4 unified top toolbar wraps 错 2 次, 重做本题, and 批注 in one row'
+);
 
 // 12b. RecitationCanvas default unmasked, filterPills ABOVE compactIcons nav, borderless handbook link
 const recHtml = renderToStaticMarkup(
