@@ -202,7 +202,7 @@ async function runTests() {
     const mdvSrc = readSrc('src/components/common/MarkdownViewer.tsx');
     assert(/\*\*/.test(mdvSrc) && mdvSrc.includes('MathText'), 'MarkdownViewer MathText handles **bold**');
 
-    // v2.1 handbook sections: vector SVG annotation layer, no canvas, page-number chain
+    // v2.2.1 handbook sections: Style 1 + two-tier formulas (plain ordinary + tight 1px hairline key, zero green formula cards)
     const hbCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-section.css'), 'utf-8');
     assert(
       hbCss.includes('.katex-base') &&
@@ -212,16 +212,23 @@ async function runTests() {
         hbCss.includes('.chapter-header') &&
         hbCss.includes('.hl-legend') &&
         hbCss.includes('.hl-bg-yellow') &&
+        hbCss.includes('.eq-plain') &&
+        hbCss.includes('.eq-key') &&
+        hbCss.includes('--hb-key-line') &&
+        !hbCss.includes('#f2fbf5') &&
+        !hbCss.includes('#15803d') &&
         hbCss.includes('table.spec-table'),
-      'handbook-section.css preserves KaTeX 0.19.1 and implements Style 1 tokens'
+      'handbook-section.css preserves KaTeX 0.19.1, Style 1 tokens, and two-tier formulas with zero green formula cards'
     );
     const legacyCssHits = ['.story-box', '.math-prep', '.proof-box', '.example-box', '.pitfall-box', '.math-box', '.volume-banner', '.pill-story', '.hl-y ', '.hl-r '].filter((s) => hbCss.includes(s));
     assert(legacyCssHits.length === 0, `handbook-section.css has zero legacy rainbow-box rules (${legacyCssHits.join(', ')})`);
 
     const hbDir = path.join(ROOT_DIR, 'public/handbook/sections');
     const expectedPages = { 'types.html': '11 / 15', 'cases.html': '12 / 15', 'bank-summary.html': '13 / 15', 'bank-quizzes.html': '14 / 15', 'bank-finals.html': '15 / 15' };
-    const legacyClsRe = /class="[^"]*\b(story-box|math-prep|proof-box|example-box|pitfall-box|math-box|volume-banner|pill-story|pill-prep|pill-proof|pill-example|pill-pitfall|hl-y|hl-r|legend-box)\b/;
+    const legacyClsRe = /class="[^"]*\b(story-box|math-prep|proof-box|example-box|pitfall-box|math-box|volume-banner|pill-story|pill-prep|pill-proof|pill-example|pill-pitfall|hl-y|hl-r|legend-box|formula-card)\b/;
     const hbIssues = [];
+    let totalEqPlain = 0;
+    let totalEqKey = 0;
     for (const f of fs.readdirSync(hbDir).filter((n) => n.endsWith('.html'))) {
       const html = fs.readFileSync(path.join(hbDir, f), 'utf-8');
       if (/<canvas|createElement\(['"]canvas['"]\)/.test(html)) hbIssues.push(`${f}: canvas`);
@@ -231,14 +238,21 @@ async function runTests() {
       if (legacyClsRe.test(html)) hbIssues.push(`${f}: legacy class`);
       if (!html.includes('class="chapter-header"')) hbIssues.push(`${f}: missing chapter-header`);
       if (!html.includes('class="hl-legend"')) hbIssues.push(`${f}: missing hl-legend`);
+      totalEqPlain += (html.match(/class="eq-plain"/g) || []).length;
+      totalEqKey += (html.match(/class="eq-key"/g) || []).length;
     }
-    assert(hbIssues.length === 0, `All 15 handbook sections use Style 1 + SVG layer, 0 legacy boxes, 0 canvas, page numbers aligned (${hbIssues.join('; ')})`);
+    assert(hbIssues.length === 0, `All 15 handbook sections use Style 1 + SVG layer, 0 legacy boxes, 0 green formula-card, page numbers aligned (${hbIssues.join('; ')})`);
+    assert(totalEqKey >= 15 && totalEqKey <= 30 && totalEqPlain > totalEqKey, `Two-tier formula split is selective (eq-key=${totalEqKey}, eq-plain=${totalEqPlain})`);
 
     const fullIdx = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/index.html'), 'utf-8');
     const fullBody = fullIdx.slice(fullIdx.indexOf('<body'), fullIdx.lastIndexOf('<script'));
     assert(
       fullIdx.includes('.katex-base') &&
         fullIdx.includes('0.19.1') &&
+        fullIdx.includes('.eq-key') &&
+        fullIdx.includes('.eq-plain') &&
+        !fullIdx.includes('#f2fbf5') &&
+        !fullIdx.includes('#15803d') &&
         fullIdx.includes('hb-stylus-svg') &&
         fullIdx.includes('econ_stylus_v1:') &&
         !/<canvas|createElement\(['"]canvas['"]\)/.test(fullIdx) &&
@@ -246,7 +260,7 @@ async function runTests() {
         !fullBody.includes('<span class="katex-error"') &&
         fullBody.includes('class="chapter-header"') &&
         fullBody.includes('class="hl-legend"'),
-      'Full-book public/handbook/index.html uses Style 1 + KaTeX 0.19.1 + SVG layer with 0 legacy boxes'
+      'Full-book public/handbook/index.html uses Style 1 + two-tier formulas + KaTeX 0.19.1 + SVG layer with 0 green/legacy boxes'
     );
     const reqAnchors = ['sec8_1', 'sec8_2', 'sec8_3', 'sec8_4', 'type1', 'type9', 'case1', 'case5', 'paper-2019', 'paper-2022', 'vol1-banner', 'vol2-banner', 'bank', 'cases-banner'];
     const missAnchors = reqAnchors.filter((a) => !fullBody.includes(`id="${a}"`));

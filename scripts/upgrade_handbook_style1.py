@@ -36,6 +36,7 @@ STYLE1_CSS = r"""
   --hb-ink: #1f2937;
   --hb-heading: #0f172a;
   --hb-muted: #64748b;
+  --hb-key-line: #475569;
   --hb-border: #cbd5e1;
   --hb-border-soft: #e2e8f0;
   --hb-surface: #f8fafc;
@@ -67,7 +68,8 @@ html[data-paper="kraft"] {
 }
 html[data-paper="grid"] {
   --hb-bg: #eceae2; --hb-page: #fbf9f3; --hb-ink: #242933; --hb-heading: #111827;
-  --hb-muted: #64748b; --hb-border: #d4d8de; --hb-border-soft: #e3e6ea;
+  --hb-muted: #64748b;
+  --hb-key-line: #475569; --hb-border: #d4d8de; --hb-border-soft: #e3e6ea;
   --hb-surface: #f3f1ea; --hb-accent: #1d4ed8; --hb-accent-soft: #e7eefb;
   --hb-paper-pattern:
     linear-gradient(to right, rgba(100,116,139,0.08) 1px, transparent 1px),
@@ -75,13 +77,15 @@ html[data-paper="grid"] {
 }
 html[data-paper="lined"] {
   --hb-bg: #efece3; --hb-page: #fcfaf3; --hb-ink: #23262e; --hb-heading: #111827;
-  --hb-muted: #64748b; --hb-border: #d8d5cc; --hb-border-soft: #e6e3da;
+  --hb-muted: #64748b;
+  --hb-key-line: #475569; --hb-border: #d8d5cc; --hb-border-soft: #e6e3da;
   --hb-surface: #f5f2ea; --hb-accent: #be123c; --hb-accent-soft: #fcebf0;
   --hb-paper-pattern: repeating-linear-gradient(to bottom, transparent 0px, transparent 29px, rgba(59,130,246,0.09) 29px, rgba(59,130,246,0.09) 30px);
 }
 html[data-paper="default"] {
   --hb-bg: #f4f6f9; --hb-page: #fcfcfd; --hb-ink: #1f2937; --hb-heading: #0f172a;
-  --hb-muted: #64748b; --hb-border: #cbd5e1; --hb-border-soft: #e2e8f0;
+  --hb-muted: #64748b;
+  --hb-key-line: #475569; --hb-border: #cbd5e1; --hb-border-soft: #e2e8f0;
   --hb-surface: #f8fafc; --hb-accent: #1d4ed8; --hb-accent-soft: #eff6ff;
 }
 
@@ -89,6 +93,7 @@ html[data-paper="default"] {
 html[data-dark="true"], html.dark {
   --hb-bg: #0f131a; --hb-page: #171c25; --hb-ink: #e2e8f0; --hb-heading: #f8fafc;
   --hb-muted: #94a3b8; --hb-border: #334155; --hb-border-soft: #263040;
+  --hb-key-line: #64748b;
   --hb-surface: #1e2532; --hb-accent: #60a5fa; --hb-accent-soft: #1e2f4a;
 }
 html[data-dark="true"][data-paper="ivory"], html.dark[data-paper="ivory"] { --hb-bg: #12110f; --hb-page: #191815; --hb-surface: #22201c; }
@@ -384,27 +389,56 @@ html[data-dark="true"] .tag-core, html.dark .tag-core {
   background: rgba(239, 68, 68, 0.24);
 }
 
-/* 公式卡（柔绿左线） */
+/* 两级公式排版（Scheme 1：普通公式素颜居中 + 仅重要必背公式套紧贴 1px 细框，零绿底） */
+.hl-eq-box-chip {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--hb-key-line);
+  border-radius: 3px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--hb-heading);
+  background: transparent;
+}
+.eq-plain,
 .formula-card {
-  background: #f2fbf5;
-  color: #0f172a;
-  border-left: 3.5px solid #15803d;
-  padding: 12px 18px;
   margin: 16px 0;
-  border-radius: 0 6px 6px 0;
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-align: center;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   page-break-inside: avoid;
   break-inside: avoid;
 }
-.formula-card .katex { color: #0f172a; }
-html[data-dark="true"] .formula-card, html.dark .formula-card {
-  background: rgba(21, 128, 61, 0.14);
-  color: #e2e8f0;
-  border-left-color: #4ade80;
+.eq-key {
+  width: fit-content;
+  max-width: 100%;
+  margin: 18px auto;
+  padding: 10px 22px;
+  border: 1px solid var(--hb-key-line);
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  page-break-inside: avoid;
+  break-inside: avoid;
 }
-html[data-dark="true"] .formula-card .katex, html.dark .formula-card .katex { color: #e2e8f0; }
+.eq-plain .katex-display,
+.eq-key .katex-display,
+.formula-card .katex-display {
+  margin: 0.25em 0;
+}
+.eq-plain .katex,
+.eq-key .katex,
+.formula-card .katex {
+  color: inherit;
+}
 
 /* 淡紫答案块 */
 .ans-block {
@@ -808,6 +842,7 @@ table.spec-table tbody tr:last-child td, table.data-table tbody tr:last-child td
   .sec-nav-btn { flex: 1 1 auto; }
   .sec-nav-btn.next { text-align: left; margin-left: 0; }
   .img-wrap img { max-width: 100%; }
+  .eq-key { width: 100%; padding: 10px 12px; }
   table.spec-table, table.data-table, .vol3-scope table:not(.eviews-table) { min-width: 380px; }
 }
 
@@ -825,8 +860,8 @@ table.spec-table tbody tr:last-child td, table.data-table tbody tr:last-child td
   .sec-shell, .doc-shell { padding: 0; max-width: none; border: none; border-radius: 0; box-shadow: none; background: #ffffff !important; }
   .sec-nav, .hb-stylus-fab, .hb-stylus-bar { display: none !important; }
   .hl-legend { background: #ffffff !important; }
-  .katex-display, .formula-center, .eviews-wrap, .formula-card, .ans-block, .table-wrap { overflow: visible !important; }
-  .formula-card, .example-item, .derivation { break-inside: avoid; }
+  .katex-display, .formula-center, .eviews-wrap, .eq-plain, .eq-key, .formula-card, .ans-block, .table-wrap { overflow: visible !important; }
+  .eq-plain, .eq-key, .formula-card, .example-item, .derivation { break-inside: avoid; }
 }
 
 /* ==================== 纯矢量 SVG 覆层手写批注层（Stylus Overlay v2.1） ==================== */
@@ -1212,7 +1247,7 @@ LEGEND_HTML = """<details class="hl-legend">
     <div class="hl-legend-item"><span class="hl-bg-yellow">明黄底</span> 必背结论 / 核心得分词</div>
     <div class="hl-legend-item"><span class="hl-bg-blue">天蓝底</span> 核心概念 / 模型与术语名</div>
     <div class="hl-legend-item"><span class="hl-bg-red">浅红底</span> 否定词 / 易错红线 / 原资料勘误</div>
-    <div class="hl-legend-item"><span class="hl-bg-green">柔绿底</span> 核心公式结论</div>
+    <div class="hl-legend-item"><span class="hl-eq-box-chip">细框公式</span> 核心必背公式（其余公式素颜居中）</div>
     <div class="hl-legend-item"><span class="hl-bg-purple">淡紫底</span> 例题答案与最终数值</div>
     <div class="hl-legend-item"><span class="hl-fg-blue">蓝色字</span> 估计方法 / 检验法与定理</div>
     <div class="hl-legend-item"><span class="hl-fg-teal">青绿字</span> 核心变量 / 统计量</div>
@@ -1227,7 +1262,7 @@ STYLE1_GUIDE_HTML = """<div class="style1-guide-list">
   <p>· <strong>克制边注</strong>（灰色左线）：生活案例、考场认题、数学补给与直觉拆解；</p>
   <p>· <strong>推导与套路</strong>（可折叠浅底块）：考试必背证明与分步解题流程；</p>
   <p>· <strong>避坑红线</strong>（细红左线）：高频否定词、陷阱与原资料勘误；</p>
-  <p>· <strong>公式卡与答案块</strong>（柔绿左线 / 淡紫左线）：核心结论公式与例题最终结果，十色语义高亮说明见上方折叠图例。</p>
+  <p>· <strong>公式分级</strong>（无绿底）：普通/推导公式完全素颜居中，仅少数核心必背公式套紧贴 <code>1px</code> 细框（类似 LaTeX <code>\boxed{}</code>）；例题最终结论使用淡紫左线答案块。</p>
 </div>"""
 
 SECTION_META = {
@@ -1324,7 +1359,7 @@ SECTION_META = {
     },
     "bank-quizzes": {
         "kicker": "第三卷 · 复习试题",
-        "lead": "收录《计量经济学》复习题一及试题一至试题九，完整保留纯矢量 EViews 表、公式卡与答案块。",
+        "lead": "收录《计量经济学》复习题一及试题一至试题九，完整保留纯矢量 EViews 表与答案块，公式统一为简洁素颜居中。",
         "marker": "第一部分 · 复习题与试题一至九",
         "highlight": False,
         "ch_num": "练",
@@ -1771,9 +1806,26 @@ def transform_sec_body_fragment(sec_id: str, raw_inner_html: str, is_full_book: 
                 break
 
     # Convert legacy boxes
-    # 1. .math-box -> .formula-card
-    for box in list(body.find_all("div", class_="math-box")):
-        box["class"] = ["formula-card"]
+    # 1. Two-tier formula classification:
+    #    - Ordinary formulas (.math-box / .formula-card) -> .eq-plain (zero bg, zero border)
+    #    - Only ~20 core must-memorize formulas -> .eq-key (tight 1px hairline frame, zero bg)
+    KEY_FORMULA_INDICES: dict[str, set[int]] = {
+        "ch2": {5, 8, 14, 19, 20, 22, 23},
+        "ch3": {3, 4, 5, 6, 7},
+        "ch5": {1},
+        "ch6": {2, 3},
+        "ch7": {0},
+        "ch8": {1, 4, 5},
+        "eviews": {0},
+    }
+    key_set = KEY_FORMULA_INDICES.get(sec_id, set())
+    eq_idx = 0
+    for box in list(body.find_all("div", class_=lambda c: c and ("math-box" in c.split() or "formula-card" in c.split()))):
+        if eq_idx in key_set:
+            box["class"] = ["eq-key"]
+        else:
+            box["class"] = ["eq-plain"]
+        eq_idx += 1
 
     # 2. .story-box -> aside.intuition-note
     for box in list(body.find_all("div", class_="story-box")):

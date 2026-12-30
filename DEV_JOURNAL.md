@@ -878,3 +878,67 @@ npm run build
 ```
 - 静态校验结果：`tsc=0`、`verifyData=97/97`、`verifyHomeworkHierarchy=9/9`、`verifyPracticeUI=0`、`verify_suite=86/86`、`vite build` 成功。
 - 实机截图凭证：[v22_console_handbook_1440.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_console_handbook_1440.png)、[v22_handbook_style1_ch1_1440.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_handbook_style1_ch1_1440.png)、[v22_handbook_style1_dark_1440.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_handbook_style1_dark_1440.png)、[v22_handbook_style1_mobile_375.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_handbook_style1_mobile_375.png)。
+
+
+---
+
+## 第 11 轮 [2026-12-30 12:35]：去除绿底公式并上线两级公式排版（Scheme 1 紧贴细框）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户反馈：绿色背景的 `.formula-card` 视觉上让人不适，并且不希望所有公式都被统一套框标记；要求公式风格更简单，**普通/推导中间公式保持素颜，只把少数重要必背公式标记区分出来**。
+- 先后制作两份 100% 离线对比网页：[handbook_7styles_preview.html](file:///e:/workspace/econometrics-study-console/docs/handbook_7styles_preview.html) 与两级公式对比页 [handbook_formula_tier_preview.html](file:///e:/workspace/econometrics-study-console/docs/handbook_formula_tier_preview.html)，用户选定 **方案 1（紧贴细框 — 类似 LaTeX `\boxed{}`）**。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- [upgrade_handbook_style1.py](file:///e:/workspace/econometrics-study-console/scripts/upgrade_handbook_style1.py)：
+  - 在 `STYLE1_CSS` 中新增 `--hb-key-line`（浅色 `#475569` / 暗色 `#64748b`），彻底移除 `#f2fbf5` 与 `#15803d` 绿底公式样式；
+  - 定义两级公式类名：`.eq-plain`（透明无框无底居中，用于普通式与推导步骤）和 `.eq-key`（`width: fit-content; max-width: 100%; padding: 10px 22px; border: 1px solid var(--hb-key-line); border-radius: 3px; background: transparent;`，移动端 `<= 720px` 自动回退 `width: 100%`）；
+  - 更新折叠图例项为 `<span class="hl-eq-box-chip">细框公式</span> 核心必背公式（其余公式素颜居中）`；
+  - 在转换逻辑中引入精确索引表 `KEY_FORMULA_INDICES`，从 `4a54df0` 原始讲义重跑生成：138 条公式中 **118 条为 `.eq-plain`、仅 20 条核心必背公式（14.5%）为 `.eq-key`**（`ch2`: 7、`ch3`: 5、`ch5`: 1、`ch6`: 2、`ch7`: 1、`ch8`: 3、`eviews`: 1）。
+- [verify_suite.mjs](file:///e:/workspace/econometrics-study-console/verify_suite.mjs)：新增断言禁止 `#f2fbf5` / `#15803d` / `.formula-card`，并校验 `15 <= eq-key <= 30` 且 `eq-plain > eq-key`。
+- [package.json](file:///e:/workspace/econometrics-study-console/package.json)、[README.md](file:///e:/workspace/econometrics-study-console/README.md)：升级至 `v2.2.1` 并更新截图与说明。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：初版 `upgrade_handbook_style1.py` 对 `4a54df0` 中的 `.math-box` 与 `.formula-card` 一视同仁全转为绿底 `.formula-card`，且 `ch2` 推导过程里多达 24 条公式全部带绿底竖条，重点淹没、视觉压迫感强。
+- **根本原因 (RCA)**：缺少“普通推导式”与“核心必背式”的语义分级。
+- **具体解法**：从 `4a54df0` 干净基线重跑，用 `KEY_FORMULA_INDICES` 只框出真正需背诵的闭式解、方差/协方差、检验统计量与黄金勾稽公式（20 条），其余 118 条全部去底去框。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    Src["基线讲义 4a54df0<br/>138 条公式（.math-box / .formula-card）"] --> Split{"是否在 KEY_FORMULA_INDICES?"}
+    Split -->|"是（20 条 / 14.5%）"| Key[".eq-key<br/>fit-content 紧贴 1px 细框<br/>零背景色"]
+    Split -->|"否（118 条 / 85.5%）"| Plain[".eq-plain<br/>无框无底无竖线<br/>纯居中公式"]
+```
+
+**图 1 解析（两级公式分级规则）**：
+- 把“区分重要性”从颜色噪音收敛到最小结构差异：大部分推导式彻底回归白纸居中排版，读者扫一眼就能定位出 14.5% 的细框必背式。
+
+```mermaid
+flowchart TB
+    Theme["纸张 / 暗色模式切换"] --> Var["CSS 变量 --hb-key-line<br/>亮色: #475569 / 暗色: #64748b"]
+    Var --> Box[".eq-key 透明底细框<br/>桌面 fit-content / 手机 100% 宽度"]
+    Var --> Chip[".hl-eq-box-chip 折叠图例徽标"]
+```
+
+**图 2 解析（明暗双模式变量同步）**：
+- 细框边框颜色统一走 `--hb-key-line`，自动适配 7 套纸张底色与暗色模式，不需要为每种主题单独写色值。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- `public/handbook/handbook-section.css` 与 `public/handbook/index.html` 中 `#f2fbf5` 与 `#15803d` 零残留；
+- 全部 15 节与 `index.html` 的 `.katex-base` 数量与 `4a54df0` 100% 一致；
+- 截图凭证：[v22_handbook_style1_ch2_1440.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_handbook_style1_ch2_1440.png)、[v22_handbook_style1_dark_1440.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_handbook_style1_dark_1440.png)。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+```powershell
+git checkout 4a54df0 -- public/handbook
+python scripts/upgrade_handbook_style1.py
+npx tsc --noEmit
+.\node_modules\.bin\tsx.cmd tests/verifyData.ts
+.\node_modules\.bin\tsx.cmd tests/verifyHomeworkHierarchy.ts
+.\node_modules\.bin\tsx.cmd tests/verifyPracticeUI.tsx
+node verify_suite.mjs
+npm run build
+```
+- 静态校验与构建全部退出码 `0`（`verifyData=97/97`、`verifyHomeworkHierarchy=9/9`、`verify_suite` 全通过、`vite build` 4.79s）；
+- Chrome 双端实测验证 `ch2.html`：`plainCount=17, keyCount=7, plainBg=rgba(0,0,0,0), keyBg=rgba(0,0,0,0), keyBorder=1px solid, greenCards=0`。
