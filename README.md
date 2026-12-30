@@ -1,6 +1,6 @@
 # 《计量经济学》期末复习控制台与全本高清讲义
 
-![Version](https://img.shields.io/badge/version-2.3.0-2563eb)
+![Version](https://img.shields.io/badge/version-2.3.1-2563eb)
 ![Updated](https://img.shields.io/badge/updated-2026--12--30-059669)
 ![Stack](https://img.shields.io/badge/React_18-Vite_6_%2B_TypeScript_%2B_KaTeX-0f766e)
 ![License](https://img.shields.io/badge/license-Private_Study-64748b)
@@ -99,6 +99,7 @@ npm run deploy
 
 | 版本 | 日期 | 变更摘要 |
 | :--- | :--- | :--- |
+| `v2.3.1` | 2026-12-30 | **彻底解绑讲义 5 套配色风格与顶部 7 套纸张质感 / 7 套阅读字体**：移除 `handbook-themes.css` 对 `--hb-bg` / `--hb-page` / `--hb-paper-pattern` / `--hb-font` / `font-family` 的覆盖，让 `data-paper`（7 纸张）与 `data-font`（7 字体）和 `data-hb-theme`（5 配色装饰：`hobonichi` 默认 / `washi` / `minimal` 红绿蓝三色 / `mildliner` / `classic10`）支持任意正交组合；在 `verify_suite.mjs` 新增防耦合断言并通过 Chrome 实测。 |
 | `v2.3.0` | 2026-12-30 | 全本讲义上线 **5 套可切换主题**（工具栏新增「主题」下拉按钮 + 独立新窗口悬浮钮，默认 `ほぼ日方格`）：完整还原图二 `hobonichi`（18px 暖米方格 + 砖红点缀 + 暖粉边注）与图一 `washi`（32px 横线纸 + 顶部条纹胶带 + 贴胶黄便利贴），升级 `minimal` 为严格红/绿/蓝三色学术风，并保留 `mildliner`（5色）与 `classic10`（10色 + 原版 7 纸张联动）；同步适配暗色模式、动态图例与打印洁白模式，保持 Scheme 1 两级紧贴细框公式与 375px 零溢出。 |
 | `v2.2.1` | 2026-12-30 | 根据阅读反馈彻底去除绿底 `.formula-card`，上线**两级公式排版（Scheme 1 紧贴细框）**：118 条普通/推导式保持 `.eq-plain` 无框无底素颜居中，仅精选 20 条核心必背公式（14.5%）套用 `.eq-key` 贴合公式宽度的 `1px` 细框（移动端自适应全宽），同步更新折叠图例、`verify_suite.mjs` 与双端 Chrome 实测。 |
 | `v2.2.0` | 2026-12-30 | 按最新 `course-study-console` 规范将全部 15 节分章讲义与整本 `index.html` 升级为 **Style 1（舒展纸感版 + 十色语义高亮法则）**：保留 KaTeX `0.19.1` 预渲染公式（全量零损耗）、7 套纸张/字体主题、暗色模式、纯矢量 EViews 表与纯矢量 `<svg>` 手写批注；移除所有旧版彩虹卡片与 `hl-y`/`hl-r`，补齐可折叠十色图例、`.sec-head` 无重复编号标题、`.intuition-note`/`.errata-note` 克制边注、可折叠推导块、三线学术表及第三章例题独立分区；巩固方案 1 活页文具控件与 L4 单行全合一题卡头；强化 `verify_suite.mjs` 并完成双端 Chrome 实测。 |

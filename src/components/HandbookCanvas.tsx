@@ -504,7 +504,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
                 className="paper-popover absolute right-0 mt-1.5 z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-2xl p-1.5 space-y-0.5"
               >
                 <div className="px-2 pt-1 pb-1 text-[10px] font-bold tracking-wide text-stone-500 dark:text-stone-400">
-                  选择讲义主题
+                  讲义配色风格（纸张与字体在顶部自由搭配）
                 </div>
                 {HANDBOOK_THEMES.map((theme) => {
                   const isSelected = theme.id === handbookTheme;

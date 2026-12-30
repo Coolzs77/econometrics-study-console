@@ -602,8 +602,8 @@ assert(
     handbookHtml.includes('打印') &&
     handbookHtml.includes('新窗口打开') &&
     handbookHtml.includes('aria-label="切换讲义主题"') &&
-    handbookHtml.includes('主题 · 方格'),
-  'HandbookCanvas renders sectioned iframe (sections/eviews.html), custom section dropdown, zero native <select>, 5-theme switcher (default 方格), stylus toggle, prev/next, full-book toggle, print & external link'
+    handbookHtml.includes('主题 · 手账'),
+  'HandbookCanvas renders sectioned iframe (sections/eviews.html), custom section dropdown, zero native <select>, 5-theme switcher (default 手账), stylus toggle, prev/next, full-book toggle, print & external link'
 );
 assert(
   DEFAULT_HANDBOOK_THEME === 'hobonichi' &&

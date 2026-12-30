@@ -86,13 +86,15 @@ async function runTests() {
   }
   assert(sectionErrors.length === 0, `All 15 handbook sections have 0 katex-error, 0 QuestionNoteModal, stylus layer, and 5-theme wiring (${sectionErrors.join(', ')})`);
   const themesCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-themes.css'), 'utf-8');
+  const themesCssNoPrint = themesCss.replace(/@media print\s*\{[\s\S]*$/m, '');
   assert(
     ['hobonichi', 'washi', 'minimal', 'mildliner'].every((t) => themesCss.includes(`data-hb-theme="${t}"`)) &&
       themesCss.includes('html[data-dark="true"][data-hb-theme="hobonichi"]') &&
       themesCss.includes('html[data-dark="true"][data-hb-theme="washi"]') &&
       themesCss.includes('html[data-dark="true"][data-hb-theme="minimal"]') &&
-      themesCss.includes('#1d4ed8') && themesCss.includes('#047857') && themesCss.includes('#b91c1c'),
-    'handbook-themes.css defines all themes, dark-mode overrides, and RGB minimal 3-color inks'
+      themesCss.includes('#1d4ed8') && themesCss.includes('#047857') && themesCss.includes('#b91c1c') &&
+      !/--hb-bg\s*:|--hb-page\s*:|--hb-paper-pattern\s*:|--hb-font\s*:|font-family\s*:/.test(themesCssNoPrint),
+    'handbook-themes.css defines all themes, dark-mode overrides, RGB minimal inks, and stays strictly decoupled from paper/font variables'
   );
   const fullIndexHtml = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/index.html'), 'utf-8');
   assert(

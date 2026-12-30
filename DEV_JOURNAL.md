@@ -1060,3 +1060,73 @@ stateDiagram-v2
   - 切换「整本」`index.html`：成功继承 `minimal`；切回 `hobonichi` + 暗色模式：`rgb(29, 26, 22)`、`data-dark="true"`；
   - 独立打开 `ch2.html`：`standalone FAB visible: True`、`SEVERE logs: []`；
   - 手机端 CDP `375×812`：`outer=[375, 375]`、`iframe=[331, 331]`。
+
+
+## 第 13 轮 [2026-12-30 13:58]：解绑讲义 5 套配色风格与顶部 7 纸张 / 7 字体（v2.3.1）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户反馈：上线 5 套讲义主题后，顶部原有的 **7 种纸张质感**（`data-paper`）和 **字体风格**（`data-font`）在讲义内失效。
+- 目标：将 **5 套配色/装饰风格（`data-hb-theme`）** 与 **7 套纸张（`data-paper`）**、**7 套字体（`data-font`）** 彻底解绑，实现三维度完全正交自由组合（7 × 7 × 5 = 245 种搭配）。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- 修改 [public/handbook/handbook-themes.css](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-themes.css)：
+  - 移除所有 `html[data-hb-theme="..."]`（含暗色）下的 `--hb-bg`、`--hb-page`、`--hb-ink`、`--hb-heading`、`--hb-muted`、`--hb-border`、`--hb-border-soft`、`--hb-surface`、`--hb-paper-pattern`、`--hb-paper-size` 覆盖；
+  - 移除 `.chapter-title` / `.sec-head` / `.sec-num` 上的 `font-family` 覆盖；
+  - 仅保留各风格的点缀色（`--hb-accent` / `--hb-accent-soft` / `--hb-key-line`）、边注/便利贴/胶带装饰、虚线分割与语义高亮色板，并将 `.sec-shell, .doc-shell` 背景统一交还 `var(--hb-page)`、`var(--hb-paper-pattern)` 及 `html[data-paper="lined"]` 的 `100% 30px`。
+- 更新 [src/data/handbookThemes.ts](file:///e:/workspace/econometrics-study-console/src/data/handbookThemes.ts)、[public/handbook/handbook-themes.js](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-themes.js) 与 [src/components/HandbookCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/HandbookCanvas.tsx)：文案明确为「讲义配色风格（纸张与字体在顶部自由搭配）」，默认按钮名更新为 `主题 · 手账`（`hobonichi`）。
+- 在 [verify_suite.mjs](file:///e:/workspace/econometrics-study-console/verify_suite.mjs) 新增防耦合正则门禁：非 `@media print` 区域严禁出现 `--hb-bg:`、`--hb-page:`、`--hb-paper-pattern:`、`--hb-font:` 与 `font-family:`。
+- 同步更新 [tests/verifyPracticeUI.tsx](file:///e:/workspace/econometrics-study-console/tests/verifyPracticeUI.tsx)、[package.json](file:///e:/workspace/econometrics-study-console/package.json)（`2.3.0` → `2.3.1`）与 [README.md](file:///e:/workspace/econometrics-study-console/README.md)。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：用户在顶部切换道林考卷、豆沙护眼、羊皮纸、康奈尔方格或横线稿纸时，讲义底色与纹路没有任何变化；`minimal` 主题也锁定了标题衬线字体。
+- **根本原因 (RCA)**：`v2.3.0` 在 `handbook-themes.css` 中使用了 `html[data-hb-theme="..."][data-paper]`（权重 `0,2,1`）强行覆盖了 `handbook-section.css` 中的 `html[data-paper="..."]`（权重 `0,1,1`），并写死了 `--hb-page`、`--hb-paper-pattern` 及 `.chapter-title` 的 `font-family`。
+- **具体解法**：彻底删去 `handbook-themes.css` 中全部纸张与字体属性定义，并通过 `verify_suite.mjs` 静态断言与 Chrome 正交 E2E 双重锁死不再回退。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    P["顶部 data-paper (7种纸张)"] --> S["纸张底色 / 纹理 / 正文墨色"]
+    F["顶部 data-font (7种字体)"] --> T["正文与标题字体族"]
+    H["工具栏 data-hb-theme (5种风格)"] --> C["点缀色 / 边注便利贴 / 胶带 / 高亮色板"]
+    S --> OUT["讲义页面 (.sec-shell / .doc-shell)"]
+    T --> OUT
+    C --> OUT
+```
+
+**图 1 解析**：
+- **职责解耦**：三个控制维度分别写独立的 CSS 自定义属性与选择器，互不覆盖。
+- **工程收益**：用户切换任意一种纸张（如豆沙护眼、古典羊皮纸、横线稿纸）或字体（如标准正楷、印刷宋体）时，当前选中的和纸胶带、红绿蓝极简或ほぼ日手账高亮风格完整保留。
+
+```mermaid
+sequenceDiagram
+    participant U as 用户
+    participant TB as 顶部外观菜单
+    participant HB as 讲义工具栏
+    participant IF as iframe (ch2/index.html)
+    U->>TB: 选择「豆沙护眼」
+    TB->>IF: sync(paperTheme="sage")
+    IF-->>U: 底色即时变为 #edf5ee（保持 hobonichi 砖红边注）
+    U->>HB: 选择「学术极简」
+    HB->>IF: sync(handbookTheme="minimal")
+    U->>TB: 选择「古典羊皮纸」+「标准正楷」
+    TB->>IF: sync(paperTheme="parchment", fontTheme="kai")
+    IF-->>U: #f2e5c6 羊皮纸 + 全文楷体 + 红绿蓝三色无底块高亮
+```
+
+**图 2 解析**：
+- **无冲突叠加**：任一菜单触发的 `postMessage` 均携带完整 `{ paperTheme, fontTheme, handbookTheme, isDark }` 载荷，不会冲掉另外两项状态。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- `minimal` 主题 `.ans-block` 改为 `background: var(--hb-surface); border: 1px solid var(--hb-border-soft);` 并搭配蓝左线，确保贴合羊皮纸、豆沙护眼等任意底色而不突兀。
+- `hobonichi` / `washi` 虚线边框全部引用 `var(--hb-border)`，自动适应 7 种纸张深浅色调。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- 自动化校验：`tsc` 通过、`verifyData` 97/97、`verifyHomeworkHierarchy` 9/9、`verifyPracticeUI` 116/116、`verify_suite` 92/92（含防耦合正则断言）、`vite build` 4.35s。
+- 无头 Chrome 正交 E2E（`verify_all3_themes.py`）：
+  - `hobonichi + ivory`: `rgb(249, 245, 235)`；
+  - `hobonichi + sage`: `rgb(237, 245, 238)`；
+  - `hobonichi + grid`: `rgb(251, 249, 243)` + `linear-gradient`；
+  - `washi + lined`: `rgb(252, 250, 243)` + `repeating-linear-gradient`；
+  - `minimal + parchment + kai`: `rgb(242, 229, 198)` + `KaiTi`（正文与标题均为楷体）；
+  - `full-book`: 完整继承 `minimal + parchment + kai`；`full-book dark`: `rgb(28, 24, 19)` + `KaiTi`；`SEVERE logs: []`；移动端 `outer=[375, 375]` / `iframe=[331, 331]`。
