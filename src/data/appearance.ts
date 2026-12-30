@@ -5,6 +5,8 @@ export type PaperThemeId =
   | 'kraft'
   | 'grid'
   | 'lined'
+  | 'hobonichi-grid'
+  | 'warm-lined'
   | 'default';
 
 export type FontThemeId =
@@ -71,6 +73,22 @@ export const PAPER_THEMES: {
     darkSwatch: '#171614',
     previewPattern:
       'linear-gradient(to right, transparent 6px, rgba(225,29,72,0.32) 6px, rgba(225,29,72,0.32) 7px, transparent 7px), repeating-linear-gradient(to bottom, transparent 0px, transparent 5px, rgba(59,130,246,0.22) 5px, rgba(59,130,246,0.22) 6px)',
+  },
+  {
+    id: 'hobonichi-grid',
+    name: 'ほぼ日方格',
+    swatch: '#faf8f2',
+    darkSwatch: '#1d1a16',
+    previewPattern:
+      'linear-gradient(to right, rgba(162,148,126,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(162,148,126,0.28) 1px, transparent 1px)',
+  },
+  {
+    id: 'warm-lined',
+    name: '暖纸横线',
+    swatch: '#fefbf4',
+    darkSwatch: '#1e1a16',
+    previewPattern:
+      'repeating-linear-gradient(to bottom, transparent 0px, transparent 5px, rgba(186,162,126,0.34) 5px, rgba(186,162,126,0.34) 6px)',
   },
   {
     id: 'default',

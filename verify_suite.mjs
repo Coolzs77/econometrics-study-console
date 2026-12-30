@@ -93,15 +93,30 @@ async function runTests() {
       themesCss.includes('html[data-dark="true"][data-hb-theme="washi"]') &&
       themesCss.includes('html[data-dark="true"][data-hb-theme="minimal"]') &&
       themesCss.includes('#1d4ed8') && themesCss.includes('#047857') && themesCss.includes('#b91c1c') &&
+      themesCss.includes('--hb-user-font-size') &&
+      themesCss.includes('hobonichi-grid') &&
+      themesCss.includes('warm-lined') &&
       !/--hb-bg\s*:|--hb-page\s*:|--hb-paper-pattern\s*:|--hb-font\s*:|font-family\s*:/.test(themesCssNoPrint),
-    'handbook-themes.css defines all themes, dark-mode overrides, RGB minimal inks, and stays strictly decoupled from paper/font variables'
+    'handbook-themes.css defines all themes, dark-mode overrides, RGB minimal inks, font-size scaling, and stays strictly decoupled from paper/font variables'
+  );
+  const hbSectionCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-section.css'), 'utf-8');
+  assert(
+    hbSectionCss.includes('data-paper="hobonichi-grid"') && hbSectionCss.includes('data-paper="warm-lined"'),
+    'handbook-section.css defines hobonichi-grid and warm-lined paper textures'
+  );
+  const themesJs = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-themes.js'), 'utf-8');
+  assert(
+    themesJs.includes('applyFontSize') && themesJs.includes('study_handbook_fontsize_v1'),
+    'handbook-themes.js wires applyFontSize and persists study_handbook_fontsize_v1'
   );
   const fullIndexHtml = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/index.html'), 'utf-8');
   assert(
     fullIndexHtml.includes('data-hb-theme="hobonichi"') &&
+      fullIndexHtml.includes('data-paper="hobonichi-grid"') &&
+      fullIndexHtml.includes('data-paper="warm-lined"') &&
       fullIndexHtml.includes('handbook-themes.css') &&
       fullIndexHtml.includes('handbook-themes.js'),
-    'public/handbook/index.html wires up data-hb-theme, handbook-themes.css, and handbook-themes.js'
+    'public/handbook/index.html wires up data-hb-theme, merged papers, handbook-themes.css, and handbook-themes.js'
   );
   const fontsDir = path.join(ROOT_DIR, 'public/handbook/fonts');
   const woffCount = fs.existsSync(fontsDir)

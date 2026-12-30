@@ -152,7 +152,7 @@
 }
 
 /* ============================================================================
-   物理纸张质感系统 (中性灰锚定 SVG 3D 纸纹 + 7 套纸张 + 书页舞台与翻页动效 + 7 种阅读字体)
+   物理纸张质感系统 (中性灰锚定 SVG 3D 纸纹 + 9 套纸张 + 书页舞台与翻页动效 + 7 种阅读字体)
    ============================================================================ */
 .paper-canvas {
   --paper-tooth-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='tf'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23ffffff' surfaceScale='1.15' result='light'%3E%3CfeDistantLight azimuth='45' elevation='62'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23tf)'/%3E%3C/svg%3E");
@@ -513,7 +513,75 @@
   --paper-ornament-bg: none;
 }
 
-/* 7. 极简白纸 (正态分布曲线几何水印) */
+/* 7. ほぼ日方格纸 (18px 暖灰棕微格) */
+.paper-canvas[data-paper="hobonichi-grid"] {
+  --paper-desktop: #e9e4d9;
+  --paper-chrome: rgba(250, 248, 242, 0.92);
+  --paper-surface: #faf8f2;
+  --paper-inner: #f3eee3;
+  --paper-border: rgba(162, 148, 126, 0.42);
+  --paper-stack-1: #f4f0e6;
+  --paper-stack-2: #ebe5d8;
+  --paper-stack-3: #e0d8c8;
+  --paper-spine: rgba(120, 104, 82, 0.06);
+  --paper-pattern:
+    linear-gradient(to right, rgba(162, 148, 126, 0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(162, 148, 126, 0.15) 1px, transparent 1px);
+  --paper-pattern-size: 18px 18px;
+  --paper-tooth-opacity: 0.22;
+  --paper-ornament-bg: none;
+}
+.dark .paper-canvas[data-paper="hobonichi-grid"] {
+  --paper-desktop: #12100e;
+  --paper-chrome: rgba(26, 23, 19, 0.92);
+  --paper-surface: #1d1a16;
+  --paper-inner: #25211c;
+  --paper-border: rgba(142, 128, 108, 0.34);
+  --paper-stack-1: #181512;
+  --paper-stack-2: #14110e;
+  --paper-stack-3: #0f0d0b;
+  --paper-pattern:
+    linear-gradient(to right, rgba(182, 168, 146, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(182, 168, 146, 0.08) 1px, transparent 1px);
+  --paper-pattern-size: 18px 18px;
+  --paper-tooth-opacity: 0.10;
+  --paper-ornament-bg: none;
+}
+
+/* 8. 暖纸横线 (32px 暖棕横线) */
+.paper-canvas[data-paper="warm-lined"] {
+  --paper-desktop: #eee8dc;
+  --paper-chrome: rgba(254, 251, 244, 0.92);
+  --paper-surface: #fefbf4;
+  --paper-inner: #f7f1e3;
+  --paper-border: rgba(196, 176, 146, 0.48);
+  --paper-stack-1: #f7f2e7;
+  --paper-stack-2: #efe8d9;
+  --paper-stack-3: #e4dbc8;
+  --paper-spine: rgba(132, 108, 78, 0.055);
+  --paper-pattern:
+    repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(204, 186, 152, 0.24) 31px, rgba(204, 186, 152, 0.24) 32px);
+  --paper-pattern-size: 100% 32px;
+  --paper-tooth-opacity: 0.22;
+  --paper-ornament-bg: none;
+}
+.dark .paper-canvas[data-paper="warm-lined"] {
+  --paper-desktop: #13110e;
+  --paper-chrome: rgba(27, 23, 19, 0.92);
+  --paper-surface: #1e1a16;
+  --paper-inner: #27221c;
+  --paper-border: rgba(154, 136, 112, 0.34);
+  --paper-stack-1: #191612;
+  --paper-stack-2: #14120e;
+  --paper-stack-3: #100e0b;
+  --paper-pattern:
+    repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(204, 186, 152, 0.08) 31px, rgba(204, 186, 152, 0.08) 32px);
+  --paper-pattern-size: 100% 32px;
+  --paper-tooth-opacity: 0.10;
+  --paper-ornament-bg: none;
+}
+
+/* 9. 极简白纸 (正态分布曲线几何水印) */
 .paper-canvas[data-paper="default"] {
   --paper-desktop: #eef2f7;
   --paper-chrome: rgba(248, 250, 252, 0.92);
@@ -819,10 +887,20 @@
   --pbtn-bg: #faf2df;
   --pbtn-hover: #ebdcb8;
 }
+.paper-canvas[data-paper="hobonichi-grid"],
+.paper-canvas[data-paper="warm-lined"] {
+  --pbtn-bg: #fffdf8;
+  --pbtn-hover: #f3eee3;
+}
 .dark .paper-canvas[data-paper="ivory"],
 .dark .paper-canvas[data-paper="parchment"] {
   --pbtn-bg: #23211c;
   --pbtn-hover: #2e2b24;
+}
+.dark .paper-canvas[data-paper="hobonichi-grid"],
+.dark .paper-canvas[data-paper="warm-lined"] {
+  --pbtn-bg: #25211c;
+  --pbtn-hover: #302b24;
 }
 
 .paper-btn,

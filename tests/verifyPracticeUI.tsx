@@ -12,6 +12,8 @@ import { LeftSidebar } from '../src/components/LeftSidebar';
 import { HandbookCanvas } from '../src/components/HandbookCanvas';
 import { HANDBOOK_SECTIONS } from '../src/data/handbookSections';
 import { DEFAULT_HANDBOOK_THEME, HANDBOOK_THEMES } from '../src/data/handbookThemes';
+import { PAPER_THEMES } from '../src/data/appearance';
+import { Header } from '../src/components/Header';
 import { syncService, encodeSyncCode, decodeSyncCode } from '../src/services/syncService';
 import { chaptersMeta } from '../src/data/chapters';
 import { recitationQuestions } from '../src/data/recitation';
@@ -702,6 +704,34 @@ assert(
     decoded.examHistory?.length === 1,
   'encodeSyncCode / decodeSyncCode ECON: offline round-trip preserves all mastery, multi-choice & wrong counts'
 );
+
+assert(
+  PAPER_THEMES.length === 9 &&
+    PAPER_THEMES.some((p) => p.id === 'hobonichi-grid' && p.name === 'ほぼ日方格') &&
+    PAPER_THEMES.some((p) => p.id === 'warm-lined' && p.name === '暖纸横线'),
+  `PAPER_THEMES merges deduplicated warm stationery papers to 9 distinct textures (got ${PAPER_THEMES.length})`
+);
+const hbFsHtml = renderToStaticMarkup(
+  <HandbookCanvas anchor="ch1" paperTheme="hobonichi-grid" fontTheme="system" fontSize={20} />
+);
+assert(hbFsHtml.includes('切换讲义主题') && hbFsHtml.includes('<iframe'), 'HandbookCanvas accepts fontSize prop and hobonichi-grid paper');
+const headerMenuCheck = renderToStaticMarkup(
+  <Header
+    currentMode="handbook"
+    onChangeMode={() => {}}
+    isDark={false}
+    onToggleDark={() => {}}
+    onOpenSync={() => {}}
+    syncStatus={{ state: 'idle', statusText: '本地', lastSyncedAt: null }}
+    onChangePaperTheme={() => {}}
+    onChangeFontTheme={() => {}}
+    onChangeFontSize={() => {}}
+    paperTheme="hobonichi-grid"
+    fontTheme="system"
+    fontSize={18}
+  />
+);
+assert(headerMenuCheck.includes('纸张与字体设置'), 'Header renders appearance menu trigger');
 
 console.log('\n====================================================');
 console.log(`   PRACTICE UI AUDIT: ${passCount} PASSED, ${failCount} FAILED`);

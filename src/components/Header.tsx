@@ -398,7 +398,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {onChangePaperTheme && (
                     <div className="space-y-2">
                       <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                        纸张质感 (7)
+                        纸张质感 ({PAPER_THEMES.length})
                       </div>
                       <div className="grid grid-cols-2 gap-1.5">
                         {PAPER_THEMES.map((p) => {
@@ -435,7 +435,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {onChangeFontTheme && (
                     <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                       <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                        阅读字体 (7)
+                        阅读字体 ({FONT_THEMES.length})
                       </div>
                       <div className="grid grid-cols-2 gap-1.5">
                         {FONT_THEMES.map((f) => {

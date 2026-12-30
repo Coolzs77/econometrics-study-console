@@ -1130,3 +1130,99 @@ sequenceDiagram
   - `washi + lined`: `rgb(252, 250, 243)` + `repeating-linear-gradient`；
   - `minimal + parchment + kai`: `rgb(242, 229, 198)` + `KaiTi`（正文与标题均为楷体）；
   - `full-book`: 完整继承 `minimal + parchment + kai`；`full-book dark`: `rgb(28, 24, 19)` + `KaiTi`；`SEVERE logs: []`；移动端 `outer=[375, 375]` / `iframe=[331, 331]`。
+
+
+## 第 14 轮 [2026-12-30 14:36]：去重合并手账纸张为 9 套全局纸张，并打通顶部「正文字号」实时联动讲义（v2.4.0）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户要求将此前从 5 套讲义主题中解绑出来的 4 种纸张质感，与控制台原有的 7 套 `PAPER_THEMES` 进行去重保留合并，避免白纸选项重复。
+- 用户要求通过顶部样式菜单里的「正文字号」（`14px–24px`，默认 `17px`）直接控制全本讲义（含分章、整本及独立打开页面）的字体大小，并要求 3 个学科控制台同步生效。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- [appearance.ts](file:///e:/workspace/econometrics-study-console/src/data/appearance.ts)：在 `PaperThemeId` 与 `PAPER_THEMES` 中保留原有 7 个 ID 不变，将 `minimal`（`#ffffff`）与 `mildliner`（`#fcfcfa`）去重归并进 `default`（极简白纸 `#fcfcfd`），新增 `hobonichi-grid`（ほぼ日方格 `#faf8f2`，18px 暖灰微格）与 `warm-lined`（暖纸横线 `#fefbf4`，32px 暖棕横线），形成 9 套全局纸张质感。
+- [Header.tsx](file:///e:/workspace/econometrics-study-console/src/components/Header.tsx)：将菜单标题改为动态计数 `纸张质感 ({PAPER_THEMES.length})` 与 `阅读字体 ({FONT_THEMES.length})`。
+- [index.css](file:///e:/workspace/econometrics-study-console/src/index.css)：补充 `.paper-canvas[data-paper="hobonichi-grid"]` 与 `.paper-canvas[data-paper="warm-lined"]` 的亮/暗双色变量与 `.paper-btn` 底色微调。
+- [handbook-section.css](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-section.css) 与 [index.html](file:///e:/workspace/econometrics-study-console/public/handbook/index.html)：在纸张定义区新增 `hobonichi-grid` 与 `warm-lined` 的亮/暗色与 `background-size`（`18px 18px` / `100% 32px`），严格不写入 `handbook-themes.css` 的颜色/纸纹变量，维持与 5 套主题正交解绑。
+- [App.tsx](file:///e:/workspace/econometrics-study-console/src/App.tsx) 与 [HandbookCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/HandbookCanvas.tsx)：新增可选属性 `fontSize?: number`（默认 `FONT_SIZE_DEFAULT`），由 `App.tsx` 透传 `fontSize={fontSize}`，并在 `postThemeSync` 的 `payload` 中携带 `fontSize` 及加入依赖数组。
+- [handbook-themes.js](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-themes.js)、[handbook-themes.css](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-themes.css) 与 [handbookThemes.ts](file:///e:/workspace/econometrics-study-console/src/data/handbookThemes.ts)：新增 `applyFontSize(rawSize, persist)`（钳制 `[14, 24]`，线性映射 `px = clamped - 1.8`，默认 `17→15.2px`），写入 `--hb-user-font-size` 与 `data-hb-font-scaled="true"`，并持久化至 `localStorage`（`study_handbook_fontsize_v1`）；CSS 端统一缩放 `.sec-shell/.doc-shell/.sec-body/.hb-full-section` 以及 `.chapter-title`（`1.82×`）、`.chapter-lead`（`0.96×`）、`.sec-head h2`（`1.26×`）、`.spec-table`（`0.91×`）。
+- [verify_suite.mjs](file:///e:/workspace/econometrics-study-console/verify_suite.mjs) 与 [verifyPracticeUI.tsx](file:///e:/workspace/econometrics-study-console/tests/verifyPracticeUI.tsx)：新增 9 套纸张、新纸纹定义、`applyFontSize`、`study_handbook_fontsize_v1` 及 `HandbookCanvas fontSize` 传参断言。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象 1**：顶部调整「正文字号」时，刷题与速记页面字号变化正常，但全本讲义 iframe 内字体完全不动。
+- **根本原因 (RCA)**：`App.tsx` 未把 `fontSize` 传入 `<HandbookCanvas />`，`HandbookCanvas.tsx` 也未在 `postThemeSync` 中发送 `fontSize`；同时各仓旧内联脚本的字号换算公式不一致（且《保险精算学》内联 `<style>` 对 `.sec-body` 写了固定 `10.6pt`）。
+- **具体解法**：打通 `App.tsx → HandbookCanvas → postMessage → handbook-themes.js` 统一链路，并通过 `html[data-hb-font-scaled="true"]` 下的 `--hb-user-font-size`（加 `!important`）覆写三仓正文、标题与表格固定字号。
+- **问题现象 2**：Chrome E2E 首轮运行在 `fontSize=22` 时测得 `pFontSize=19.392`（期望 `20.2`）。
+- **根本原因 (RCA)**：`document.querySelector('.sec-body p')` 实际先命中了 `.chapter-lead`（被设为 `0.96×`，`20.2 * 0.96 = 19.392`），并非正文基础字号出错。
+- **具体解法**：将 E2E 探针改为直接读取 `.sec-body` 的 `computedStyle.fontSize`，同时单独记录 `leadFontSize` 与 `titleFontSize`，复测三仓均为 `20.2px / 12.2px / 15.2px` 精确匹配。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    subgraph Old4["原 4 种手账纸张"]
+        O1["hobonichi: #faf8f2 + 18px 暖格"]
+        O2["washi: #fefbf4 + 32px 暖线"]
+        O3["minimal: #ffffff 纯白"]
+        O4["mildliner: #fcfcfa 素白"]
+    end
+    subgraph Merge["去重归并规则"]
+        M1["保留独有纹理"]
+        M2["白纸去重合并"]
+    end
+    subgraph Final9["统一 9 套全局 PAPER_THEMES"]
+        F1["原有 7 套: ivory / parchment / sage / kraft / grid / lined / default"]
+        F2["新增: hobonichi-grid（ほぼ日方格）"]
+        F3["新增: warm-lined（暖纸横线）"]
+    end
+    O1 --> M1 --> F2
+    O2 --> M1 --> F3
+    O3 --> M2 --> F1
+    O4 --> M2 --> F1
+```
+- **图解说明**：原 4 种手账底纸中，两种纯白/素白底色与已有 `default`（极简白纸）高度重合，直接归并进 `default`；具有明确暖灰微格与暖棕横线特征的 `hobonichi-grid` 和 `warm-lined` 保留为独立 ID，既覆盖外层控制台也覆盖分章/整本讲义，并与原有 7 个 ID 完全向后兼容。
+
+```mermaid
+sequenceDiagram
+    participant U as 用户操作（顶栏）
+    participant App as App.tsx (fontSize)
+    participant HB as HandbookCanvas.tsx
+    participant JS as handbook-themes.js
+    participant CSS as handbook-themes.css
+    U->>App: 点击 A+ / A- / 恢复 17px
+    App->>App: clamp(14, 24) 并存 localStorage
+    App->>HB: 传入 fontSize prop
+    HB->>JS: postMessage(HANDBOOK_THEME_SYNC, {paperTheme, fontTheme, fontSize, handbookTheme, isDark})
+    JS->>JS: applyFontSize(fontSize, true) 存 study_handbook_fontsize_v1
+    JS->>CSS: 设置 --hb-user-font-size=(n-1.8)px 与 data-hb-font-scaled="true"
+    CSS-->>U: 正文 / 标题 / 导语 / 三线表同步等比缩放
+```
+- **图解说明**：顶部字号变更通过 `postMessage` 即时推送给讲义 iframe，同时写入 `study_handbook_fontsize_v1` 并监听 `storage` 事件，确保用户在「新窗口打开」独立阅读或跨标签页切换时也能继承同一字号；`!important` 仅作用域在 `data-hb-font-scaled="true"` 上，未缩放前完全保持各仓原有排版。
+
+```mermaid
+flowchart TD
+    Paper["data-paper (9 套纸张)"] --> Layer1["handbook-section.css / index.css<br/>控制底色、纹理、网格间距"]
+    Font["data-font (7 套字体)"] --> Layer1
+    Theme["data-hb-theme (5 套配色装饰)"] --> Layer2["handbook-themes.css<br/>控制点缀色、边注卡、胶带、彩笔"]
+    Size["fontSize (14–24px)"] --> Layer3["--hb-user-font-size<br/>等比缩放正文/标题/表格"]
+    Layer1 --> Render["讲义最终呈现（四维互不覆盖）"]
+    Layer2 --> Render
+    Layer3 --> Render
+```
+- **图解说明**：纸张、字体、配色装饰、正文字号四个维度严格分离在不同属性与 CSS 变量上；`verify_suite.mjs` 持续检查 `handbook-themes.css` 不包含 `--hb-bg` / `--hb-page` / `--hb-paper-pattern` / `--hb-font` 覆盖，防止后续改动重新产生耦合。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- `econometrics/public/handbook/index.html` 因内联了 `handbook-section.css`，本轮已同步补齐 `.doc-shell` 的 `hobonichi-grid`（`18px 18px`）与 `warm-lined`（`100% 32px`）规则，保证整本与分章表现一致。
+- 在 `22px` 大字号（对应讲义正文 `20.2px`、标题 `36.764px`）下，移动端 `375×812` 外层与 iframe 宽度分别为 `[375, 375]` 与 `[331, 331]`，无横向溢出。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- 复现命令：
+  ```powershell
+  npx tsc --noEmit
+  npx tsx tests/verifyData.ts
+  npx tsx tests/verifyHomeworkHierarchy.ts
+  npx tsx tests/verifyPracticeUI.tsx
+  node verify_suite.mjs
+  npm run build
+  python "C:\Users\86166\.gemini\antigravity\brain\0ce36a4f-2c51-453d-a433-a55f753bd4aa\scratch\verify_all3_themes.py"
+  ```
+- 实测结果：`verifyData` `97 passed, 0 failed`；`verifyHomeworkHierarchy` `9 PASSED, 0 FAILED`；`verifyPracticeUI` `119 PASSED, 0 FAILED`；`verify_suite.mjs` `94 PASSED, 0 FAILED`；`vite build` 正常完成（`index-DlhOaXsr.js`）；无头 Chrome E2E 全部通过（`SEVERE logs: []`，`hobonichi-grid` `rgb(250, 248, 242)` / `18px 18px`，`warm-lined` `rgb(254, 251, 244)` / `100% 32px`，字号 `22→20.2px`、`14→12.2px`、`17→15.2px`，暗色与独立页全部验证通过）。

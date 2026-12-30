@@ -12,7 +12,7 @@ import {
   Loader2,
   PenTool,
 } from 'lucide-react';
-import { PaperThemeId, FontThemeId } from '../data/appearance';
+import { PaperThemeId, FontThemeId, FONT_SIZE_DEFAULT } from '../data/appearance';
 import {
   HANDBOOK_THEMES,
   HandbookThemeId,
@@ -33,6 +33,7 @@ export interface HandbookCanvasProps {
   onAnchorChange?: (anchor: string) => void;
   paperTheme: PaperThemeId;
   fontTheme: FontThemeId;
+  fontSize?: number;
   isImmersive?: boolean;
   onToggleImmersive?: () => void;
 }
@@ -56,6 +57,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
   onAnchorChange,
   paperTheme,
   fontTheme,
+  fontSize = FONT_SIZE_DEFAULT,
   isImmersive = false,
   onToggleImmersive,
 }) => {
@@ -103,13 +105,13 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
     try {
       const darkNow =
         typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
-      const payload = { paperTheme, fontTheme, handbookTheme, isDark: darkNow };
+      const payload = { paperTheme, fontTheme, fontSize, handbookTheme, isDark: darkNow };
       win.postMessage({ type: 'HANDBOOK_THEME_SYNC', ...payload }, '*');
       win.postMessage({ type: 'ECON_THEME_SYNC', ...payload }, '*');
     } catch {
       // Ignore before iframe is ready
     }
-  }, [paperTheme, fontTheme, handbookTheme]);
+  }, [paperTheme, fontTheme, fontSize, handbookTheme]);
 
   const postScrollTo = useCallback((targetAnchor: string) => {
     if (!targetAnchor) return;
@@ -176,10 +178,10 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
     }
   }, [anchor, isFullBook, sectionId, hash, loaded, postScrollTo]);
 
-  // Theme sync on paperTheme / fontTheme / handbookTheme change
+  // Theme sync on paperTheme / fontTheme / fontSize / handbookTheme change
   useEffect(() => {
     if (loaded) postThemeSync();
-  }, [loaded, paperTheme, fontTheme, handbookTheme, postThemeSync]);
+  }, [loaded, paperTheme, fontTheme, fontSize, handbookTheme, postThemeSync]);
 
   // Persist handbook theme selection
   const handleSelectHandbookTheme = useCallback((nextId: HandbookThemeId) => {

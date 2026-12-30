@@ -1,4 +1,4 @@
-/* ==================== 讲义 5 套配色/装饰风格层（与顶部 7 套纸张 data-paper、7 套字体 data-font 完全正交解绑） ==================== */
+/* ==================== 讲义 5 套配色/装饰风格层（与顶部 9 套纸张 data-paper、7 套字体 data-font 完全正交解绑） ==================== */
 
 /* 确保分章 .sec-shell 与整本 .doc-shell 始终尊重顶部 data-paper 的纸张底色与纹理 */
 html[data-hb-theme] .sec-shell,
@@ -11,6 +11,34 @@ html[data-hb-theme] .doc-shell {
 html[data-paper="lined"] .sec-shell,
 html[data-paper="lined"] .doc-shell {
   background-size: 100% 30px;
+}
+html[data-paper="hobonichi-grid"] .sec-shell,
+html[data-paper="hobonichi-grid"] .doc-shell {
+  background-size: 18px 18px;
+}
+html[data-paper="warm-lined"] .sec-shell,
+html[data-paper="warm-lined"] .doc-shell {
+  background-size: 100% 32px;
+}
+
+/* 顶部「正文字号」实时联动缩放（统一覆写三仓正文、标题与表格固定 pt/px 字号） */
+html[data-hb-font-scaled="true"] .sec-shell,
+html[data-hb-font-scaled="true"] .doc-shell,
+html[data-hb-font-scaled="true"] .sec-body,
+html[data-hb-font-scaled="true"] .hb-full-section {
+  font-size: var(--hb-user-font-size) !important;
+}
+html[data-hb-font-scaled="true"] .chapter-title {
+  font-size: calc(var(--hb-user-font-size) * 1.82) !important;
+}
+html[data-hb-font-scaled="true"] .chapter-lead {
+  font-size: calc(var(--hb-user-font-size) * 0.96) !important;
+}
+html[data-hb-font-scaled="true"] .sec-head h2 {
+  font-size: calc(var(--hb-user-font-size) * 1.26) !important;
+}
+html[data-hb-font-scaled="true"] .spec-table {
+  font-size: calc(var(--hb-user-font-size) * 0.91) !important;
 }
 
 /* 两级公式（Scheme 1 紧贴细框）始终透明底，透出当前所选纸张纹理 */
