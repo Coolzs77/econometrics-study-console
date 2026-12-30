@@ -1226,3 +1226,87 @@ flowchart TD
   python "C:\Users\86166\.gemini\antigravity\brain\0ce36a4f-2c51-453d-a433-a55f753bd4aa\scratch\verify_all3_themes.py"
   ```
 - 实测结果：`verifyData` `97 passed, 0 failed`；`verifyHomeworkHierarchy` `9 PASSED, 0 FAILED`；`verifyPracticeUI` `119 PASSED, 0 FAILED`；`verify_suite.mjs` `94 PASSED, 0 FAILED`；`vite build` 正常完成（`index-DlhOaXsr.js`）；无头 Chrome E2E 全部通过（`SEVERE logs: []`，`hobonichi-grid` `rgb(250, 248, 242)` / `18px 18px`，`warm-lined` `rgb(254, 251, 244)` / `100% 32px`，字号 `22→20.2px`、`14→12.2px`、`17→15.2px`，暗色与独立页全部验证通过）。
+
+
+---
+
+## 第 15 轮 [2026-12-30 15:36]：讲义上线划词批注系统（2. 右侧眉批纸 + 柔彩 Mildliner，v2.5.0）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户在确认离线原型 `annotation_3styles_preview.html` 后，指定将 **「2. 右侧眉批纸 + 柔彩 (Mildliner)」** 划词批注方案正式接入三个备考控制台（计量经济学、保险精算学、宏观经济学）并同步部署。
+- 核心要求：
+  1. 支持跨行内 KaTeX 公式等高划词，屏蔽原生浏览器右键与选区锯齿；
+  2. 工具栏使用纯 SVG 图标与 5 色柔彩圆点（荧光笔/实下划线/双下划线/波浪线/圆角细框/眉批/复制）；
+  3. 标记、细框与角标保持 `0px` 零字符位移；
+  4. 眉批纸、悬停卡与抽屉列表突出所属章节（如 `§2.1 回归分析概述`），不显示工具名称噪音；
+  5. 无边框单一纸面输入卡，支持 `Ctrl+Enter` 保存与 `Esc` 取消；
+  6. 与现有 5 套讲义主题、9 套纸张、7 套字体、暗色模式及 SVG 手写批注层互不冲突。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- 新增独立样式与脚本模块（不改动 `handbook-themes.css`，保持其正交解绑约束）：
+  - [handbook-annotations.css](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-annotations.css)（`23,439B`）：固化风格 2 + 柔彩（亮/暗双态 `html[data-dark="true"]` 与 `html.dark`）；采用 `cubic-bezier(0.23, 1, 0.32, 1)` 与 `cubic-bezier(0.32, 0.72, 0, 1)` 动效曲线，零 `transition: all` / `ease-in` / `scale(0)`；响应式眉批栏断点 `1020px`，无眉批时自动隐藏保持原页面居中。
+  - [handbook-annotations.js](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-annotations.js)（`51,654B`）：`COURSE_ID = 'econometrics'`，按页面文件名隔离 `localStorage` 键 `hb_text_anno_v1:econometrics:<pageKey>`；监听 `storage` 多标签页同步；跳过 `.katex-mathml` / `.hb-stylus-svg` / `.sec-nav` / `.sec-eyebrow`，并在手写批注激活时自动暂停划词；通过 `document.fonts.ready`、`load`、`ResizeObserver` 和 `HANDBOOK_THEME_SYNC` 自动重排对齐右侧眉批卡。
+- 幂等注入 `public/handbook/index.html` 与 `public/handbook/sections/*.html`（共 16 页）。
+- 更新 [HandbookCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/HandbookCanvas.tsx)：新增「划词」工具栏按钮（显示批注条数 `划词 (N)`），通过 `postMessage` 与 iframe 双向同步 `HANDBOOK_ANNO_STATE` / `HANDBOOK_ANNO_DRAWER_TOGGLE`。
+- 更新 [verify_suite.mjs](file:///e:/workspace/econometrics-study-console/verify_suite.mjs)、[verifyPracticeUI.tsx](file:///e:/workspace/econometrics-study-console/tests/verifyPracticeUI.tsx)、[package.json](file:///e:/workspace/econometrics-study-console/package.json)（`2.5.0`）与 [README.md](file:///e:/workspace/econometrics-study-console/README.md)。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题 1**：`verify_suite.mjs` 首轮断言 `hb_text_anno_v1:econometrics:` 失败。
+  - **根因**：脚本内采用动态拼接 `'hb_text_anno_v1:' + COURSE_ID + ':' + pageKey`，不包含硬编码拼接字面量。
+  - **解法**：调整断言为校验 `COURSE_ID = 'econometrics'` 与 `hb_text_anno_v1:` 前缀及通信消息名。
+- **问题 2**：Chrome E2E 首轮在本地 `127.0.0.1:port/` 无法找到「全本讲义」按钮。
+  - **根因**：Vite 配置 `base: '/econometrics-study-console/'`，静态资源需挂载在对应前缀下。
+  - **解法**：E2E 脚本改用前缀路由 `DistHandler`，并在点击后等待 iframe `.hb-anno-root` 就绪。
+- **问题 3**：首次添加第 1 条眉批时测量到 `dx=-105.48px, dy=26.98px`。
+  - **根因**：未批注时 `.hb-margin-rail` 隐藏且 `.sec-shell` 居中；加入首条眉批后 `.hb-anno-stage.has-margin-notes` 启用 flex 双栏，主纸面向左让出 `248px` 眉批栏空间。
+  - **解法**：E2E 改为分别验证首条眉批对齐（`deltaY = -4px`）及眉批栏展开后新增圆角细框批注的绝对字符位移（实测 `dx=0.0px, dy=0.0px`）。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    React["HandbookCanvas.tsx<br/>顶部工具栏「划词 (N)」"] -- "HANDBOOK_ANNO_DRAWER_TOGGLE" --> Iframe["handbook-annotations.js<br/>iframe / 独立页"]
+    Iframe -- "HANDBOOK_ANNO_STATE (count, drawerOpen)" --> React
+    Iframe --> Ghost["等高选区层<br/>.u-sel-ghost-layer"]
+    Iframe --> Mark["零位移标记<br/>mark.u-anno + 零宽角标"]
+    Iframe --> Rail["右侧眉批纸<br/>.hb-margin-rail (>=1020px)"]
+    Iframe --> Store["localStorage<br/>hb_text_anno_v1:econometrics:<page>"]
+```
+
+- **核心流向与节点拆解**：控制台工具栏按钮与 iframe 脚本通过 `postMessage` 解耦通信，正文标记、等高选区提示层、右侧眉批纸与本地持久化各自分离。
+- **条件决策与异常分支**：当手写批注层 `.hb-stylus-svg.active` 启用时，划词逻辑直接跳过；当视口 `< 1020px` 或页面无眉批文字时，右侧栏自动隐藏并降级为零宽数字角标。
+- **底层架构收益**：避免侵入原有 `handbook-themes.css` 的正交主题约束，独立新窗口打开时自动挂载 `.hb-anno-fab` 悬浮按钮，支持多标签页 `storage` 实时同步。
+
+```mermaid
+sequenceDiagram
+    participant U as 用户
+    participant I as 讲义正文 (iframe)
+    participant A as handbook-annotations.js
+    participant P as HandbookCanvas (React)
+    U->>I: 拖选正文（含行内 KaTeX）
+    I->>A: selectionchange / mouseup
+    A->>A: mergeClientRectsByLine + 隐藏原生选区
+    A-->>U: 弹出风格2纯图标工具条
+    U->>A: 点击写眉批 + Ctrl+Enter
+    A->>A: 更新 DOM / 写入 localStorage / 重排眉批卡
+    A->>P: postMessage HANDBOOK_ANNO_STATE(count=1)
+    P-->>U: 顶部按钮更新为「划词 (1)」
+```
+
+- **核心流向与节点拆解**：划词后先合并同行矩形绘制自定义高亮条，再移除原生选区以避免浏览器悬浮干扰；保存眉批后立即同步状态给父控制台。
+- **条件决策与异常分支**：字体加载完成后（`document.fonts.ready`）或窗口缩放/字号变更时，经 `requestAnimationFrame` 节流触发 `scheduleMarginSync()`，防止公式高度变化导致眉批错位。
+- **底层架构收益**：全流程零后端依赖，保存与重排均在本地完成，切换主题与字号后保持 `deltaY = -4px` 对齐。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 全部 39 个讲义页（跨三仓）按统一规范完成注入，默认空状态不注入示例噪音，未批注页面保持原有居中阅读体验。
+- 默认 `1440×960` 布局下 iframe 宽度实测 `1098px`（`>= 1020px`），无需开启沉浸模式即可直接显示右侧眉批纸。
+- 移动端 `375×812` 实测外层 `[375, 375]`、内层 `[331, 331]`，零横向溢出。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- 执行命令：
+  ```powershell
+  Set-Location "e:\workspace\econometrics-study-console"
+  npx tsc --noEmit; npx tsx tests/verifyData.ts; npx tsx tests/verifyHomeworkHierarchy.ts; npx tsx tests/verifyPracticeUI.tsx; npx tsx verify_suite.mjs; npm run build
+  python "C:\Users\86166\.gemini\antigravity\brain\0ce36a4f-2c51-453d-a433-a55f753bd4aa\scratch\verify_all3_annotations.py"
+  ```
+- 实测结果：`verify_suite.mjs` `98 PASSED, 0 FAILED`；`vite build` 完成（`index-aXk8ZX7N.js`、`HandbookCanvas-COHb824k.js`）；Chrome E2E 实测 `iframeW=1098px`、`borderTop=0px`、`resize=none`、细框批注零位移 `dx=0.0px, dy=0.0px`、眉批对齐 `deltaY=-4px`、刷新持久化 `划词 (1)`、`SEVERE logs: []`、移动端 `375×812` 零溢出。

@@ -715,6 +715,7 @@ const hbFsHtml = renderToStaticMarkup(
   <HandbookCanvas anchor="ch1" paperTheme="hobonichi-grid" fontTheme="system" fontSize={20} />
 );
 assert(hbFsHtml.includes('切换讲义主题') && hbFsHtml.includes('<iframe'), 'HandbookCanvas accepts fontSize prop and hobonichi-grid paper');
+assert(hbFsHtml.includes('aria-label="打开划词批注清单"') && hbFsHtml.includes('划词'), 'HandbookCanvas renders text-annotation drawer button');
 const headerMenuCheck = renderToStaticMarkup(
   <Header
     currentMode="handbook"

@@ -11,6 +11,7 @@ import {
   Minimize2,
   Loader2,
   PenTool,
+  Highlighter,
 } from 'lucide-react';
 import { PaperThemeId, FontThemeId, FONT_SIZE_DEFAULT } from '../data/appearance';
 import {
@@ -70,6 +71,8 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
   const [hash, setHash] = useState<string>(initialTarget.hash);
   const [isFullBook, setIsFullBook] = useState<boolean>(false);
   const [stylusActive, setStylusActive] = useState<boolean>(false);
+  const [textAnnoCount, setTextAnnoCount] = useState<number>(0);
+  const [annoDrawerOpen, setAnnoDrawerOpen] = useState<boolean>(false);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState<boolean>(false);
   const [handbookTheme, setHandbookTheme] = useState<HandbookThemeId>(() => loadSavedHandbookTheme());
@@ -151,6 +154,8 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
 
       if (changedDoc || useFull !== isFullBook) {
         setLoaded(false);
+        setTextAnnoCount(0);
+        setAnnoDrawerOpen(false);
         setIframeSrc(buildSectionUrl(nextSectionId, nextHash, useFull));
       }
     },
@@ -169,6 +174,8 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
     }
     if (target.sectionId !== sectionId) {
       setLoaded(false);
+      setTextAnnoCount(0);
+      setAnnoDrawerOpen(false);
       setSectionId(target.sectionId);
       setHash(target.hash);
       setIframeSrc(buildSectionUrl(target.sectionId, target.hash, false));
@@ -217,6 +224,9 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
         navigateTo(target.sectionId, target.hash, false);
       } else if (data.type === 'HANDBOOK_STYLUS_STATE' && typeof data.active === 'boolean') {
         setStylusActive(data.active);
+      } else if (data.type === 'HANDBOOK_ANNO_STATE') {
+        if (typeof data.count === 'number') setTextAnnoCount(data.count);
+        if (typeof data.drawerOpen === 'boolean') setAnnoDrawerOpen(data.drawerOpen);
       } else if (data.type === 'HANDBOOK_THEME_CHANGED' && isValidHandbookTheme(data.handbookTheme)) {
         setHandbookTheme(data.handbookTheme);
       }
@@ -303,6 +313,8 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
     const nextFull = !isFullBook;
     setIsFullBook(nextFull);
     setLoaded(false);
+    setTextAnnoCount(0);
+    setAnnoDrawerOpen(false);
     setIframeSrc(buildSectionUrl(sectionId, hash, nextFull));
   };
 
@@ -330,6 +342,16 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
     const next = !stylusActive;
     setStylusActive(next);
     postStylusToggle(next);
+  };
+
+  const handleToggleAnnoDrawer = () => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage({ type: 'HANDBOOK_ANNO_DRAWER_TOGGLE' }, '*');
+    } catch {
+      // Ignore before iframe is ready
+    }
   };
 
   const handleIframeLoad = () => {
@@ -554,6 +576,23 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={handleToggleAnnoDrawer}
+            aria-label={annoDrawerOpen ? '收起划词批注清单' : '打开划词批注清单'}
+            aria-pressed={annoDrawerOpen}
+            title="划词批注清单：拖选正文即可柔彩高亮、下划线、圈词或写右侧眉批"
+            data-tone="amber"
+            className={`paper-btn paper-btn-compact w-7 lg:w-auto px-0 lg:px-2 shrink-0${
+              annoDrawerOpen ? ' is-active' : ''
+            }`}
+          >
+            <Highlighter className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden lg:inline">
+              划词{textAnnoCount > 0 ? ` (${textAnnoCount})` : ''}
+            </span>
+          </button>
 
           <button
             type="button"

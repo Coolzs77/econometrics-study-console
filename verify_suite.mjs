@@ -56,6 +56,8 @@ async function runTests() {
     'public/handbook/handbook-section.css',
     'public/handbook/handbook-themes.css',
     'public/handbook/handbook-themes.js',
+    'public/handbook/handbook-annotations.css',
+    'public/handbook/handbook-annotations.js',
     'src/data/handbookThemes.ts',
     'public/handbook/sections/ch1.html',
     'public/handbook/sections/eviews.html',
@@ -83,8 +85,33 @@ async function runTests() {
     if (!html.includes('data-hb-theme="hobonichi"')) sectionErrors.push(`${f}: missing data-hb-theme`);
     if (!html.includes('handbook-themes.css')) sectionErrors.push(`${f}: missing handbook-themes.css`);
     if (!html.includes('handbook-themes.js')) sectionErrors.push(`${f}: missing handbook-themes.js`);
+    if (!html.includes('handbook-annotations.css')) sectionErrors.push(`${f}: missing handbook-annotations.css`);
+    if (!html.includes('handbook-annotations.js')) sectionErrors.push(`${f}: missing handbook-annotations.js`);
   }
   assert(sectionErrors.length === 0, `All 15 handbook sections have 0 katex-error, 0 QuestionNoteModal, stylus layer, and 5-theme wiring (${sectionErrors.join(', ')})`);
+  const annoCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-annotations.css'), 'utf-8');
+  assert(
+    !annoCss.includes('transition: all') &&
+      !annoCss.includes('transition:all') &&
+      !annoCss.includes('ease-in;') &&
+      !annoCss.includes('ease-in ') &&
+      !annoCss.includes('scale(0)') &&
+      annoCss.includes('cubic-bezier(0.23, 1, 0.32, 1)') &&
+      annoCss.includes('cubic-bezier(0.32, 0.72, 0, 1)') &&
+      annoCss.includes('@media (hover: hover) and (pointer: fine)') &&
+      annoCss.includes('@media (prefers-reduced-motion: reduce)') &&
+      annoCss.includes('html[data-dark="true"]') &&
+      annoCss.includes('html.dark'),
+    'handbook-annotations.css passes /animate audit and supports both data-dark and .dark'
+  );
+  const annoJs = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-annotations.js'), 'utf-8');
+  assert(
+    annoJs.includes("COURSE_ID = 'econometrics'") &&
+      annoJs.includes("hb_text_anno_v1:") &&
+      annoJs.includes('HANDBOOK_ANNO_STATE') &&
+      annoJs.includes('HANDBOOK_ANNO_DRAWER_TOGGLE'),
+    'handbook-annotations.js scopes storage key to econometrics and wires postMessage sync'
+  );
   const themesCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-themes.css'), 'utf-8');
   const themesCssNoPrint = themesCss.replace(/@media print\s*\{[\s\S]*$/m, '');
   assert(
@@ -115,8 +142,10 @@ async function runTests() {
       fullIndexHtml.includes('data-paper="hobonichi-grid"') &&
       fullIndexHtml.includes('data-paper="warm-lined"') &&
       fullIndexHtml.includes('handbook-themes.css') &&
-      fullIndexHtml.includes('handbook-themes.js'),
-    'public/handbook/index.html wires up data-hb-theme, merged papers, handbook-themes.css, and handbook-themes.js'
+      fullIndexHtml.includes('handbook-themes.js') &&
+      fullIndexHtml.includes('handbook-annotations.css') &&
+      fullIndexHtml.includes('handbook-annotations.js'),
+    'public/handbook/index.html wires up data-hb-theme, merged papers, handbook-themes.css, handbook-themes.js, and annotations'
   );
   const fontsDir = path.join(ROOT_DIR, 'public/handbook/fonts');
   const woffCount = fs.existsSync(fontsDir)
