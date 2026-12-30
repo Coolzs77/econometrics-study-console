@@ -4,10 +4,10 @@
   var THEMES = [
     {
       id: 'hobonichi',
-      name: 'ほぼ日方格',
-      tag: '手账',
-      desc: '暖米 18px 方格纸 + 砖红点缀 + 温柔彩笔底涂（默认）',
-      swatches: ['#faf8f2', '#c05a46', '#f9db6d', '#98cad8'],
+      name: 'ほぼ日手账',
+      tag: '默认',
+      desc: '砖红点缀 + 暖粉左线胶囊边注 + 温柔彩笔底涂（自由搭配 7 种纸张与字体）',
+      swatches: ['#c05a46', '#f9db6d', '#98cad8', '#eb988a'],
       legend: [
         ['hl-bg-yellow', '鹅黄彩笔', '必背结论 / 得分词'],
         ['hl-bg-blue', '雾蓝彩笔', '核心概念 / 模型名'],
@@ -22,10 +22,10 @@
     },
     {
       id: 'washi',
-      name: '暖和纸胶带',
-      tag: '胶带',
-      desc: '暖白横线纸 + 顶部条纹和纸胶带 + 贴胶黄便利贴',
-      swatches: ['#fefbf4', '#d97a66', '#fef6d8', '#a8d4ee'],
+      name: '和纸胶带',
+      tag: '手账',
+      desc: '顶部斜条纹和纸胶带 + 贴胶淡黄便利贴 + 温柔彩笔底涂（自由搭配 7 种纸张与字体）',
+      swatches: ['#d97a66', '#fef6d8', '#a8d4ee', '#f7b2a2'],
       legend: [
         ['hl-bg-yellow', '鹅黄彩笔', '必背结论 / 得分词'],
         ['hl-bg-blue', '雾蓝彩笔', '核心概念 / 模型名'],
@@ -42,8 +42,8 @@
       id: 'minimal',
       name: '学术极简',
       tag: '红绿蓝3色',
-      desc: '纯白书页 + 衬线标题，零荧光底块，严格红 / 绿 / 蓝三色',
-      swatches: ['#ffffff', '#1d4ed8', '#047857', '#b91c1c'],
+      desc: '零荧光底块，严格红 / 绿 / 蓝三色墨水划重点（自由搭配 7 种纸张与字体）',
+      swatches: ['#1d4ed8', '#047857', '#b91c1c'],
       legend: [
         ['hl-bg-blue', '学术蓝', '核心概念 / 模型名 / 核心变量 / 答案强调'],
         ['hl-bg-yellow', '深森绿', '必背结论 / 成立条件 / 性质结论（加粗 + 细底线）'],
@@ -55,8 +55,8 @@
       id: 'mildliner',
       name: '斑马划线',
       tag: '5色',
-      desc: 'Zebra Mildliner 柔色半高荧光底涂，清爽手写划重点',
-      swatches: ['#fcfcfa', '#f6df74', '#a9c8e8', '#a8d8b9', '#d2bce8'],
+      desc: 'Zebra Mildliner 柔色半高荧光底涂（自由搭配 7 种纸张与字体）',
+      swatches: ['#f6df74', '#a9c8e8', '#f2aeae', '#a8d8b9', '#d2bce8'],
       legend: [
         ['hl-bg-yellow', '柔柠黄', '必背结论 / 推导方向'],
         ['hl-bg-blue', '烟灰蓝', '核心概念 / 理论模型名'],
@@ -70,7 +70,7 @@
       id: 'classic10',
       name: '经典十色',
       tag: '10色',
-      desc: '保留原版 5 底色 + 5 字色语义高亮，并跟随控制台纸张切换',
+      desc: '保留原版 5 底色 + 5 字色语义高亮（自由搭配 7 种纸张与字体）',
       swatches: ['#fef08a', '#dbeafe', '#fee2e2', '#dcfce7', '#f3e8ff'],
       legend: null
     }
@@ -127,8 +127,8 @@
   var menuEl = null;
 
   function syncStandaloneUI(meta) {
-    if (fabDot) fabDot.style.background = meta.swatches[1] || meta.swatches[0];
-    if (fabLabel) fabLabel.textContent = '主题：' + meta.name;
+    if (fabDot) fabDot.style.background = meta.swatches[0];
+    if (fabLabel) fabLabel.textContent = '配色：' + meta.name;
     if (menuEl) {
       var opts = menuEl.querySelectorAll('[data-hb-opt]');
       for (var i = 0; i < opts.length; i++) {
@@ -162,7 +162,7 @@
     fab.className = 'hb-theme-fab';
     fab.setAttribute('aria-haspopup', 'menu');
     fab.setAttribute('aria-expanded', 'false');
-    fab.title = '切换讲义主题';
+    fab.title = '切换讲义配色风格';
 
     fabDot = document.createElement('span');
     fabDot.className = 'hb-theme-dot';
@@ -177,10 +177,10 @@
     menuEl = document.createElement('div');
     menuEl.className = 'hb-theme-menu';
     menuEl.setAttribute('role', 'menu');
-    menuEl.setAttribute('aria-label', '选择讲义主题');
+    menuEl.setAttribute('aria-label', '选择讲义配色风格');
     var head = document.createElement('div');
     head.className = 'hb-theme-menu-head';
-    head.textContent = '选择讲义主题';
+    head.textContent = '讲义配色风格（独立于纸张与字体）';
     menuEl.appendChild(head);
 
     THEMES.forEach(function(t) {
@@ -226,7 +226,6 @@
     syncStandaloneUI(cur);
   }
 
-  // Apply immediately (pre-DOMContentLoaded so zero FOUC on root attr)
   var initialId = loadTheme();
   document.documentElement.setAttribute('data-hb-theme', initialId);
 

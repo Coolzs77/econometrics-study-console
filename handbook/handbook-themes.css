@@ -1,21 +1,19 @@
-/* ==================== 讲义 5 套可切换主题层（覆盖 Style 1 纸张与高亮，保留 Scheme 1 紧贴细框两级公式） ==================== */
+/* ==================== 讲义 5 套配色/装饰风格层（与顶部 7 套纸张 data-paper、7 套字体 data-font 完全正交解绑） ==================== */
 
-/* 非 classic10 主题时，统一让 --hb-paper-size 生效并保持 .sec-shell / .doc-shell 定位上下文 */
-html[data-hb-theme="hobonichi"] .sec-shell,
-html[data-hb-theme="hobonichi"] .doc-shell,
-html[data-hb-theme="washi"] .sec-shell,
-html[data-hb-theme="washi"] .doc-shell,
-html[data-hb-theme="minimal"] .sec-shell,
-html[data-hb-theme="minimal"] .doc-shell,
-html[data-hb-theme="mildliner"] .sec-shell,
-html[data-hb-theme="mildliner"] .doc-shell {
+/* 确保分章 .sec-shell 与整本 .doc-shell 始终尊重顶部 data-paper 的纸张底色与纹理 */
+html[data-hb-theme] .sec-shell,
+html[data-hb-theme] .doc-shell {
   position: relative;
   background-color: var(--hb-page);
   background-image: var(--hb-paper-pattern);
-  background-size: var(--hb-paper-size, 24px 24px);
+  background-size: 24px 24px;
+}
+html[data-paper="lined"] .sec-shell,
+html[data-paper="lined"] .doc-shell {
+  background-size: 100% 30px;
 }
 
-/* 两级公式（Scheme 1 紧贴细框）始终透明底透出纸纹 */
+/* 两级公式（Scheme 1 紧贴细框）始终透明底，透出当前所选纸张纹理 */
 html[data-hb-theme] .eq-plain,
 html[data-hb-theme] .eq-key {
   background: transparent;
@@ -35,47 +33,32 @@ html[data-hb-theme] .hl-eq-box-chip {
 }
 
 /* ============================================================================
-   THEME 1: hobonichi · ほぼ日方格（图二原版 · 默认）
+   THEME 1: hobonichi · ほぼ日手账（默认，仅定义点缀色/边框/边注卡/彩笔高亮）
    ============================================================================ */
-html[data-hb-theme="hobonichi"],
-html[data-hb-theme="hobonichi"][data-paper] {
-  --hb-bg: #e9e4d9;
-  --hb-page: #faf8f2;
-  --hb-ink: #2c2824;
-  --hb-heading: #221d18;
-  --hb-muted: #84796a;
-  --hb-border: #d5cbb8;
-  --hb-border-soft: #e0d7c7;
-  --hb-surface: rgba(246, 232, 224, 0.28);
+html[data-hb-theme="hobonichi"] {
   --hb-accent: #c05a46;
   --hb-accent-soft: #f9ebe7;
   --hb-key-line: #7a695b;
-  --hb-paper-pattern:
-    linear-gradient(to right, rgba(162, 148, 126, 0.15) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(162, 148, 126, 0.15) 1px, transparent 1px);
-  --hb-paper-size: 18px 18px;
 }
 html[data-hb-theme="hobonichi"] .sec-shell,
 html[data-hb-theme="hobonichi"] .doc-shell {
-  border: 1px solid #e0d7c7;
+  border-color: var(--hb-border-soft);
   border-radius: 4px;
-  box-shadow: 0 10px 30px rgba(72, 58, 40, 0.09), 0 1px 3px rgba(72, 58, 40, 0.06);
 }
 html[data-hb-theme="hobonichi"] .chapter-header {
-  border-bottom: 2px solid #c05a46;
+  border-bottom: 2px solid var(--hb-accent);
 }
 html[data-hb-theme="hobonichi"] .hl-legend {
-  border: 1px dashed #d5cbb8;
+  border: 1px dashed var(--hb-border);
   border-radius: 6px;
   background: transparent;
 }
 html[data-hb-theme="hobonichi"] .sec-head {
-  border-bottom: 1px dashed #d5cbb8;
+  border-bottom: 1px dashed var(--hb-border);
 }
 html[data-hb-theme="hobonichi"] .sec-num {
-  font-family: "Times New Roman", Consolas, serif;
   font-size: 0.92em;
-  color: #c05a46;
+  color: var(--hb-accent);
 }
 html[data-hb-theme="hobonichi"] .intuition-note {
   position: relative;
@@ -84,7 +67,7 @@ html[data-hb-theme="hobonichi"] .intuition-note {
   background: rgba(246, 232, 224, 0.45);
   border-left: 2.5px solid #d9826c;
   border-radius: 0 4px 4px 0;
-  color: #2c2824;
+  color: var(--hb-ink);
 }
 html[data-hb-theme="hobonichi"] .intuition-note::before {
   content: attr(data-label);
@@ -92,8 +75,8 @@ html[data-hb-theme="hobonichi"] .intuition-note::before {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #c05a46;
-  border: 1px solid #c05a46;
+  color: var(--hb-accent);
+  border: 1px solid var(--hb-accent);
   border-radius: 999px;
   padding: 0 7px;
   line-height: 1.6;
@@ -121,17 +104,17 @@ html[data-hb-theme="hobonichi"] .ans-block {
   color: #23494d;
 }
 html[data-hb-theme="hobonichi"] .derivation {
-  border-top: 1px dashed #d5cbb8;
-  border-bottom: 1px dashed #d5cbb8;
+  border-top: 1px dashed var(--hb-border);
+  border-bottom: 1px dashed var(--hb-border);
   border-left: none;
   border-right: none;
   border-radius: 0;
   background: transparent;
 }
 html[data-hb-theme="hobonichi"] .ex-badge {
-  color: #c05a46;
-  border: 1px solid #c05a46;
-  background: #f9ebe7;
+  color: var(--hb-accent);
+  border: 1px solid var(--hb-accent);
+  background: var(--hb-accent-soft);
   padding: 1px 8px;
   border-radius: 999px;
 }
@@ -182,39 +165,13 @@ html[data-hb-theme="hobonichi"] .hl-fg-magenta { color: #9e4c6b; font-weight: 60
 
 /* hobonichi dark */
 html[data-dark="true"][data-hb-theme="hobonichi"],
-html.dark[data-hb-theme="hobonichi"],
-html[data-dark="true"][data-hb-theme="hobonichi"][data-paper],
-html.dark[data-hb-theme="hobonichi"][data-paper] {
-  --hb-bg: #12100e;
-  --hb-page: #1d1a16;
-  --hb-ink: #e5dfd5;
-  --hb-heading: #f5efe6;
-  --hb-muted: #a69c8e;
-  --hb-border: #3a342c;
-  --hb-border-soft: #332e27;
-  --hb-surface: rgba(255, 255, 255, 0.04);
+html.dark[data-hb-theme="hobonichi"] {
   --hb-accent: #e0826d;
   --hb-accent-soft: rgba(224, 130, 109, 0.14);
   --hb-key-line: #8f8070;
-  --hb-paper-pattern:
-    linear-gradient(to right, rgba(182, 168, 146, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(182, 168, 146, 0.08) 1px, transparent 1px);
-  --hb-paper-size: 18px 18px;
 }
-html[data-dark="true"][data-hb-theme="hobonichi"] .sec-shell,
-html.dark[data-hb-theme="hobonichi"] .sec-shell,
-html[data-dark="true"][data-hb-theme="hobonichi"] .doc-shell,
-html.dark[data-hb-theme="hobonichi"] .doc-shell { border-color: #332e27; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
-html[data-dark="true"][data-hb-theme="hobonichi"] .chapter-header,
-html.dark[data-hb-theme="hobonichi"] .chapter-header { border-bottom-color: #e0826d; }
-html[data-dark="true"][data-hb-theme="hobonichi"] .hl-legend,
-html.dark[data-hb-theme="hobonichi"] .hl-legend { border-color: #3a342c; }
-html[data-dark="true"][data-hb-theme="hobonichi"] .sec-head,
-html.dark[data-hb-theme="hobonichi"] .sec-head { border-bottom-color: #3a342c; }
-html[data-dark="true"][data-hb-theme="hobonichi"] .sec-num,
-html.dark[data-hb-theme="hobonichi"] .sec-num { color: #e0826d; }
 html[data-dark="true"][data-hb-theme="hobonichi"] .intuition-note,
-html.dark[data-hb-theme="hobonichi"] .intuition-note { background: rgba(217, 130, 108, 0.12); border-left-color: #e0826d; color: #e5dfd5; }
+html.dark[data-hb-theme="hobonichi"] .intuition-note { background: rgba(217, 130, 108, 0.12); border-left-color: #e0826d; color: var(--hb-ink); }
 html[data-dark="true"][data-hb-theme="hobonichi"] .intuition-note::before,
 html.dark[data-hb-theme="hobonichi"] .intuition-note::before { color: #e89c8a; border-color: #e0826d; }
 html[data-dark="true"][data-hb-theme="hobonichi"] .errata-note,
@@ -223,8 +180,6 @@ html[data-dark="true"][data-hb-theme="hobonichi"] .errata-note::before,
 html.dark[data-hb-theme="hobonichi"] .errata-note::before { color: #f5b8b2; }
 html[data-dark="true"][data-hb-theme="hobonichi"] .ans-block,
 html.dark[data-hb-theme="hobonichi"] .ans-block { background: rgba(90, 148, 154, 0.16); border-left-color: #7cc0c7; color: #d7eef0; }
-html[data-dark="true"][data-hb-theme="hobonichi"] .derivation,
-html.dark[data-hb-theme="hobonichi"] .derivation { border-top-color: #3a342c; border-bottom-color: #3a342c; }
 html[data-dark="true"][data-hb-theme="hobonichi"] .ex-badge,
 html.dark[data-hb-theme="hobonichi"] .ex-badge { color: #e89c8a; border-color: #e0826d; background: rgba(224, 130, 109, 0.14); }
 html[data-dark="true"][data-hb-theme="hobonichi"] .tag-core,
@@ -251,30 +206,18 @@ html[data-dark="true"][data-hb-theme="hobonichi"] .hl-fg-magenta,
 html.dark[data-hb-theme="hobonichi"] .hl-fg-magenta { color: #df8db0; }
 
 /* ============================================================================
-   THEME 2: washi · 暖和纸胶带（图一原版：横线纸 + 顶部条纹胶带 + 贴胶黄便利贴）
+   THEME 2: washi · 和纸胶带（仅定义顶部条纹胶带 + 贴胶黄便利贴 + 珊瑚点缀 + 彩笔高亮）
    ============================================================================ */
-html[data-hb-theme="washi"],
-html[data-hb-theme="washi"][data-paper] {
-  --hb-bg: #eee8dc;
-  --hb-page: #fefbf4;
-  --hb-ink: #38322c;
-  --hb-heading: #2b241d;
-  --hb-muted: #8c7f70;
-  --hb-border: #e6d7c3;
-  --hb-border-soft: #e6decb;
-  --hb-surface: rgba(254, 246, 216, 0.42);
+html[data-hb-theme="washi"] {
   --hb-accent: #d97a66;
   --hb-accent-soft: #fdf0ec;
   --hb-key-line: #8c725a;
-  --hb-paper-pattern: repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(204, 186, 152, 0.24) 31px, rgba(204, 186, 152, 0.24) 32px);
-  --hb-paper-size: 100% 32px;
 }
 html[data-hb-theme="washi"] .sec-shell,
 html[data-hb-theme="washi"] .doc-shell {
   margin-top: 10px;
-  border: 1px solid #e6decb;
+  border-color: var(--hb-border-soft);
   border-radius: 4px;
-  box-shadow: 0 10px 30px rgba(72, 58, 40, 0.09), 0 1px 3px rgba(72, 58, 40, 0.06);
 }
 html[data-hb-theme="washi"] .sec-shell::before,
 html[data-hb-theme="washi"] .doc-shell::before {
@@ -293,20 +236,19 @@ html[data-hb-theme="washi"] .doc-shell::before {
   z-index: 2;
 }
 html[data-hb-theme="washi"] .chapter-header {
-  border-bottom: 1.5px solid #e6d7c3;
+  border-bottom: 1.5px solid var(--hb-border);
 }
 html[data-hb-theme="washi"] .hl-legend {
-  border: 1px dashed #e6d7c3;
+  border: 1px dashed var(--hb-border);
   border-radius: 6px;
   background: transparent;
 }
 html[data-hb-theme="washi"] .sec-head {
-  border-bottom: 1px dashed #e6d7c3;
+  border-bottom: 1px dashed var(--hb-border);
 }
 html[data-hb-theme="washi"] .sec-num {
-  font-family: "Times New Roman", Consolas, serif;
   font-size: 0.92em;
-  color: #d97a66;
+  color: var(--hb-accent);
 }
 html[data-hb-theme="washi"] .intuition-note {
   position: relative;
@@ -324,8 +266,8 @@ html[data-hb-theme="washi"] .intuition-note::before {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #d97a66;
-  border: 1px solid #d97a66;
+  color: var(--hb-accent);
+  border: 1px solid var(--hb-accent);
   border-radius: 999px;
   padding: 0 7px;
   line-height: 1.6;
@@ -364,17 +306,17 @@ html[data-hb-theme="washi"] .ans-block {
   color: #47366b;
 }
 html[data-hb-theme="washi"] .derivation {
-  border-top: 1px dashed #e6d7c3;
-  border-bottom: 1px dashed #e6d7c3;
+  border-top: 1px dashed var(--hb-border);
+  border-bottom: 1px dashed var(--hb-border);
   border-left: none;
   border-right: none;
   border-radius: 0;
   background: transparent;
 }
 html[data-hb-theme="washi"] .ex-badge {
-  color: #d97a66;
-  border: 1px solid #d97a66;
-  background: #fdf0ec;
+  color: var(--hb-accent);
+  border: 1px solid var(--hb-accent);
+  background: var(--hb-accent-soft);
   padding: 1px 8px;
   border-radius: 999px;
 }
@@ -425,27 +367,11 @@ html[data-hb-theme="washi"] .hl-fg-magenta { color: #ad5174; font-weight: 600; }
 
 /* washi dark */
 html[data-dark="true"][data-hb-theme="washi"],
-html.dark[data-hb-theme="washi"],
-html[data-dark="true"][data-hb-theme="washi"][data-paper],
-html.dark[data-hb-theme="washi"][data-paper] {
-  --hb-bg: #13110e;
-  --hb-page: #1e1a16;
-  --hb-ink: #e5dfd5;
-  --hb-heading: #f5efe6;
-  --hb-muted: #a89c8d;
-  --hb-border: #3d352c;
-  --hb-border-soft: #332e27;
-  --hb-surface: rgba(255, 255, 255, 0.04);
+html.dark[data-hb-theme="washi"] {
   --hb-accent: #e5917e;
   --hb-accent-soft: rgba(229, 145, 126, 0.14);
   --hb-key-line: #9c8a78;
-  --hb-paper-pattern: repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(204, 186, 152, 0.08) 31px, rgba(204, 186, 152, 0.08) 32px);
-  --hb-paper-size: 100% 32px;
 }
-html[data-dark="true"][data-hb-theme="washi"] .sec-shell,
-html.dark[data-hb-theme="washi"] .sec-shell,
-html[data-dark="true"][data-hb-theme="washi"] .doc-shell,
-html.dark[data-hb-theme="washi"] .doc-shell { border-color: #332e27; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
 html[data-dark="true"][data-hb-theme="washi"] .sec-shell::before,
 html.dark[data-hb-theme="washi"] .sec-shell::before,
 html[data-dark="true"][data-hb-theme="washi"] .doc-shell::before,
@@ -454,14 +380,6 @@ html.dark[data-hb-theme="washi"] .doc-shell::before {
   border-left-color: rgba(232, 162, 146, 0.26);
   border-right-color: rgba(232, 162, 146, 0.26);
 }
-html[data-dark="true"][data-hb-theme="washi"] .chapter-header,
-html.dark[data-hb-theme="washi"] .chapter-header { border-bottom-color: #3d352c; }
-html[data-dark="true"][data-hb-theme="washi"] .hl-legend,
-html.dark[data-hb-theme="washi"] .hl-legend { border-color: #3d352c; }
-html[data-dark="true"][data-hb-theme="washi"] .sec-head,
-html.dark[data-hb-theme="washi"] .sec-head { border-bottom-color: #3d352c; }
-html[data-dark="true"][data-hb-theme="washi"] .sec-num,
-html.dark[data-hb-theme="washi"] .sec-num { color: #e5917e; }
 html[data-dark="true"][data-hb-theme="washi"] .intuition-note,
 html.dark[data-hb-theme="washi"] .intuition-note { background: #2a2419; color: #ece3d5; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.30); }
 html[data-dark="true"][data-hb-theme="washi"] .intuition-note::before,
@@ -474,8 +392,6 @@ html[data-dark="true"][data-hb-theme="washi"] .errata-note::before,
 html.dark[data-hb-theme="washi"] .errata-note::before { color: #f5c2b7; }
 html[data-dark="true"][data-hb-theme="washi"] .ans-block,
 html.dark[data-hb-theme="washi"] .ans-block { background: rgba(155, 133, 201, 0.14); border-left-color: #b5a3dc; color: #e0d8f2; }
-html[data-dark="true"][data-hb-theme="washi"] .derivation,
-html.dark[data-hb-theme="washi"] .derivation { border-top-color: #3d352c; border-bottom-color: #3d352c; }
 html[data-dark="true"][data-hb-theme="washi"] .ex-badge,
 html.dark[data-hb-theme="washi"] .ex-badge { color: #f0a493; border-color: #e5917e; background: rgba(229, 145, 126, 0.14); }
 html[data-dark="true"][data-hb-theme="washi"] .tag-core,
@@ -502,31 +418,15 @@ html[data-dark="true"][data-hb-theme="washi"] .hl-fg-magenta,
 html.dark[data-hb-theme="washi"] .hl-fg-magenta { color: #df91af; }
 
 /* ============================================================================
-   THEME 3: minimal · 学术极简（严格红绿蓝三色，零荧光底块）
+   THEME 3: minimal · 学术极简（严格红绿蓝三色，零荧光底块，完全跟随所选纸张与字体）
    ============================================================================ */
-html[data-hb-theme="minimal"],
-html[data-hb-theme="minimal"][data-paper] {
-  --hb-bg: #eff1f3;
-  --hb-page: #ffffff;
-  --hb-ink: #1a1d24;
-  --hb-heading: #0f1318;
-  --hb-muted: #5b6472;
-  --hb-border: #cbd5e1;
-  --hb-border-soft: #e5e9ef;
-  --hb-surface: #f8f9fb;
+html[data-hb-theme="minimal"] {
   --hb-accent: #1d4ed8;
-  --hb-accent-soft: #eff4ff;
+  --hb-accent-soft: rgba(29, 78, 216, 0.08);
   --hb-key-line: #334155;
-  --hb-paper-pattern: none;
-  --hb-paper-size: auto;
-}
-html[data-hb-theme="minimal"] .chapter-title,
-html[data-hb-theme="minimal"] .sec-head h2,
-html[data-hb-theme="minimal"] .sec-head h3 {
-  font-family: "Times New Roman", "Songti SC", "SimSun", "Noto Serif SC", serif;
 }
 html[data-hb-theme="minimal"] .chapter-header {
-  border-bottom: 1.5px solid #1a1d24;
+  border-bottom: 1.5px solid var(--hb-heading);
 }
 html[data-hb-theme="minimal"] .hl-bg-blue,
 html[data-hb-theme="minimal"] .hl-bg-purple {
@@ -560,10 +460,10 @@ html[data-hb-theme="minimal"] .hl-fg-green { color: #047857; font-weight: 600; }
 html[data-hb-theme="minimal"] .hl-fg-orange,
 html[data-hb-theme="minimal"] .hl-fg-magenta { color: #b91c1c; font-weight: 600; }
 html[data-hb-theme="minimal"] .ans-block {
-  background: #ffffff;
-  border: 1px solid #dbe4f0;
+  background: var(--hb-surface);
+  border: 1px solid var(--hb-border-soft);
   border-left: 2.5px solid #1d4ed8;
-  color: #1a1d24;
+  color: var(--hb-ink);
 }
 html[data-hb-theme="minimal"] .errata-note {
   background: transparent;
@@ -580,24 +480,11 @@ html[data-hb-theme="minimal"] .tag-core {
 
 /* minimal dark */
 html[data-dark="true"][data-hb-theme="minimal"],
-html.dark[data-hb-theme="minimal"],
-html[data-dark="true"][data-hb-theme="minimal"][data-paper],
-html.dark[data-hb-theme="minimal"][data-paper] {
-  --hb-bg: #0c0f14;
-  --hb-page: #14181f;
-  --hb-ink: #e5e9f0;
-  --hb-heading: #f8fafc;
-  --hb-muted: #94a3b8;
-  --hb-border: #334155;
-  --hb-border-soft: #232a36;
-  --hb-surface: #1b212c;
+html.dark[data-hb-theme="minimal"] {
   --hb-accent: #60a5fa;
   --hb-accent-soft: rgba(96, 165, 250, 0.14);
   --hb-key-line: #64748b;
-  --hb-paper-pattern: none;
 }
-html[data-dark="true"][data-hb-theme="minimal"] .chapter-header,
-html.dark[data-hb-theme="minimal"] .chapter-header { border-bottom-color: #cbd5e1; }
 html[data-dark="true"][data-hb-theme="minimal"] .hl-bg-blue,
 html.dark[data-hb-theme="minimal"] .hl-bg-blue,
 html[data-dark="true"][data-hb-theme="minimal"] .hl-bg-purple,
@@ -619,7 +506,7 @@ html.dark[data-hb-theme="minimal"] .hl-fg-orange,
 html[data-dark="true"][data-hb-theme="minimal"] .hl-fg-magenta,
 html.dark[data-hb-theme="minimal"] .hl-fg-magenta { color: #f87171; }
 html[data-dark="true"][data-hb-theme="minimal"] .ans-block,
-html.dark[data-hb-theme="minimal"] .ans-block { background: #181d26; border-color: #2c3544; border-left-color: #60a5fa; color: #e5e9f0; }
+html.dark[data-hb-theme="minimal"] .ans-block { background: var(--hb-surface); border-color: var(--hb-border-soft); border-left-color: #60a5fa; color: var(--hb-ink); }
 html[data-dark="true"][data-hb-theme="minimal"] .errata-note,
 html.dark[data-hb-theme="minimal"] .errata-note { border-left-color: #f87171; color: #fecaca; }
 html[data-dark="true"][data-hb-theme="minimal"] .errata-note::before,
@@ -630,21 +517,10 @@ html.dark[data-hb-theme="minimal"] .tag-core { color: #f87171; border-color: #f8
 /* ============================================================================
    THEME 4: mildliner · 斑马划线（5色 · Zebra Mildliner 半高荧光底涂）
    ============================================================================ */
-html[data-hb-theme="mildliner"],
-html[data-hb-theme="mildliner"][data-paper] {
-  --hb-bg: #f0f0ec;
-  --hb-page: #fcfcfa;
-  --hb-ink: #1e2022;
-  --hb-heading: #111315;
-  --hb-muted: #666a70;
-  --hb-border: #d5d7da;
-  --hb-border-soft: #e6e7e9;
-  --hb-surface: #f5f5f2;
+html[data-hb-theme="mildliner"] {
   --hb-accent: #3d6b8e;
-  --hb-accent-soft: #ebf2f7;
+  --hb-accent-soft: rgba(61, 107, 142, 0.12);
   --hb-key-line: #475569;
-  --hb-paper-pattern: none;
-  --hb-paper-size: auto;
 }
 html[data-hb-theme="mildliner"] .hl-bg-yellow {
   background: linear-gradient(to top, rgba(246, 223, 116, 0.72) 44%, transparent 44%);
@@ -679,21 +555,10 @@ html[data-hb-theme="mildliner"] .ans-block {
 
 /* mildliner dark */
 html[data-dark="true"][data-hb-theme="mildliner"],
-html.dark[data-hb-theme="mildliner"],
-html[data-dark="true"][data-hb-theme="mildliner"][data-paper],
-html.dark[data-hb-theme="mildliner"][data-paper] {
-  --hb-bg: #101215;
-  --hb-page: #16181c;
-  --hb-ink: #e2e5ea;
-  --hb-heading: #f3f5f8;
-  --hb-muted: #9299a5;
-  --hb-border: #323740;
-  --hb-border-soft: #242830;
-  --hb-surface: #1e2127;
+html.dark[data-hb-theme="mildliner"] {
   --hb-accent: #82b2d9;
   --hb-accent-soft: rgba(130, 178, 217, 0.16);
   --hb-key-line: #64748b;
-  --hb-paper-pattern: none;
 }
 html[data-dark="true"][data-hb-theme="mildliner"] .hl-bg-yellow,
 html.dark[data-hb-theme="mildliner"] .hl-bg-yellow { background: linear-gradient(to top, rgba(246, 223, 116, 0.30) 44%, transparent 44%); color: #fef08a; }
@@ -721,7 +586,7 @@ html[data-dark="true"][data-hb-theme="mildliner"] .errata-note,
 html.dark[data-hb-theme="mildliner"] .errata-note { background: rgba(242, 174, 174, 0.14); border-left-color: #f29ea6; color: #fecaca; }
 
 /* ============================================================================
-   THEME 5: classic10 · 经典十色（保留原版 Style 1 + 7 套纸张切换，不覆盖 data-paper）
+   THEME 5: classic10 · 经典十色（完全保留原版 Style 1 五底五字语义高亮）
    ============================================================================ */
 
 /* ==================== 独立新窗口打开时的悬浮主题切换钮（仅 standalone 挂载） ==================== */
@@ -737,7 +602,6 @@ html.dark[data-hb-theme="mildliner"] .errata-note { background: rgba(242, 174, 1
   background: var(--hb-page);
   color: var(--hb-heading);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -764,7 +628,7 @@ html.dark[data-hb-theme="mildliner"] .errata-note { background: rgba(242, 174, 1
   right: 20px;
   bottom: 66px;
   z-index: 99;
-  width: 288px;
+  width: 296px;
   max-width: calc(100vw - 24px);
   padding: 6px;
   border-radius: 12px;
@@ -772,7 +636,6 @@ html.dark[data-hb-theme="mildliner"] .errata-note { background: rgba(242, 174, 1
   background: var(--hb-page);
   color: var(--hb-ink);
   box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 .hb-theme-menu.open { display: block; }
 .hb-theme-menu-head {
@@ -794,7 +657,6 @@ html.dark[data-hb-theme="mildliner"] .errata-note { background: rgba(242, 174, 1
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-family: inherit;
 }
 .hb-theme-opt:hover { background: var(--hb-surface); }
 .hb-theme-opt.active {
