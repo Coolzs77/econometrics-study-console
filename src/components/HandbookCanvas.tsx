@@ -14,6 +14,13 @@ import {
 } from 'lucide-react';
 import { PaperThemeId, FontThemeId } from '../data/appearance';
 import {
+  HANDBOOK_THEMES,
+  HandbookThemeId,
+  HANDBOOK_THEME_STORAGE_KEY,
+  isValidHandbookTheme,
+  loadSavedHandbookTheme,
+} from '../data/handbookThemes';
+import {
   HANDBOOK_GROUPS,
   HANDBOOK_SECTIONS,
   resolveHandbookTarget,
@@ -54,6 +61,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
 }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const themeDropdownRef = useRef<HTMLDivElement>(null);
 
   const initialTarget = useMemo(() => resolveHandbookTarget(anchor), []);
   const [sectionId, setSectionId] = useState<string>(initialTarget.sectionId);
@@ -61,10 +69,17 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
   const [isFullBook, setIsFullBook] = useState<boolean>(false);
   const [stylusActive, setStylusActive] = useState<boolean>(false);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState<boolean>(false);
+  const [handbookTheme, setHandbookTheme] = useState<HandbookThemeId>(() => loadSavedHandbookTheme());
   const [highlightedIdx, setHighlightedIdx] = useState<number>(0);
   const [loaded, setLoaded] = useState<boolean>(false);
   const [iframeSrc, setIframeSrc] = useState<string>(() =>
     buildSectionUrl(initialTarget.sectionId, initialTarget.hash, false)
+  );
+
+  const currentThemeMeta = useMemo(
+    () => HANDBOOK_THEMES.find((t) => t.id === handbookTheme) || HANDBOOK_THEMES[0],
+    [handbookTheme]
   );
 
   const currentIdx = Math.max(
@@ -88,13 +103,13 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
     try {
       const darkNow =
         typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
-      const payload = { paperTheme, fontTheme, isDark: darkNow };
+      const payload = { paperTheme, fontTheme, handbookTheme, isDark: darkNow };
       win.postMessage({ type: 'HANDBOOK_THEME_SYNC', ...payload }, '*');
       win.postMessage({ type: 'ECON_THEME_SYNC', ...payload }, '*');
     } catch {
       // Ignore before iframe is ready
     }
-  }, [paperTheme, fontTheme]);
+  }, [paperTheme, fontTheme, handbookTheme]);
 
   const postScrollTo = useCallback((targetAnchor: string) => {
     if (!targetAnchor) return;
@@ -161,10 +176,23 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
     }
   }, [anchor, isFullBook, sectionId, hash, loaded, postScrollTo]);
 
-  // Theme sync on paperTheme / fontTheme change
+  // Theme sync on paperTheme / fontTheme / handbookTheme change
   useEffect(() => {
     if (loaded) postThemeSync();
-  }, [loaded, paperTheme, fontTheme, postThemeSync]);
+  }, [loaded, paperTheme, fontTheme, handbookTheme, postThemeSync]);
+
+  // Persist handbook theme selection
+  const handleSelectHandbookTheme = useCallback((nextId: HandbookThemeId) => {
+    setHandbookTheme(nextId);
+    setThemeMenuOpen(false);
+    try {
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(HANDBOOK_THEME_STORAGE_KEY, nextId);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   // Observe <html> dark mode class toggle
   useEffect(() => {
@@ -187,6 +215,8 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
         navigateTo(target.sectionId, target.hash, false);
       } else if (data.type === 'HANDBOOK_STYLUS_STATE' && typeof data.active === 'boolean') {
         setStylusActive(data.active);
+      } else if (data.type === 'HANDBOOK_THEME_CHANGED' && isValidHandbookTheme(data.handbookTheme)) {
+        setHandbookTheme(data.handbookTheme);
       }
     };
     window.addEventListener('message', onMessage);
@@ -230,10 +260,32 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
     };
   }, [menuOpen, currentIdx, highlightedIdx, navigateTo]);
 
+  // Theme dropdown outside click & Escape
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (themeDropdownRef.current && !themeDropdownRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setThemeMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [themeMenuOpen]);
+
   // Keyboard shortcut: F toggles immersive reading mode
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (menuOpen) return;
+      if (menuOpen || themeMenuOpen) return;
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && onToggleImmersive) {
@@ -243,7 +295,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [menuOpen, onToggleImmersive]);
+  }, [menuOpen, themeMenuOpen, onToggleImmersive]);
 
   const handleToggleFullBook = () => {
     const nextFull = !isFullBook;
@@ -317,7 +369,10 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
               aria-haspopup="listbox"
               aria-expanded={menuOpen}
               aria-label="选择讲义章节"
-              onClick={() => setMenuOpen((prev) => !prev)}
+              onClick={() => {
+                setThemeMenuOpen(false);
+                setMenuOpen((prev) => !prev);
+              }}
               className="paper-btn w-full justify-between"
             >
               <span className="flex items-center gap-1.5 min-w-0">
@@ -417,8 +472,87 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
           </button>
         </div>
 
-        {/* Right: Stylus toggle, Full-book toggle, Immersive, Print, Open in new tab */}
+        {/* Right: Theme dropdown, Stylus toggle, Full-book toggle, Immersive, Print, Open in new tab */}
         <div className="flex items-center gap-1 shrink-0">
+          <div ref={themeDropdownRef} className="relative shrink-0">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={themeMenuOpen}
+              aria-label="切换讲义主题"
+              title={`当前讲义主题：${currentThemeMeta.name}（点击切换）`}
+              onClick={() => {
+                setMenuOpen(false);
+                setThemeMenuOpen((prev) => !prev);
+              }}
+              className={`paper-btn paper-btn-compact w-7 lg:w-auto px-0 lg:px-2 shrink-0${
+                themeMenuOpen ? ' is-active' : ''
+              }`}
+            >
+              <span
+                className="w-2.5 h-2.5 rounded-full border border-black/20 dark:border-white/25 shrink-0"
+                style={{ backgroundColor: currentThemeMeta.swatches[1] || currentThemeMeta.swatches[0] }}
+                aria-hidden="true"
+              />
+              <span className="hidden lg:inline">主题 · {currentThemeMeta.shortName}</span>
+            </button>
+
+            {themeMenuOpen && (
+              <div
+                role="menu"
+                aria-label="选择讲义主题"
+                className="paper-popover absolute right-0 mt-1.5 z-50 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-2xl p-1.5 space-y-0.5"
+              >
+                <div className="px-2 pt-1 pb-1 text-[10px] font-bold tracking-wide text-stone-500 dark:text-stone-400">
+                  选择讲义主题
+                </div>
+                {HANDBOOK_THEMES.map((theme) => {
+                  const isSelected = theme.id === handbookTheme;
+                  return (
+                    <button
+                      key={theme.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={isSelected}
+                      onClick={() => handleSelectHandbookTheme(theme.id)}
+                      className={`w-full flex flex-col gap-0.5 px-2.5 py-2 rounded-lg text-left cursor-pointer transition-colors ${
+                        isSelected
+                          ? 'bg-amber-500/12 dark:bg-amber-400/15 ring-1 ring-amber-600/40 dark:ring-amber-400/40'
+                          : 'hover:bg-stone-200/60 dark:hover:bg-stone-800/70'
+                      }`}
+                    >
+                      <span className="flex items-center justify-between gap-2 w-full">
+                        <span className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-xs font-bold text-stone-900 dark:text-stone-100 whitespace-nowrap">
+                            {theme.name}
+                          </span>
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-stone-200/80 dark:bg-stone-800 text-stone-600 dark:text-stone-300 leading-none shrink-0">
+                            {theme.tag}
+                          </span>
+                          <span className="inline-flex items-center gap-0.5 shrink-0" aria-hidden="true">
+                            {theme.swatches.map((c, i) => (
+                              <span
+                                key={`${theme.id}-${i}`}
+                                className="w-2 h-2 rounded-full border border-black/15 dark:border-white/20"
+                                style={{ backgroundColor: c }}
+                              />
+                            ))}
+                          </span>
+                        </span>
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" aria-hidden="true" />
+                        )}
+                      </span>
+                      <span className="text-[11px] text-stone-500 dark:text-stone-400 leading-snug">
+                        {theme.desc}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={handleToggleStylus}

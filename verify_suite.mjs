@@ -54,6 +54,9 @@ async function runTests() {
     'src/index.css',
     'public/handbook/index.html',
     'public/handbook/handbook-section.css',
+    'public/handbook/handbook-themes.css',
+    'public/handbook/handbook-themes.js',
+    'src/data/handbookThemes.ts',
     'public/handbook/sections/ch1.html',
     'public/handbook/sections/eviews.html',
     'public/handbook/sections/types.html',
@@ -77,8 +80,27 @@ async function runTests() {
     if (html.includes('<span class="katex-error"')) sectionErrors.push(`${f}: katex-error`);
     if (html.includes('QuestionNoteModal')) sectionErrors.push(`${f}: QuestionNoteModal`);
     if (!html.includes('econ_stylus_v1:')) sectionErrors.push(`${f}: missing stylus layer`);
+    if (!html.includes('data-hb-theme="hobonichi"')) sectionErrors.push(`${f}: missing data-hb-theme`);
+    if (!html.includes('handbook-themes.css')) sectionErrors.push(`${f}: missing handbook-themes.css`);
+    if (!html.includes('handbook-themes.js')) sectionErrors.push(`${f}: missing handbook-themes.js`);
   }
-  assert(sectionErrors.length === 0, `All 15 handbook sections have 0 katex-error, 0 QuestionNoteModal, and stylus layer (${sectionErrors.join(', ')})`);
+  assert(sectionErrors.length === 0, `All 15 handbook sections have 0 katex-error, 0 QuestionNoteModal, stylus layer, and 5-theme wiring (${sectionErrors.join(', ')})`);
+  const themesCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-themes.css'), 'utf-8');
+  assert(
+    ['hobonichi', 'washi', 'minimal', 'mildliner'].every((t) => themesCss.includes(`data-hb-theme="${t}"`)) &&
+      themesCss.includes('html[data-dark="true"][data-hb-theme="hobonichi"]') &&
+      themesCss.includes('html[data-dark="true"][data-hb-theme="washi"]') &&
+      themesCss.includes('html[data-dark="true"][data-hb-theme="minimal"]') &&
+      themesCss.includes('#1d4ed8') && themesCss.includes('#047857') && themesCss.includes('#b91c1c'),
+    'handbook-themes.css defines all themes, dark-mode overrides, and RGB minimal 3-color inks'
+  );
+  const fullIndexHtml = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/index.html'), 'utf-8');
+  assert(
+    fullIndexHtml.includes('data-hb-theme="hobonichi"') &&
+      fullIndexHtml.includes('handbook-themes.css') &&
+      fullIndexHtml.includes('handbook-themes.js'),
+    'public/handbook/index.html wires up data-hb-theme, handbook-themes.css, and handbook-themes.js'
+  );
   const fontsDir = path.join(ROOT_DIR, 'public/handbook/fonts');
   const woffCount = fs.existsSync(fontsDir)
     ? fs.readdirSync(fontsDir).filter((f) => f.endsWith('.woff2')).length

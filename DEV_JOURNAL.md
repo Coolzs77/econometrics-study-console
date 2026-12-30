@@ -942,3 +942,121 @@ npm run build
 ```
 - 静态校验与构建全部退出码 `0`（`verifyData=97/97`、`verifyHomeworkHierarchy=9/9`、`verify_suite` 全通过、`vite build` 4.79s）；
 - Chrome 双端实测验证 `ch2.html`：`plainCount=17, keyCount=7, plainBg=rgba(0,0,0,0), keyBg=rgba(0,0,0,0), keyBorder=1px solid, greenCards=0`。
+
+
+## 第 12 轮 [2026-12-30 13:45]：讲义上线 5 套可切换主题与工具栏「主题」下拉按钮（v2.3.0）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户希望在已定稿的两级紧贴细框公式（Scheme 1 `.eq-plain` + `.eq-key`）基础上，为三门课程（《计量经济学》《保险精算学》《宏观经济学》）的讲义增加**可切换主题按钮**，提供 5 套风格明确、色彩克制且覆盖手账与极简需求的主题：
+  1. `hobonichi`（**ほぼ日方格**，**默认**）：完整还原预览图二（`#faf8f2` 暖米 `18px×18px` 方格纸 + `#c05a46` 砖红点缀 + 暖粉左线 `.intuition-note` 及胶囊标签 + 半高 Mildliner 彩笔）。
+  2. `washi`（**暖和纸胶带**）：完整还原预览图一（`#fefbf4` 暖白 `32px` 横线纸 + 顶部居中斜条纹粉白和纸胶带 + `#fef6d8` 贴胶淡黄便利贴）。
+  3. `minimal`（**学术极简 · 红绿蓝三色**）：纯白书页 + 衬线标题，零荧光底块，严格使用学术蓝（`#1d4ed8`）/ 深森绿（`#047857`）/ 朱砂红（`#b91c1c`）三色墨水。
+  4. `mildliner`（**斑马划线 · 5 色**）：Zebra Mildliner 柔色半高底涂。
+  5. `classic10`（**经典十色 · 10 色**）：保留原版 Style 1 五底五字语义高亮并继续响应控制台 7 套纸张切换。
+- 交互要求：在讲义工具栏（`HandbookCanvas.tsx`）新增「主题」下拉按钮，状态持久化到 `localStorage`（`study_handbook_theme_v1`），并同时支持分章/整本模式、暗色模式联动、新窗口独立打开时的悬浮切换按钮，以及移动端 `375×812` 零横向溢出。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- 新增 [src/data/handbookThemes.ts](file:///e:/workspace/econometrics-study-console/src/data/handbookThemes.ts)：定义 `HandbookThemeId`、`DEFAULT_HANDBOOK_THEME = 'hobonichi'`、`HANDBOOK_THEME_STORAGE_KEY = 'study_handbook_theme_v1'`、`HANDBOOK_THEMES` 五套元数据、`isValidHandbookTheme()` 与 SSR 安全的 `loadSavedHandbookTheme()`。
+- 新增 [public/handbook/handbook-themes.css](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-themes.css)：在 `handbook-section.css` 与内联 `<style>` 之后加载，覆盖 4 套新主题的浅/暗色 CSS 变量、方格/横线纸纹、胶带与便利贴伪元素（同时覆盖 `.sec-shell` 与 `.doc-shell`）、红绿蓝三色无底块语义高亮，以及独立新窗口悬浮按钮样式和 `@media print` 白底打印重置。
+- 新增 [public/handbook/handbook-themes.js](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-themes.js)：
+  - 预加载阶段立即应用 `data-hb-theme` 避免闪烁；
+  - 首次同步缓存每页 `details.hl-legend` 的原版十色 HTML，切主题时动态重写图例，切回 `classic10` 时无损还原；
+  - 监听 `HANDBOOK_THEME_SYNC` / `ECON_THEME_SYNC` / `ACTUARIAL_THEME_SYNC` 与 `storage` 事件实现跨 iframe/跨标签页同步；
+  - 仅在 `window.self === window.top`（独立打开讲义）时挂载 `.hb-theme-fab` 悬浮切换按钮。
+- 修改 [src/components/HandbookCanvas.tsx](file:///e:/workspace/econometrics-study-console/src/components/HandbookCanvas.tsx)：在右侧按钮组首位新增「主题 · 方格」下拉按钮（移动端 `w-7` 仅显示当前主题主色圆点），与章节下拉互斥，点击即写 `localStorage` 并通过 `postMessage` 同步至 iframe。
+- 幂等注入全部 15 节 [public/handbook/sections/*.html](file:///e:/workspace/econometrics-study-console/public/handbook/sections/ch1.html) 与 [public/handbook/index.html](file:///e:/workspace/econometrics-study-console/public/handbook/index.html)（`data-hb-theme="hobonichi"`、引用 `handbook-themes.css` 与 `handbook-themes.js`）。
+- 归档离线 5 主题预览页 [docs/handbook_5themes_preview.html](file:///e:/workspace/econometrics-study-console/docs/handbook_5themes_preview.html)，并更新 [tests/verifyPracticeUI.tsx](file:///e:/workspace/econometrics-study-console/tests/verifyPracticeUI.tsx)、[verify_suite.mjs](file:///e:/workspace/econometrics-study-console/verify_suite.mjs)、[package.json](file:///e:/workspace/econometrics-study-console/package.json)（`2.2.1` → `2.3.0`）与 [README.md](file:///e:/workspace/econometrics-study-console/README.md)。
+
+```ts
+// HandbookCanvas.tsx 核心主题同步载荷
+const payload = { paperTheme, fontTheme, handbookTheme, isDark: darkNow };
+win.postMessage({ type: 'HANDBOOK_THEME_SYNC', ...payload }, '*');
+win.postMessage({ type: 'ECON_THEME_SYNC', ...payload }, '*');
+```
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题 1（离线预览页暗色模式局部对比度异常）**：`p5_hobonichi_dark.png` 中 `.intuition-note` 出现浅灰底配深色字，`.hl-bg-yellow` 文字仍为深墨色。
+  - **根本原因 (RCA)**：`build_5themes_preview.py` 中 `scope_theme_selectors()` 使用 `^(\s*)(.+?)(\s*\{|,)\s*$` 正则，仅重写了多行规则，漏掉了 `html[data-dark="true"] [data-hb-theme="hobonichi"] .intuition-note { ... }` 等单行规则。由于单行规则保留了后代空格，在 `data-hb-theme` 挂在 `<html>` 本身的单页视图中完全无法命中。
+  - **具体解法**：将正则改为 `^(\s*)([^\{,]+?)(\s*(?:\{.*|,)\s*)$` 并增加断言 `Unscoped dark lines: 0`；在正式运行时文件 `handbook-themes.css` 中直接使用 `html[data-dark="true"][data-hb-theme="..."], html.dark[data-hb-theme="..."]` 双选择器，不再依赖字符串重写。
+- **问题 2（E2E 检测独立悬浮按钮报 `False`）**：`verify_all3_themes.py` 检测 `el.offsetParent !== null` 在 `ch2.html` 上返回 `False`。
+  - **根本原因 (RCA)**：按 CSSOM 规范，`position: fixed` 元素的 `offsetParent` 恒为 `null`。
+  - **具体解法**：改为校验 `getComputedStyle(el).display !== 'none' && rect.width > 0 && rect.height > 0`，实测 `standalone FAB visible: True`。
+- **问题 3（本地静态服务 `/favicon.ico` 404）**：独立打开 `ch2.html` 时浏览器自动请求 `/favicon.ico` 触发 SEVERE 网络报错。
+  - **具体解法**：测试服务器对 `/favicon.ico` 返回 `204 No Content`，保留对其余真实 404/JS 异常的严格拦截。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart TD
+    UI["HandbookCanvas.tsx 工具栏「主题」按钮"] --> LS["localStorage: study_handbook_theme_v1"]
+    UI --> PM["window.postMessage(HANDBOOK_THEME_SYNC)"]
+    PM --> JS["handbook-themes.js (iframe 内部)"]
+    LS --> JS
+    JS --> ATTR["html[data-hb-theme] 切换"]
+    JS --> LEG["动态重写 details.hl-legend / 还原十色缓存"]
+    ATTR --> CSS["handbook-themes.css (浅/暗双模式)"]
+    CSS --> SHELL[".sec-shell / .doc-shell 纸纹、胶带与两级细框公式"]
+```
+
+**图 1 解析**：
+- **核心流向**：用户在控制台工具栏切换主题后，状态同步写入 `localStorage` 并经 `postMessage` 推送到讲义 `iframe`；`handbook-themes.js` 立即更新根属性与折叠图例。
+- **异常与回退**：若 `localStorage` 不可读或值非法，`loadSavedHandbookTheme()` 与 `findTheme()` 统一回退到 `hobonichi`；`classic10` 时从 `dataset.origGrid` 还原当前课程原本的十色图例。
+- **工程收益**：无需重新编译 15 节讲义正文即可支持全部 5 套视觉主题与后续微调，且完全离线零 CDN。
+
+```mermaid
+sequenceDiagram
+    participant User as 用户
+    participant HC as HandbookCanvas
+    participant Store as localStorage
+    participant Frame as handbook/*.html (iframe)
+    User->>HC: 点击「主题 · 方格」并选择「暖和纸胶带」
+    HC->>Store: setItem("study_handbook_theme_v1", "washi")
+    HC->>Frame: postMessage({ handbookTheme: "washi", isDark, paperTheme, fontTheme })
+    Frame->>Frame: 设置 data-hb-theme="washi" + 更新 hl-legend
+    Frame->>Frame: 渲染 32px 横线纸 + 顶部条纹胶带 + 贴胶黄便利贴
+    User->>HC: 点击「整本」切换 index.html
+    HC->>Frame: 加载 index.html 并在 onLoad 后再次 postThemeSync()
+    Frame-->>User: 无缝保持 washi 主题
+```
+
+**图 2 解析**：
+- **调用时序**：无论从工具栏切主题还是从分章切到整本，`handleIframeLoad` 与 `useEffect([handbookTheme])` 均会再次发送同步消息。
+- **独立打开分支**：若用户点击「新窗口打开」，`window.self === window.top` 条件成立，`handbook-themes.js` 自动挂载悬浮按钮，并监听 `storage` 事件与控制台标签页保持同步。
+
+```mermaid
+stateDiagram-v2
+    [*] --> hobonichi: 默认加载（图二方格）
+    hobonichi --> washi: 切暖和纸胶带（图一）
+    washi --> minimal: 切学术极简（红绿蓝三色）
+    minimal --> mildliner: 切斑马划线（5色）
+    mildliner --> classic10: 切经典十色（跟随7纸张）
+    classic10 --> hobonichi: 恢复默认
+```
+
+**图 3 解析**：
+- **状态边界**：5 套主题为封闭枚举（`isValidHandbookTheme` 严格校验），其中前 4 套自带完整纸面配色与暗色变量，`classic10` 不覆盖 `data-paper` 变量，完整保留原有的 7 套纸张主题切换能力。
+- **打印收敛**：进入 `@media print` 时统一隐藏悬浮按钮与装饰胶带伪元素，并将 `--hb-paper-pattern` 重置为 `none`，确保打印与另存 PDF 为纯白洁净版面。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 移动端 `375×812` 下右侧工具栏「主题」按钮自动收折为 `28×28` 主色圆点按钮，配合其余 5 枚紧凑图标，外层 `scrollWidth = 375 === innerWidth`、讲义 `iframe` 内部 `scrollWidth = 331 === innerWidth`，无任何横向滚动条。
+- 5 套主题全部保持 Scheme 1 两级公式排版（`.eq-plain` 素颜透明 + `.eq-key` 紧贴 `1px` 细框透明），纸面方格与横线可自然透出。
+- 浅/暗色均独立调校 `.intuition-note`、`.errata-note`、`.ans-block` 及彩笔前景色，杜绝深底暗字或浅底白字。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- 命令与真实输出：
+  ```powershell
+  Set-Location e:\workspace\econometrics-study-console
+  npx tsc --noEmit                         # 退出码 0
+  npx tsx tests/verifyData.ts              # Summary: 97 passed, 0 failed.
+  npx tsx tests/verifyHomeworkHierarchy.ts # Summary: 9 PASSED, 0 failed
+  npx tsx tests/verifyPracticeUI.tsx       # PRACTICE UI AUDIT: 116 PASSED, 0 FAILED
+  node verify_suite.mjs                    # QA Suite Finished: 92 PASSED, 0 FAILED
+  npm run build                            # built in 4.32s
+  ```
+- 无头 Chrome E2E（`verify_all3_themes.py`）：
+  - 默认 `hobonichi`：`rgb(250, 248, 242)` + `linear-gradient` 方格纹；
+  - 切换 `washi`：`rgb(254, 251, 244)` + `repeating-linear-gradient` 横线纹，`localStorage: washi`；
+  - 切换 `minimal`：`rgb(255, 255, 255)` + `backgroundImage: none`；
+  - 切换「整本」`index.html`：成功继承 `minimal`；切回 `hobonichi` + 暗色模式：`rgb(29, 26, 22)`、`data-dark="true"`；
+  - 独立打开 `ch2.html`：`standalone FAB visible: True`、`SEVERE logs: []`；
+  - 手机端 CDP `375×812`：`outer=[375, 375]`、`iframe=[331, 331]`。
