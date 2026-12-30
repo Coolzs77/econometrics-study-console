@@ -801,3 +801,80 @@ flowchart LR
 ### 6. 验证结果与可复现方法 (Verification & Reproduction)
 - `npx tsc --noEmit`、`npx tsx tests/verifyData.ts`、`npx tsx tests/verifyHomeworkHierarchy.ts`、`npx tsx tests/verifyPracticeUI.tsx`、`node verify_suite.mjs`、`npm run build`：全部退出码 `0`（构建产物 `index-Bq7w6_0i.js` / `index-DmQUytjY.css`）；
 - Chrome 双端实测：`8/8 PASSED`（`stemBefore=73, stemAfterAns=73, stemAfterRedo=73`，`Mobile 375×812 docScrollW=375`，零 `console.error` / `pageerror`）。
+
+
+---
+
+## 第 10 轮 [2026-12-30 11:55]：全本讲义升级为 Style 1（舒展纸感版 + 十色语义高亮法则）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户要求依据最新的 `/course-study-console` 规范，将 `https://coolzs77.github.io/econometrics-study-console/` 的讲义页面同步升级为 **Style 1（舒展纸感版 + 十色语义高亮法则）**。
+- 审计确认控制台前端 `src/` 已在第 8、9 轮完成方案 1 活页文具控件、T2 耳签、M2 试卷填空线及 L4 单行全合一题卡头（本轮保持不变，避免改动已调好的交互逻辑）；静态讲义 `public/handbook/` 卷一、卷二仍使用旧版 `.story-box` / `.math-prep` / `.proof-box` / `.example-box` / `.pitfall-box` / `.math-box` / `.volume-banner` / `.pill-*` / `.hl-y` / `.hl-r` 彩虹卡片样式，本轮将其与 `handbook-section.css`、整本 `index.html` 全部统一为 Style 1。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- [handbook-section.css](file:///e:/workspace/econometrics-study-console/public/handbook/handbook-section.css)：
+  - 完整保留第 1 行 KaTeX `0.19.1` 压缩样式表（含 `.katex-base` / `.katex-strut` / `.katex-sizing`）；
+  - 正文排版调整为 `15.2px`、`line-height: 1.98`，`.sec-shell` 放宽至 `max-width: 840px; padding: 44px 52px 58px`，`.doc-shell` 为 `max-width: 880px; padding: 46px 56px 62px`；
+  - 新增 `.chapter-header`、默认收起的 `<details class="hl-legend">`、10 色语义高亮（浅色/暗色双模式）、`.part-marker`、`.sec-head`、`.intuition-note`、`.errata-note`、`.derivation`、`.examples-section`/`.example-item` 与学术三线表（`table.spec-table, table.data-table, .vol3-scope table:not(.eviews-table)`），同时保留 `.eviews-table`、7 套纸张/字体主题、暗色兼容、纯矢量 SVG 批注样式与 `<= 720px` 移动端防溢出规则；移除所有旧版彩虹卡片样式。
+- [upgrade_handbook_style1.py](file:///e:/workspace/econometrics-study-console/scripts/upgrade_handbook_style1.py)：
+  - 基于 `BeautifulSoup4` + `lxml` 编写可复现升级脚本，采用平衡 `<span>` 计数将所有 `<span class="katex-display">` / `<span class="katex">` 替换为保护占位符，转换完成后原样回填，确保公式字节级零损耗；
+  - 将全部 15 节 `public/handbook/sections/*.html` 及整本 `public/handbook/index.html` 的旧版模块逐一映射为 Style 1 结构，为卷一、卷二执行最长短语优先、按段去重的 10 色语义高亮，并清理 `.sec-head` 标题中重复的 `§N.M` / `题型 N：` / `案例X：` 前缀；
+  - 第三章例题独立包入 `<section class="examples-section" id="ch3-examples">`，`index.html` 保留全部 47 个侧边目录锚点（含 `vol3-banner`）。
+- [verify_suite.mjs](file:///e:/workspace/econometrics-study-console/verify_suite.mjs)：新增 Style 1 规范、KaTeX `0.19.1` 完整性、零旧版彩虹类名以及 `index.html` 必选锚点断言。
+- [package.json](file:///e:/workspace/econometrics-study-console/package.json)、[README.md](file:///e:/workspace/econometrics-study-console/README.md)：版本号升级至 `2.2.0`，更新实机截图与更新日志。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+1. **KaTeX CSS 版本错位风险**：
+   - **现象**：`package.json` 依赖为 `katex: ^0.16.21`，但 `public/handbook/` 预渲染 HTML 实际由 KaTeX `0.19.1` 生成（使用 `.katex-base` 而非 `.base`）。
+   - **根因 (RCA)**：早期生成离线讲义时使用独立版本 KaTeX。若直接套用 `0.16.x` CSS，会导致公式基线、字号和分式排版失效。
+   - **解法**：脚本强制校验第 1 行包含 `.katex-base` 与 `0.19.1` 后原样保留，不在 CSS 更新中替换 KaTeX 头部。
+2. **标题与盒标题内含 KaTeX 导致占位符丢失**：
+   - **现象**：首轮运行脚本在 `ch4.html` 触发 `KaTeX count mismatch (42 < 44)`。
+   - **根因 (RCA)**：`extract_box_title` 仅提取纯文本 `get_text()`，丢弃了 `.box-title` 内嵌的 `<span data-katex-tok="...">` 占位符。
+   - **解法**：新增 `append_clean_title_nodes` 解析 HTML 片段保留占位符，回退并全量重跑后全部 15 节与 `index.html` 的 `.katex-base` 计数与 `HEAD` 完全一致。
+3. **小节标题重复编号**：
+   - **现象**：实机截图中出现 `1.1 §1.1 计量经济学是什么？` 重复编号。
+   - **根因 (RCA)**：转换 `h3.sec` 为 `.sec-head` 时生成了 `.sec-num`，但未从 `h2` 首个文本节点移除原前缀。
+   - **解法**：新增 `strip_sec_head_prefix` 仅剥离首个 `NavigableString` 前缀并格式化 `.sec-num` 为 `01.1` / `02.1` / `A.1` / `T1` / `C1`，重跑后复核截图已消除重复。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    Old["旧版讲义 HTML<br/>彩虹卡片 story/math-prep/proof/example/pitfall<br/>+ hl-y / hl-r + 10.2pt 紧凑排版"] --> Protect["保护阶段<br/>平衡 span 深度提取<br/>data-katex-tok 占位符"]
+    Protect --> Map["DOM 语义映射<br/>chapter-header + 折叠 hl-legend<br/>sec-head 去重编号 + 三线表<br/>intuition-note / derivation / errata-note"]
+    Map --> HL["卷一/卷二 10 色语义高亮<br/>最长词优先 + 按段去重<br/>跳过公式/代码/链接/标题"]
+    HL --> Restore["占位符回填<br/>KaTeX 0.19.1 零损耗校验<br/>+ 整本 index.html 重组"]
+```
+
+**图 1 解析（Style 1 确定性转换流水线）**：
+- 整个转换把预渲染 KaTeX 公式与正文结构解耦：先用平衡标签计数隔离公式节点，再做 DOM 类名迁移和文本节点高亮，最后原样回填并强制核对 `.katex-base` 数量与锚点集合，避免富文本正则替换破坏公式 SVG 或触发 `katex-error`。
+
+```mermaid
+flowchart TB
+    CSS["handbook-section.css<br/>第 1 行 KaTeX 0.19.1 (原样保留)<br/>+ Style 1 排版与 10 色高亮变量"] --> Sec["15 节分章 HTML<br/>(sections/*.html)<br/>含纯矢量 SVG 批注层"]
+    CSS --> Full["整本备用 index.html<br/>(15 个 chapter-header<br/>47 个目录锚点校验通过)"]
+    Sec -->|"iframe + postMessage<br/>主题/字体/暗色/批注联动"| Console["React 18 控制台<br/>方案 1 控件 + L4 单行题卡头"]
+    Full -->|"点击「整本」切换"| Console
+```
+
+**图 2 解析（双模式静态讲义与控制台联动边界）**：
+- 分章与整本共享同一套 Style 1 语义规范、KaTeX `0.19.1` 样式基线与本地 SVG 手写批注层；控制台 `src/` 无需改动，继续通过 `HANDBOOK_THEME_SYNC` / `HANDBOOK_SCROLL_TO` / `HANDBOOK_NAV` / `HANDBOOK_STYLUS_TOGGLE` 驱动 `iframe`。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 全部 15 节与 `index.html` 的 `.katex-base` 数量与改造前 `HEAD` 100% 持平，零公式丢失、零 `katex-error`、零旧版彩虹卡片、零 `<canvas>`；
+- 桌面 `1440×900` 实测：`fontSize = 15.2px`、`lineHeight = 30.096px`（行高比 `1.98`）、`420 → 1440` 缩放后 `bank-summary.html` `tailGap = 107px`（`< 120px`）、SVG 笔迹重载保留（`paths_after_reload = 1`）、零 `console.error`；
+- 移动 `375×812` 实测：`ch1` / `ch2` / `cases` / `bank-summary` 全部 `scrollW = 375 === innerW = 375`，零横向溢出、零 `console.error`。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+```powershell
+python scripts/upgrade_handbook_style1.py
+npx tsc --noEmit
+.\node_modules\.bin\tsx.cmd tests/verifyData.ts
+.\node_modules\.bin\tsx.cmd tests/verifyHomeworkHierarchy.ts
+.\node_modules\.bin\tsx.cmd tests/verifyPracticeUI.tsx
+node verify_suite.mjs
+npm run build
+```
+- 静态校验结果：`tsc=0`、`verifyData=97/97`、`verifyHomeworkHierarchy=9/9`、`verifyPracticeUI=0`、`verify_suite=86/86`、`vite build` 成功。
+- 实机截图凭证：[v22_console_handbook_1440.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_console_handbook_1440.png)、[v22_handbook_style1_ch1_1440.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_handbook_style1_ch1_1440.png)、[v22_handbook_style1_dark_1440.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_handbook_style1_dark_1440.png)、[v22_handbook_style1_mobile_375.png](file:///e:/workspace/econometrics-study-console/docs/images/v22_handbook_style1_mobile_375.png)。

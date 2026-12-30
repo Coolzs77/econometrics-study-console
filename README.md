@@ -1,7 +1,7 @@
 # 《计量经济学》期末复习控制台与全本高清讲义
 
-![Version](https://img.shields.io/badge/version-2.1.0-2563eb)
-![Updated](https://img.shields.io/badge/updated-2026--12--28-059669)
+![Version](https://img.shields.io/badge/version-2.2.0-2563eb)
+![Updated](https://img.shields.io/badge/updated-2026--12--30-059669)
 ![Stack](https://img.shields.io/badge/React_18-Vite_6_%2B_TypeScript_%2B_KaTeX-0f766e)
 ![License](https://img.shields.io/badge/license-Private_Study-64748b)
 
@@ -22,24 +22,24 @@
 | **平时作业与 EViews 10 专题** | 14 题（每章 1–2 道示范题） | 精简重构为最具代表性的 14 道章节示范题（`1/2/2/2/2/2/1/2`），覆盖手算 OLS、BLUE 证明、受约束 F/Chow 检验、2019–2020 真题、2022–2023 交通事故、案例二/四/五与 IV/Koyck；含 6 题 11 张完整原生矢量 `EViewsTableCard` 与多张 Markdown 三线表；支持纯净覆层手写批注 |
 | **七大题型专项** | 238 题 | 名词解释 32、填空 40、单选 82（勘误第 1 章内生变量为 A）、**多选 38**（剔除超纲第 10 章联立方程题）、计算与读表 16（含 8 题 13 张 `EViewsTableCard`）、简答 24、综合证明与论述 6；全量标注 **`历年真题 / 老师题库 / 老师案例 / 教材核心`** 四类来源筛选，统一为 `1. 题目主干` 卷面排版，支持**「单题 / 整卷」切换**与**防剧透「考场模式」** |
 | **100 分期末模考** | 32 题 / 120 分钟 | 严格按 `5×3(15) + 10×1(10) + 10×1(10) + 2×10(20) + 4道简答(6+6+6+7=25) + 1×20(20) = 100 分` 组卷；顶部新增「返回模考封面」（暂存草稿返回/放弃重置），左上角 Logo 可一键返回控制台首页；全站 `0` 原生 `<select>` |
-| **全本讲义（第 5 模式）** | 15 节分章 HTML | 按节加载（`types` 11/15 → `cases` 12/15 → `bank-summary` 13/15 → `bank-quizzes` 14/15 → `bank-finals` 15/15 页码与上下节导航已对齐），**手写批注升级为纯矢量 `<svg>` 覆层**（`0` `<canvas>`，彻底消除窄宽切换空白尾与超 `32,767px` GPU 丢块）；支持 7 套纸张/字体主题同步、锚点直达与跨 `iframe` 批注联动 |
+| **全本讲义（第 5 模式）** | 15 节分章 HTML + 整本 | 按节加载，全量升级为 **Style 1（舒展纸感版 + 十色语义高亮法则）**：`15.2px` / `1.98` 倍行高、可折叠十色图例、灰色左线边注、可折叠推导块、三线学术表、柔绿公式卡与淡紫答案块（保留 KaTeX `0.19.1` 预渲染公式零损耗与 0 个遗留彩虹卡片）；**手写批注为纯矢量 `<svg>` 覆层**（`0` `<canvas>`），支持 7 套纸张/字体主题、暗色模式同步、锚点直达与跨 `iframe` 批注联动 |
 | **纯净覆层手写批注** | 全题卡 + 全 15 节讲义 | 讲义使用矢量 `<svg viewBox="0 0 1000 1000">`，题卡使用被动贴合 `StylusOverlay`（不写死行内 `style.height`），均支持细/中画笔、荧光高亮、橡皮擦、5 色墨水、撤销与清空，按 `econ_stylus_v1:*` 仅存本机 `localStorage` |
 
 ---
 
 ## 实机界面演示
 
-| 全本讲义 `bank-summary`（`13 / 15` 纯矢量 SVG 批注，零空白尾） | 期末模考（顶部「返回模考封面」+ 零原生 `<select>`） |
+| 控制台全本讲义（Style 1 + 方案 1 顶栏） | 第一章绪论（十色高亮图例展开 · 暖纸主题） |
 | :---: | :---: |
-| ![复习总结纯矢量 SVG 批注](docs/images/v21_handbook_summary_svg_1440.png) | ![期末模考返回封面](docs/images/v21_mock_testing_return_1440.png) |
+| ![控制台全本讲义 Style 1](docs/images/v22_console_handbook_1440.png) | ![第一章 Style 1 与十色图例](docs/images/v22_handbook_style1_ch1_1440.png) |
 
-| 题型专项（来源筛选 + `1. 题目主干`） | 题型专项（整卷视图 + 防剧透考场模式） |
+| 第二章一元回归（暗色高对比适配） | 移动端 375×812（零横向溢出） |
 | :---: | :---: |
-| ![题型专项来源筛选](docs/images/v21_practice_source_single_1440.png) | ![题型专项整卷考场模式](docs/images/v21_practice_paper_exam_1440.png) |
+| ![第二章 Style 1 暗色模式](docs/images/v22_handbook_style1_dark_1440.png) | ![移动端 Style 1 375px](docs/images/v22_handbook_style1_mobile_375.png) |
 
-| 计算/读表题（正文级排版 + 矢量 EViews 表） | 移动端 375×812（SVG 笔迹缩放 + 外层零溢出） |
+| 题型专项（L4 单行顶栏 + 来源筛选） | 期末模考（顶部「返回模考封面」+ 零原生 `<select>`） |
 | :---: | :---: |
-| ![计算题 #2 矢量 EViews 表](docs/images/v2_calc_q2_eviews_1440.png) | ![移动端讲义 375px 自适应](docs/images/v21_mobile_handbook_375.png) |
+| ![题型专项 L4 单行顶栏](docs/images/v22_l4_practice_desktop.png) | ![期末模考返回封面](docs/images/v21_mock_testing_return_1440.png) |
 
 ---
 
@@ -99,6 +99,7 @@ npm run deploy
 
 | 版本 | 日期 | 变更摘要 |
 | :--- | :--- | :--- |
+| `v2.2.0` | 2026-12-30 | 按最新 `course-study-console` 规范将全部 15 节分章讲义与整本 `index.html` 升级为 **Style 1（舒展纸感版 + 十色语义高亮法则）**：保留 KaTeX `0.19.1` 预渲染公式（全量零损耗）、7 套纸张/字体主题、暗色模式、纯矢量 EViews 表与纯矢量 `<svg>` 手写批注；移除所有旧版彩虹卡片与 `hl-y`/`hl-r`，补齐可折叠十色图例、`.sec-head` 无重复编号标题、`.intuition-note`/`.errata-note` 克制边注、可折叠推导块、三线学术表及第三章例题独立分区；巩固方案 1 活页文具控件与 L4 单行全合一题卡头；强化 `verify_suite.mjs` 并完成双端 Chrome 实测。 |
 | `v2.1.0` | 2026-12-28 | 将 15 节讲义与整本/离线 HTML 手写批注层重构为纯矢量 `<svg>`（消除 `bank-summary.html` 窄宽切换 `3,013px` 空白尾与 `bank-quizzes.html` 超 `32,767px` 画布丢块），校准后 5 节页码与导航链；修复 `StylusOverlay.tsx` 行内尺寸写死；期末模考新增「返回模考封面」（暂存草稿/放弃重置）与 Logo 一键回首页，并替换 5 处原生 `<select>`；平时作业精选为 14 道每章示范题（`1/2/2/2/2/2/1/2`，6 题 11 张 `EViewsTableCard`）；全 238 道专项题补齐 `历年真题 / 老师题库 / 老师案例 / 教材核心` 来源筛选（修复 43 条末尾截断标签并彻底移除「源自全书速记」），统一为 `1. 题目主干` 并上线「单题 / 整卷」视图切换与防剧透「考场模式」；修复 `MathText` 内联 `**粗体**` 星号原样显示。 |
 | `v2.0.0` | 2026-12-28 | 题库扩充至 64 速记 / 20 作业（融入《计量案例.doc》5 大案例，7 题 13 张 `EViewsTableCard`）/ 32 名解 / 40 填空 / 82 单选（勘误第 1 章内生变量为 A）/ **38 多选**（剔除第 10 章超纲题）/ 16 计算（8 题 13 张 `EViewsTableCard`）/ 24 简答 / 6 论述；长公式改为 `\begin{aligned}` 折行；新增 `cases.html`（共 15 节分章讲义，2,536 个静态 KaTeX 公式）；上线题卡与讲义纯净覆层手写批注（`StylusOverlay`，归一化坐标本地持久化）；修复 `EViewsTableCard` 挖空徽章匹配 `a (____)` 失效问题；更新双轨文档与全套测试套件。 |
 | `v1.1.0` | 2026-12-25 | 「全本讲义」改为 14 个分章独立 HTML（默认按章加载，首屏更轻），外层改为单行无横滚工具栏（自定义分组下拉 + 上/下一节 + 整本/沉浸/打印/新窗口）；整本版保留作为备用。 |

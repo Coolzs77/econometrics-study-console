@@ -203,8 +203,24 @@ async function runTests() {
     assert(/\*\*/.test(mdvSrc) && mdvSrc.includes('MathText'), 'MarkdownViewer MathText handles **bold**');
 
     // v2.1 handbook sections: vector SVG annotation layer, no canvas, page-number chain
+    const hbCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-section.css'), 'utf-8');
+    assert(
+      hbCss.includes('.katex-base') &&
+        hbCss.includes('0.19.1') &&
+        hbCss.includes('font-size: 15.2px;') &&
+        hbCss.includes('line-height: 1.98;') &&
+        hbCss.includes('.chapter-header') &&
+        hbCss.includes('.hl-legend') &&
+        hbCss.includes('.hl-bg-yellow') &&
+        hbCss.includes('table.spec-table'),
+      'handbook-section.css preserves KaTeX 0.19.1 and implements Style 1 tokens'
+    );
+    const legacyCssHits = ['.story-box', '.math-prep', '.proof-box', '.example-box', '.pitfall-box', '.math-box', '.volume-banner', '.pill-story', '.hl-y ', '.hl-r '].filter((s) => hbCss.includes(s));
+    assert(legacyCssHits.length === 0, `handbook-section.css has zero legacy rainbow-box rules (${legacyCssHits.join(', ')})`);
+
     const hbDir = path.join(ROOT_DIR, 'public/handbook/sections');
     const expectedPages = { 'types.html': '11 / 15', 'cases.html': '12 / 15', 'bank-summary.html': '13 / 15', 'bank-quizzes.html': '14 / 15', 'bank-finals.html': '15 / 15' };
+    const legacyClsRe = /class="[^"]*\b(story-box|math-prep|proof-box|example-box|pitfall-box|math-box|volume-banner|pill-story|pill-prep|pill-proof|pill-example|pill-pitfall|hl-y|hl-r|legend-box)\b/;
     const hbIssues = [];
     for (const f of fs.readdirSync(hbDir).filter((n) => n.endsWith('.html'))) {
       const html = fs.readFileSync(path.join(hbDir, f), 'utf-8');
@@ -212,8 +228,29 @@ async function runTests() {
       if (!html.includes('hb-stylus-svg')) hbIssues.push(`${f}: no hb-stylus-svg`);
       if (/canvas\.style\.height/.test(html)) hbIssues.push(`${f}: canvas.style.height`);
       if (expectedPages[f] && !html.includes(expectedPages[f])) hbIssues.push(`${f}: page ${expectedPages[f]} missing`);
+      if (legacyClsRe.test(html)) hbIssues.push(`${f}: legacy class`);
+      if (!html.includes('class="chapter-header"')) hbIssues.push(`${f}: missing chapter-header`);
+      if (!html.includes('class="hl-legend"')) hbIssues.push(`${f}: missing hl-legend`);
     }
-    assert(hbIssues.length === 0, `All 15 handbook sections use SVG annotation layer, 0 canvas, page numbers aligned (${hbIssues.join('; ')})`);
+    assert(hbIssues.length === 0, `All 15 handbook sections use Style 1 + SVG layer, 0 legacy boxes, 0 canvas, page numbers aligned (${hbIssues.join('; ')})`);
+
+    const fullIdx = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/index.html'), 'utf-8');
+    const fullBody = fullIdx.slice(fullIdx.indexOf('<body'), fullIdx.lastIndexOf('<script'));
+    assert(
+      fullIdx.includes('.katex-base') &&
+        fullIdx.includes('0.19.1') &&
+        fullIdx.includes('hb-stylus-svg') &&
+        fullIdx.includes('econ_stylus_v1:') &&
+        !/<canvas|createElement\(['"]canvas['"]\)/.test(fullIdx) &&
+        !legacyClsRe.test(fullBody) &&
+        !fullBody.includes('<span class="katex-error"') &&
+        fullBody.includes('class="chapter-header"') &&
+        fullBody.includes('class="hl-legend"'),
+      'Full-book public/handbook/index.html uses Style 1 + KaTeX 0.19.1 + SVG layer with 0 legacy boxes'
+    );
+    const reqAnchors = ['sec8_1', 'sec8_2', 'sec8_3', 'sec8_4', 'type1', 'type9', 'case1', 'case5', 'paper-2019', 'paper-2022', 'vol1-banner', 'vol2-banner', 'bank', 'cases-banner'];
+    const missAnchors = reqAnchors.filter((a) => !fullBody.includes(`id="${a}"`));
+    assert(missAnchors.length === 0, `index.html preserves all required anchors (${missAnchors.join(', ')})`);
 
     // Check exported Markdown hygiene
     const mdPath = path.join(ROOT_DIR, 'docs/计量经济学_期末复习全书汇总.md');
